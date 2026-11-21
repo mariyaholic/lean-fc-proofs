@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en" data-face="paper">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Formal Verification and Lower-Bound Records for Cubic Acute Sets (OEIS A089676) in Lean 4</title>
+  <link rel="stylesheet" href="../../design/uika-math-paper.css">
+</head>
+<body class="math-paper">
+  <div class="paper-shell">
+    <nav class="paper-toolbar" aria-label="Document display controls">
+      <div>
+        <strong>Formal Mathematics Release</strong> &middot; OEIS A089676 &middot; Lean 4.35.0
+      </div>
+      <div class="paper-toolbar-actions" role="group" aria-label="Color theme selection">
+        <button type="button" class="paper-btn" data-set-face="paper" aria-pressed="true">Paper (Print)</button>
+        <button type="button" class="paper-btn" data-set-face="sumimi" aria-pressed="false">Warm</button>
+        <button type="button" class="paper-btn" data-set-face="doloris" aria-pressed="false">Night</button>
+        <button type="button" class="paper-btn" id="btn-print">Print / PDF</button>
+      </div>
+    </nav>
+
+    <main>
+      <header class="paper-header">
+        <p class="paper-kicker">Cubic Acute Sets &middot; Formal Mathematics Release</p>
+        <h1 class="paper-title">Formal Verification and Lower-Bound Records for Cubic Acute Sets (OEIS A089676) in Lean 4</h1>
+        <p class="paper-subtitle">Equivalence of four acute-set specifications, general composition constructions, exact values for dimensions 0 through 7, and certified lower-bound records for dimensions 16 through 24 and 47 through 53.</p>
+        <div class="paper-meta">
+          <span>Mar Allen P. Sugui</span>
+          <span><a href="https://mariyaholic.github.io/">mariyaholic.github.io</a> &middot; <a href="https://github.com/mariyaholic">github.com/mariyaholic</a></span>
+          <span>November 13, 2026</span>
+          <span>MSC 2020 52C17, 68V20 / 05D05, 51M04</span>
+          <span><code>leanprover/lean4:v4.35.0</code></span>
+          <span><a href="./cubic-acute-sets.pdf"><code>cubic-acute-sets.pdf</code></a> (<a href="./cubic-acute-sets.tex"><code>.tex</code></a>)</span>
+        </div>
+      </header>
+
+      <section class="paper-abstract" aria-labelledby="abstract-heading">
+        <h2 id="abstract-heading" class="paper-abstract-title">Abstract</h2>
+        <p>
+          Let <em>a</em>(<em>n</em>) denote the maximum cardinality of a subset <em>S</em> &sube; {0, 1}<sup><em>n</em></sup> in which every three distinct points determine three strictly acute angles in <strong>R</strong><sup><em>n</em></sup> (sequence <a href="https://oeis.org/A089676">A089676</a> in the On-Line Encyclopedia of Integer Sequences). Working in Lean 4.35.0, the author formalizes a dependency-free library of cubic acute sets and proves four categories of results: (1) equivalence between the Euclidean dot-product specification, the Boolean sandwich exclusion condition, the coordinate separation criterion, and an executable Boolean checker, with a soundness proof for a bit-packed binary-tree decision procedure; (2) general structural bounds (|<em>S</em>| &le; 2<sup><em>n</em></sup>, |<em>S</em>| &le; 2<sup><em>n</em>&minus;1</sup> for <em>n</em> &ge; 2) and the composition constructions of Bevan (2006) and Harangi (2011, case <em>s</em> = 2); (3) complete exact optimality proofs <em>a</em>(<em>n</em>) for 0 &le; <em>n</em> &le; 7, together with certified lower-bound witnesses for 0 &le; <em>n</em> &le; 15; and (4) explicit acute sets in dimensions 16 &le; <em>n</em> &le; 24 of sizes 129, 130, 132, 133, 136, 138, 139, 140, 142, found via iterated bipartite 2-coloring lifts and certified in the Lean kernel, together with Bevan-product and monotonicity bounds at dimensions 47 &le; <em>n</em> &le; 53 that exceed the November 2, 2026 OEIS <code>a089676_2.txt</code> benchmark table. Upper bounds for <em>a</em>(8) = 10, <em>a</em>(9) = 16, and <em>a</em>(10) = 17 remain unformalized in Lean, and exact values for <em>n</em> &ge; 11 remain open mathematically.
+        </p>
+      </section>
+
+      <section class="paper-section" id="sec-scope">
+        <h2>1. Problem Statement and Scope of the Formalization</h2>
+        <p>
+          A subset <em>S</em> &sube; <strong>R</strong><sup><em>n</em></sup> is called <em>acute</em> if every triple of distinct points <em>P</em>, <em>Q</em>, <em>R</em> &isin; <em>S</em> forms an acute angle &ang;<em>PQR</em> &lt; &pi;/2 at vertex <em>Q</em>, equivalently (<em>P</em> &minus; <em>Q</em>) &middot; (<em>R</em> &minus; <em>Q</em>) &gt; 0. By a theorem of Danzer and Gr&uuml;nbaum (1962) [3], every acute set in <strong>R</strong><sup><em>n</em></sup> has cardinality at most 2<sup><em>n</em></sup>. Erd&#337;s and F&uuml;redi (1983) [5] proved that exponentially large acute sets exist inside the vertex set {0, 1}<sup><em>n</em></sup> of the <em>n</em>-dimensional unit hypercube, with growth rate 2/&radic;3 &asymp; 1.15470, and Randriambololona [8] raised the growth rate to 11<sup>3/50</sup> &asymp; 1.15474.
+        </p>
+        <p>
+          The sequence <em>a</em>(<em>n</em>) (OEIS A089676 [7], denoted &kappa;(<em>n</em>) by Harangi [6]) is the maximum cardinality of an acute subset <em>S</em> &sube; {0, 1}<sup><em>n</em></sup>. Previous authors established exact values up to <em>n</em> = 10:
+        </p>
+        <div class="math-display">
+          <em>a</em>(0..10) = 1, 2, 2, 4, 5, 6, 8, 9, 10, 16, 17,
+        </div>
+        <p>
+          where Bevan (2006) [1] proved optimality for <em>n</em> &le; 9, and <em>a</em>(10) = 17 combines the 17-point construction of Randriambololona (2016) with the exhaustive search of Cariboni (2017) [2] ruling out 18 points, both recorded on OEIS [7]. For 11 &le; <em>n</em> &le; 15, the highest published lower bounds recorded on OEIS (<code>a089676_1.txt</code> [7]) are due to Kamenetsky (<em>a</em>(11..14)) and Kamenetsky and Chubenko (<em>a</em>(15)) in 2018:
+        </p>
+        <div class="math-display">
+          <em>a</em>(11) &ge; 24, &emsp; <em>a</em>(12) &ge; 32, &emsp; <em>a</em>(13) &ge; 33, &emsp; <em>a</em>(14) &ge; 64, &emsp; <em>a</em>(15) &ge; 128.
+        </div>
+        <p>
+          In Table 1, we separate the propositions formalized and machine-checked in our Lean 4.35.0 [4] library (<code>CubicAcuteSets</code>) from the claims that remain unformalized or mathematically open.
+        </p>
+
+        <div class="paper-table-wrap">
+          <table class="paper-table">
+            <caption>Table 1. Scope of the Lean 4.35.0 formalization versus open and unformalized regimes.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Regime</th>
+                <th scope="col">Mathematical Claim</th>
+                <th scope="col">Lean 4 Status</th>
+                <th scope="col">Module</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Definitions</td>
+                <td>Equivalence of 4 specifications + bitmask bijection</td>
+                <td><span class="status-tag status-exact">Proved</span></td>
+                <td><code>Basic.lean</code></td>
+              </tr>
+              <tr>
+                <td>Fast checker</td>
+                <td>Soundness of bit-packed <code>BTree</code> matrix verifier</td>
+                <td><span class="status-tag status-exact">Proved</span></td>
+                <td><code>FastCheck.lean</code></td>
+              </tr>
+              <tr>
+                <td>Refutations</td>
+                <td>Rejection of right angles, duplicates, and <em>k</em> &gt; <em>a</em>(0..7)</td>
+                <td><span class="status-tag status-exact">Proved</span></td>
+                <td><code>Basic.lean</code>, <code>ExactBounds.lean</code></td>
+              </tr>
+              <tr>
+                <td>Upper bounds</td>
+                <td>|<em>S</em>| &le; 2<sup><em>n</em></sup> (<em>n</em> &ge; 0) and |<em>S</em>| &le; 2<sup><em>n</em>&minus;1</sup> (<em>n</em> &ge; 2)</td>
+                <td><span class="status-tag status-exact">Proved</span></td>
+                <td><code>Structure.lean</code></td>
+              </tr>
+              <tr>
+                <td>Compositions</td>
+                <td>Monotonicity, Bevan +2 / mul / sq / triple, Harangi <em>s</em> = 2</td>
+                <td><span class="status-tag status-exact">Proved</span></td>
+                <td><code>Structure.lean</code></td>
+              </tr>
+              <tr>
+                <td>0 &le; <em>n</em> &le; 7</td>
+                <td>Exact values <em>a</em>(0..7) = 1, 2, 2, 4, 5, 6, 8, 9</td>
+                <td><span class="status-tag status-exact">Both bounds proved</span></td>
+                <td><code>ExactBounds.lean</code></td>
+              </tr>
+              <tr>
+                <td>8 &le; <em>n</em> &le; 10</td>
+                <td>Exact values <em>a</em>(8..10) = 10, 16, 17</td>
+                <td><span class="status-tag status-record">Lower bounds proved</span></td>
+                <td><code>Witnesses.lean</code></td>
+              </tr>
+              <tr>
+                <td>11 &le; <em>n</em> &le; 15</td>
+                <td>OEIS lower bounds 24, 32, 33, 64, 128</td>
+                <td><span class="status-tag status-record">Lower bounds proved</span></td>
+                <td><code>Witnesses.lean</code></td>
+              </tr>
+              <tr>
+                <td>16 &le; <em>n</em> &le; 24</td>
+                <td>New lower bounds 129, 130, 132, 133, 136, 138, 139, 140, 142</td>
+                <td><span class="status-tag status-record">Lower bounds proved</span></td>
+                <td><code>Records.lean</code></td>
+              </tr>
+              <tr>
+                <td>47 &le; <em>n</em> &le; 53</td>
+                <td>Lifted bounds 16512 to 17160 via Bevan + mono</td>
+                <td><span class="status-tag status-record">Lower bounds proved</span></td>
+                <td><code>Records.lean</code></td>
+              </tr>
+              <tr>
+                <td>8 &le; <em>n</em> &le; 10</td>
+                <td>Upper bounds <em>a</em>(8) &le; 10, <em>a</em>(9) &le; 16, <em>a</em>(10) &le; 17</td>
+                <td><span class="status-tag status-open">Unformalized</span></td>
+                <td>Literature (Bevan 2006 [1]; Cariboni 2017 [2])</td>
+              </tr>
+              <tr>
+                <td><em>n</em> &ge; 11</td>
+                <td>Exact value of <em>a</em>(<em>n</em>)</td>
+                <td><span class="status-tag status-open">Open problem</span></td>
+                <td>&mdash;</td>
+              </tr>
+              <tr>
+                <td><em>s</em> &ge; 3</td>
+                <td>Harangi Theorem 3.14 for prime powers and <em>s</em> &ge; 3</td>
+                <td><span class="status-tag status-open">Unformalized</span></td>
+                <td>Literature (Harangi 2011 [6])</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="paper-section" id="sec-specs">
+        <h2>2. Equivalent Specifications, Decision Procedures, and Refutation Checks</h2>
+        <p>
+          In <code>CubicAcuteSets/Basic.lean</code>, vertices of the <em>n</em>-cube are represented by the function type <code>Point n := Fin n &rarr; Bool</code>, with integer coordinate embedding <code>toIntVec(p)(i) &isin; {0, 1} &sub; <strong>Z</strong></code>, difference vector <code>diffZ(p, q) = toIntVec(p) &minus; toIntVec(q)</code>, and inner product <code>dotZ(u, v) = &Sigma;<sub>i=0..n&minus;1</sub> u<sub>i</sub> v<sub>i</sub></code>.
+        </p>
+
+        <div class="math-env env-definition">
+          <div class="math-env-head">
+            <span class="math-env-label">Definition 2.1 (Acute Sets and Cardinality Predicates)</span>
+            <span class="lean-badge">Basic.lean &middot; Structure.lean</span>
+          </div>
+          <p>
+            A list <code>S : List (Point n)</code> satisfies <code>IsAcute S</code> (in <code>Basic.lean</code>) if <code>S.Nodup</code> holds and for all <code>p, q, r &isin; S</code> with <code>p &ne; q</code>, <code>q &ne; r</code>, and <code>p &ne; r</code>,
+          </p>
+          <div class="math-display">
+            0 &lt; dotZ(diffZ <em>p</em> <em>q</em>, diffZ <em>r</em> <em>q</em>).
+          </div>
+          <p>
+            For <em>n</em>, <em>k</em>, <em>u</em> &isin; <strong>N</strong>, <code>HasAcuteSet n k</code> (in <code>Structure.lean</code>) asserts the existence of <code>S</code> with <code>IsAcute S</code> and <code>S.length = k</code>, while <code>AcuteUpperBound n u</code> (in <code>Structure.lean</code>) asserts that every <code>S</code> satisfying <code>IsAcute S</code> has <code>S.length &le; u</code>.
+          </p>
+        </div>
+
+        <p>
+          For <em>P</em>, <em>Q</em>, <em>R</em> &isin; {0, 1}<sup><em>n</em></sup>, each coordinate product (<em>P<sub>i</sub></em> &minus; <em>Q<sub>i</sub></em>)(<em>R<sub>i</sub></em> &minus; <em>Q<sub>i</sub></em>) lies in {0, 1}. By <code>diffZ_mul_nonneg</code>, this product is nonnegative, and by <code>diffZ_mul_pos_iff</code>, positivity holds if and only if <em>P<sub>i</sub></em> = <em>R<sub>i</sub></em> &ne; <em>Q<sub>i</sub></em>. Consequently, <code>dotZ(diffZ P Q, diffZ R Q) &ge; 0</code> (<code>dotZ_diffZ_nonneg</code>), so obtuse angles never occur among vertices of {0, 1}<sup><em>n</em></sup>.
+        </p>
+
+        <div class="math-env env-theorem">
+          <div class="math-env-head">
+            <span class="math-env-label">Theorem 2.2 (Specification Equivalences)</span>
+            <span class="lean-badge">Basic.lean &middot; isAcute_iff_* / mask_acute_iff</span>
+          </div>
+          <p>
+            For every <em>n</em> &isin; <strong>N</strong> and every list <code>S : List (Point n)</code>, the predicate <code>IsAcute S</code> is equivalent to each of the following conditions:
+          </p>
+          <ol>
+            <li>(<code>isAcute_iff_no_rightAngleZ</code>) <code>S.Nodup</code> and <code>dotZ(diffZ p q, diffZ r q) &ne; 0</code> for all distinct <code>p, q, r &isin; S</code>.</li>
+            <li>(<code>isAcute_iff_no_sandwich</code>) <code>S.Nodup</code> and no distinct <code>p, q, r &isin; S</code> satisfy the sandwich relation <code>IsSandwiched p q r</code> (<em>p<sub>i</sub></em> &and; <em>r<sub>i</sub></em> &rArr; <em>q<sub>i</sub></em> and <em>q<sub>i</sub></em> &rArr; <em>p<sub>i</sub></em> &or; <em>r<sub>i</sub></em> for all <em>i</em> &isin; <code>Fin n</code>).</li>
+            <li>(<code>isAcute_iff_exists_coord</code>) <code>S.Nodup</code> and for all distinct <code>p, q, r &isin; S</code> there exists <em>i</em> &isin; <code>Fin n</code> with <em>p<sub>i</sub></em> = <em>r<sub>i</sub></em> and <em>q<sub>i</sub></em> &ne; <em>p<sub>i</sub></em>.</li>
+            <li>(<code>isAcuteB_iff</code>) The executable Boolean checker <code>isAcuteB S</code> evaluates to <code>true</code>.</li>
+          </ol>
+          <p>
+            Moreover, the bitmask bijection <code>toMask : Point n &rarr; Nat</code> and <code>ofMask n : Nat &rarr; Point n</code> satisfies <code>ofMask n (toMask p) = p</code> (<code>ofMask_toMask</code>), <code>toMask (ofMask n x) = x</code> for <em>x</em> &lt; 2<sup><em>n</em></sup> (<code>toMask_ofMask</code>), and for <em>x</em>, <em>y</em>, <em>z</em> &lt; 2<sup><em>n</em></sup>,
+          </p>
+          <div class="math-display">
+            ((<em>x</em> &oplus; <em>y</em>) &amp; (<em>z</em> &oplus; <em>y</em>)) &ne; 0 &emsp;&Longleftrightarrow;&emsp; IsAcuteAngleZ (ofMask <em>n</em> <em>x</em>) (ofMask <em>n</em> <em>y</em>) (ofMask <em>n</em> <em>z</em>) &emsp; (<code>mask_acute_iff</code>).
+          </div>
+        </div>
+
+        <p>
+          To certify acute sets up to dimension <em>n</em> &le; 31 and size <em>m</em> &lt; 2048 (including <em>m</em> &ge; 128) within Lean's kernel without exceeding default recursion depth, <code>checkAcuteMatrix</code> in <code>FastCheck.lean</code> packs strictly ascending masks into a balanced binary tree (<code>BTree Nat</code>) and represents each coordinate slice as a multi-precision integer written in base-64 digits. Two integer multiplications per coordinate (one for 0-bits and one for 1-bits) accumulate the pairwise outer products, testing all <em>m</em>(<em>m</em> &minus; 1)/2 pairs simultaneously against each middle vertex <em>q</em>.
+        </p>
+
+        <div class="math-env env-theorem">
+          <div class="math-env-head">
+            <span class="math-env-label">Theorem 2.3 (Fast Matrix Checker Soundness)</span>
+            <span class="lean-badge">FastCheck.lean &middot; checkAcuteMatrix_sound</span>
+          </div>
+          <p>
+            For any <em>n</em> &isin; <strong>N</strong> and <code>xs : List Nat</code> satisfying <code>checkAcuteMatrix n xs = true</code>, every <em>x</em> &isin; <code>xs</code> satisfies <em>x</em> &lt; 2<sup><em>n</em></sup>, and the decoded list <code>xs.map (ofMask n)</code> satisfies <code>IsAcute (xs.map (ofMask n))</code>.
+          </p>
+        </div>
+
+        <div class="math-env env-refutation">
+          <div class="math-env-head">
+            <span class="math-env-label">Refutation Check 2.4 (Non-Vacuousness and Impossibility Theorems)</span>
+            <span class="lean-badge">Basic.lean &amp; ExactBounds.lean</span>
+          </div>
+          <ol>
+            <li>(<code>not_isAcute_rightAngle2</code>) The three vertices 00, 01, 10 &isin; {0, 1}<sup>2</sup>, encoded by <code>L2 = [0, 1, 2].map (ofMask 2)</code>, satisfy <code>&not; IsAcute L2</code>.</li>
+            <li>(<code>not_isAcute_duplicate1</code>) The duplicate list <code>L1 = [0, 0].map (ofMask 1)</code> in {0, 1}<sup>1</sup> satisfies <code>&not; IsAcute L1</code>.</li>
+            <li>(<code>not_hasAcuteSet_of_gt</code> and <code>not_hasAcuteSet_0_2</code>..<code>not_hasAcuteSet_7_10</code>) Whenever <code>AcuteUpperBound n u</code> and <em>u</em> &lt; <em>k</em> hold, <code>&not; HasAcuteSet n k</code> follows. In particular, no acute set of size <em>a</em>(<em>n</em>) + 1 exists for any 0 &le; <em>n</em> &le; 7:
+              <div class="math-display">
+                &not; HasAcuteSet 0 2, &ensp; &not; HasAcuteSet 1 3, &ensp; &not; HasAcuteSet 2 3, &ensp; &not; HasAcuteSet 3 5,<br>
+                &not; HasAcuteSet 4 6, &ensp; &not; HasAcuteSet 5 7, &ensp; &not; HasAcuteSet 6 9, &ensp; &not; HasAcuteSet 7 10.
+              </div>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="paper-section" id="sec-structure">
+        <h2>3. Structural Upper Bounds and Composition Constructions</h2>
+        <p>
+          In <code>CubicAcuteSets/Structure.lean</code>, we prove the general upper bounds and recursive composition inequalities.
+        </p>
+
+        <div class="math-env env-theorem">
+          <div class="math-env-head">
+            <span class="math-env-label">Theorem 3.1 (General Upper Bounds and Zero-Anchored Structure)</span>
+            <span class="lean-badge">Structure.lean</span>
+          </div>
+          <p>Let <code>S : List (Point n)</code> satisfy <code>IsAcute S</code>.</p>
+          <ol>
+            <li>(<code>isAcute_length_le_pow2</code>) <code>S.length &le; 2^n</code>.</li>
+            <li>(<code>exists_two_diff_coords_of_isAcute</code>) If <code>S.length &ge; 3</code>, any two distinct points <em>p</em>, <em>q</em> &isin; <em>S</em> differ in at least two coordinates <em>i</em> &ne; <em>j</em>.</li>
+            <li>(<code>isAcute_length_le_pow2_pred</code>) If <em>n</em> &ge; 2, dropping the last coordinate is injective on <em>S</em> whenever <code>S.length &ge; 3</code>, yielding <code>S.length &le; 2^(n - 1)</code>.</li>
+            <li>(<code>antichain_of_zero_mem</code>, <code>intersecting_of_zero_mem</code>, and <code>no_allOnes_with_zero</code>) If <code>zeroPoint n &isin; S</code>, then the nonzero elements of <em>S</em> form an intersecting antichain of subsets of {0, &hellip;, <em>n</em> &minus; 1}, and if <code>allOnes n &isin; S</code> as well, then <code>S.length &le; 2</code>.</li>
+          </ol>
+        </div>
+
+        <div class="math-env env-theorem">
+          <div class="math-env-head">
+            <span class="math-env-label">Theorem 3.2 (Monotonicity, Bevan Compositions, and Harangi s = 2)</span>
+            <span class="lean-badge">Structure.lean &middot; hasAcuteSet_*</span>
+          </div>
+          <p>The predicate <code>HasAcuteSet</code> satisfies the following implications:</p>
+          <ol>
+            <li>(<code>hasAcuteSet_mono</code>) <code>HasAcuteSet n k &rarr; HasAcuteSet (n + 1) k</code>.</li>
+            <li>(<code>hasAcuteSet_bevan_add_two</code>, Bevan [1, Thm. 4.1]) For <em>k</em> &gt; 0, <code>HasAcuteSet n k &rarr; HasAcuteSet (n + 2) (k + 1)</code>.</li>
+            <li>(<code>hasAcuteSet_harangi_s2</code>, Harangi [6, Thm. 3.14, <em>s</em> = 2]) For <em>N</em> &gt; 0 and <em>a</em>, <em>b</em>, <em>c</em> &le; <em>N</em>, if <code>HasAcuteSet k1 a</code>, <code>HasAcuteSet k2 b</code>, and <code>HasAcuteSet k3 c</code> hold, then
+              <div class="math-display">
+                HasAcuteSet (<em>k</em><sub>1</sub> + (<em>k</em><sub>2</sub> + <em>k</em><sub>3</sub>)) &lceil;<em>a b c</em> / <em>N</em>&rceil;.
+              </div>
+            </li>
+            <li>(<code>hasAcuteSet_bevan_mul</code>, Bevan [1, Thm. 4.3, <em>m</em> = 2, <em>Z</em> = <em>S</em><sub>2</sub>]) For <em>a</em> &le; <em>b</em>, <code>HasAcuteSet k a &rarr; HasAcuteSet m b &rarr; HasAcuteSet (k + 2 * m) (a * b)</code>.</li>
+            <li>(<code>hasAcuteSet_bevan_sq</code>) <code>HasAcuteSet k s &rarr; HasAcuteSet (3 * k) (s * s)</code>, the case <em>k</em> = <em>m</em>, <em>a</em> = <em>b</em> of item 4, which is Bevan [1, Thm. 4.2].</li>
+            <li>(<code>hasAcuteSet_bevan_triple</code>) For <em>a</em> &le; <em>b</em> &le; <em>c</em>, <code>HasAcuteSet k a &rarr; HasAcuteSet m b &rarr; HasAcuteSet n c &rarr; HasAcuteSet (k + 2 * m + 3 * n) (a * b * c)</code>, a cardinality-ordered 3-factor counterpart of Bevan [1, Cor. 4.5.1], proved via [1, Thms. 4.2 and 4.3].</li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="paper-section" id="sec-exact">
+        <h2>4. Canonical Root Reduction and Exact Values for 0 &le; n &le; 7</h2>
+        <p>
+          For <em>n</em> &isin; {0, 1}, the bound <em>a</em>(<em>n</em>) &le; 2<sup><em>n</em></sup> matches the lower-bound witnesses of sizes 1 and 2. For <em>n</em> &isin; {2, 3}, the bound <em>a</em>(<em>n</em>) &le; 2<sup><em>n</em>&minus;1</sup> matches the witnesses of sizes 2 and 4.
+        </p>
+        <p>
+          For 4 &le; <em>n</em> &le; 7, 2<sup><em>n</em>&minus;1</sup> exceeds <em>a</em>(<em>n</em>). In <code>CubicAcuteSets/ExactBounds.lean</code>, we prove a symmetry-breaking normal form (<code>exists_canonical_root</code>): given an acute set <em>S</em> &sube; {0, 1}<sup><em>n</em></sup> of cardinality at least 4, choose a pair attaining the minimum Hamming distance <em>d</em> = dist(<em>u</em>, <em>v</em>) &ge; 2, translate by <em>u</em> to obtain <em>S</em><sub>1</sub> = {<em>x</em> &oplus; <em>u</em> : <em>x</em> &isin; <em>S</em>}, which sends <em>u</em> &mapsto; 0<sup><em>n</em></sup> and <em>v</em> &mapsto; <em>a</em><sub>1</sub> with wt(<em>a</em><sub>1</sub>) = <em>d</em>, and choose <em>b</em><sub>0</sub> &isin; <em>S</em><sub>1</sub> \ {0<sup><em>n</em></sup>, <em>a</em><sub>1</sub>} minimizing min(wt(<em>x</em>), dist(<em>a</em><sub>1</sub>, <em>x</em>)). When wt(<em>b</em><sub>0</sub>) &gt; dist(<em>a</em><sub>1</sub>, <em>b</em><sub>0</sub>), a second XOR translation by <em>a</em><sub>1</sub> swaps 0<sup><em>n</em></sup> with <em>a</em><sub>1</sub> and maps <em>b</em><sub>0</sub> to <em>b</em><sub>2</sub> satisfying wt(<em>b</em><sub>2</sub>) &le; dist(<em>a</em><sub>1</sub>, <em>b</em><sub>2</sub>); we then select <em>c</em><sub>2</sub> of minimum Hamming weight among the remaining points. Sorting coordinates in descending order of the 3-bit key (<em>a</em><sub>1,<em>i</em></sub>, <em>b</em><sub>2,<em>i</em></sub>, <em>c</em><sub>2,<em>i</em></sub>) (via <code>key3</code>) places the support of <em>a</em>&prime; in the lowest <em>d</em> bits 2<sup><em>d</em></sup> &minus; 1, splits <em>b</em>&prime; into contiguous bit blocks of sizes <em>p</em> = |<em>b</em>&prime; &cap; <em>a</em>&prime;| within the lowest <em>d</em> bits and <em>q</em> = |<em>b</em>&prime; \ <em>a</em>&prime;| above them, and decomposes <em>c</em>&prime; across the four Venn regions of (<em>a</em>&prime;, <em>b</em>&prime;) with cardinalities (<em>r</em><sub>0</sub>, <em>r</em><sub>1</sub>, <em>r</em><sub>2</sub>, <em>r</em><sub>3</sub>).
+        </p>
+        <p>
+          The remaining points <em>R</em>&prime; = <em>S</em>&prime; \ {0<sup><em>n</em></sup>, <em>a</em>&prime;, <em>b</em>&prime;, <em>c</em>&prime;} belong to the candidate pool <code>rootPred</code> excluding 1<sup><em>n</em></sup>, compatible with {0<sup><em>n</em></sup>, <em>a</em>&prime;, <em>b</em>&prime;, <em>c</em>&prime;}, and satisfying wt(<em>x</em>) &ge; wt(<em>c</em>&prime;), dist(<em>x</em>, <em>a</em>&prime;) &ge; wt(<em>b</em>&prime;), dist(<em>x</em>, <em>b</em>&prime;) &ge; <em>d</em>, and dist(<em>x</em>, <em>c</em>&prime;) &ge; <em>d</em>. In <code>ExactCerts.lean</code>, <code>checkAllRoots</code> iterates over all valid 7-tuples (<em>d</em>, <em>p</em>, <em>q</em>, <em>r</em><sub>0</sub>, <em>r</em><sub>1</sub>, <em>r</em><sub>2</sub>, <em>r</em><sub>3</sub>) and checks a certificate tree (<code>Cert</code>) whose four constructors represent candidate exhaustion (<code>.S</code>), single-vertex degree pruning (<code>.P</code>), verification of an externally supplied independent-set cover (<code>.C</code>), and binary branching on a single vertex (<code>.B</code>). We prove the corresponding soundness lemmas <code>checkColsCover_sound</code>, <code>checkColsCoverDirect_sound</code>, <code>checkCert_sound</code>, <code>checkRootFast_sound</code>, and <code>checkAllRoots_sound</code> (along with helper soundness lemmas <code>checkNoAcute_sound</code>, <code>checkIndep_sound</code>, <code>checkNoCompatAgainst_sound</code>, and <code>checkColTreeDirect_sound</code>) as private theorems inside <code>ExactBounds.lean</code>.
+        </p>
+
+        <div class="math-env env-exact">
+          <div class="math-env-head">
+            <span class="math-env-label">Theorem 4.1 (Exact Optimality for 0 &le; n &le; 7)</span>
+            <span class="lean-badge">ExactBounds.lean &middot; exact_a_0..exact_a_7</span>
+          </div>
+          <p>
+            We certify the exact values <em>a</em>(0) = 1, <em>a</em>(1) = 2, <em>a</em>(2) = 2, <em>a</em>(3) = 4, <em>a</em>(4) = 5, <em>a</em>(5) = 6, <em>a</em>(6) = 8, and <em>a</em>(7) = 9 via <code>exact_a_0</code> through <code>exact_a_7</code>, proving <code>HasAcuteSet n a(n) &and; AcuteUpperBound n a(n)</code> for each 0 &le; <em>n</em> &le; 7.
+          </p>
+        </div>
+      </section>
+
+      <section class="paper-section" id="sec-records">
+        <h2>5. Iterated Bipartite Lifting and Lower-Bound Records</h2>
+        <p>
+          Given a duplicate-free subset <em>B</em> = {<em>x</em><sub>1</sub>, &hellip;, <em>x<sub>m</sub></em>} &sube; {0, 1}<sup><em>n</em></sup> and a binary coloring <em>c</em> : <em>B</em> &rarr; {0, 1}, consider the lifted set
+        </p>
+        <div class="math-display">
+          <em>B&#770;</em>(<em>c</em>) = {(<em>x</em>, <em>c</em>(<em>x</em>)) &isin; {0, 1}<sup><em>n</em>+1</sup> &mid; <em>x</em> &isin; <em>B</em>}.
+        </div>
+        <p>
+          For any three distinct points <em>x<sub>i</sub></em>, <em>x<sub>j</sub></em>, <em>x<sub>k</sub></em> &isin; <em>B</em>, their inner product at middle vertex (<em>x<sub>j</sub></em>, <em>c</em>(<em>x<sub>j</sub></em>)) in <strong>Z</strong><sup><em>n</em>+1</sup> is
+        </p>
+        <div class="math-display">
+          (<em>x<sub>i</sub></em> &minus; <em>x<sub>j</sub></em>) &middot; (<em>x<sub>k</sub></em> &minus; <em>x<sub>j</sub></em>) + (<em>c</em>(<em>x<sub>i</sub></em>) &minus; <em>c</em>(<em>x<sub>j</sub></em>))(<em>c</em>(<em>x<sub>k</sub></em>) &minus; <em>c</em>(<em>x<sub>j</sub></em>)).
+        </div>
+        <p>
+          Whenever (<em>x<sub>i</sub></em> &minus; <em>x<sub>j</sub></em>) &middot; (<em>x<sub>k</sub></em> &minus; <em>x<sub>j</sub></em>) &gt; 0 already holds in <strong>Z</strong><sup><em>n</em></sup>, the angle at (<em>x<sub>j</sub></em>, <em>c</em>(<em>x<sub>j</sub></em>)) remains acute for every coloring <em>c</em>. Whenever (<em>x<sub>i</sub></em> &minus; <em>x<sub>j</sub></em>) &middot; (<em>x<sub>k</sub></em> &minus; <em>x<sub>j</sub></em>) = 0 in <strong>Z</strong><sup><em>n</em></sup>, the angle at (<em>x<sub>j</sub></em>, <em>c</em>(<em>x<sub>j</sub></em>)) becomes acute in <strong>Z</strong><sup><em>n</em>+1</sup> if and only if (<em>c</em>(<em>x<sub>i</sub></em>) &minus; <em>c</em>(<em>x<sub>j</sub></em>))(<em>c</em>(<em>x<sub>k</sub></em>) &minus; <em>c</em>(<em>x<sub>j</sub></em>)) = 1, which is equivalent to the two bipartite edge constraints
+        </p>
+        <div class="math-display">
+          <em>c</em>(<em>x<sub>i</sub></em>) &ne; <em>c</em>(<em>x<sub>j</sub></em>) &emsp; and &emsp; <em>c</em>(<em>x<sub>k</sub></em>) &ne; <em>c</em>(<em>x<sub>j</sub></em>).
+        </div>
+        <p>
+          Defining the conflict graph <em>G</em>(<em>B</em>) on vertex set <em>B</em> by adding the edges {<em>x<sub>i</sub></em>, <em>x<sub>j</sub></em>} and {<em>x<sub>k</sub></em>, <em>x<sub>j</sub></em>} for every right angle (<em>x<sub>i</sub></em>, <em>x<sub>j</sub></em>, <em>x<sub>k</sub></em>) in <strong>Z</strong><sup><em>n</em></sup> (adding {<em>x<sub>i</sub></em>, <em>x<sub>j</sub></em>} for every pair at Hamming distance 1 changes nothing, since such a pair forms a right angle with any third point of <em>B</em>), any proper 2-coloring <em>c</em> of <em>G</em>(<em>B</em>) makes <em>B&#770;</em>(<em>c</em>) acute, and for |<em>B</em>| &ge; 3 the lifted set <em>B&#770;</em>(<em>c</em>) &sube; {0, 1}<sup><em>n</em>+1</sup> is acute if and only if <em>c</em> is a proper 2-coloring of <em>G</em>(<em>B</em>).
+        </p>
+        <p>
+          In <code>solver/search.cpp</code>, the class <code>BipartiteState</code> maintains the connected components and 2-coloring parities of <em>G</em>(<em>B</em>) incrementally using a parity union-find structure (<code>try_add</code>). Starting from the 128-point witness in dimension 15, each dimension 16 &le; <em>n</em> &le; 24 is first seeded with a C++ implementation of Bevan's +2 construction from dimension <em>n</em> &minus; 2 when available; the solver then deletes 0&ndash;4 random vertices on iterations <code>it &gt; 0</code> and lifts <em>B</em> &sube; {0, 1}<sup><em>n</em>&minus;1</sup> into {0, 1}<sup><em>n</em></sup> via <code>BipartiteState</code>, projects a candidate set in {0, 1}<sup><em>n</em></sup> along a random coordinate back to {0, 1}<sup><em>n</em>&minus;1</sup>, removes 1&ndash;3 vertices, and refills via <code>BipartiteState</code>, finishing with a destroy-and-extend <code>lns_extend</code> pass when time remains.
+        </p>
+        <p>
+          We exported each witness discovered for 16 &le; <em>n</em> &le; 24 to <code>CubicAcuteSets/Records.lean</code> and certified it in Lean's kernel via <code>checkAcuteMatrix_sound</code>. Combining the certified sets at <em>n</em> = 15, 16, 17, 18 via <code>hasAcuteSet_bevan_mul</code>, <code>hasAcuteSet_bevan_sq</code>, and <code>hasAcuteSet_mono</code> yields improved lower bounds at dimensions 47 &le; <em>n</em> &le; 53. In Table 2, we compare the 16 bounds at 16 &le; <em>n</em> &le; 24 and 47 &le; <em>n</em> &le; 53 against the November 2, 2026 table of Kamenetsky (<code>a089676_2.txt</code> on OEIS [7]), and each exceeds it. The same module also proves the cascade bounds <em>a</em>(25) &ge; 142 (monotonicity), <em>a</em>(26) &ge; 143 (Bevan +2), and <em>a</em>(54) &ge; 17424, <em>a</em>(60) &ge; 18496, <em>a</em>(72) &ge; 20164 (Bevan squares of the sets at <em>n</em> = 18, 20, 24); all five fall below the <code>a089676_2.txt</code> values 160, 200, 20457, 41472, and 524288 at those dimensions.
+        </p>
+
+        <div class="paper-table-wrap">
+          <table class="paper-table">
+            <caption>Table 2. Certified bounds in <code>Records.lean</code> for 16 &le; <em>n</em> &le; 24 and 47 &le; <em>n</em> &le; 53, each exceeding the OEIS <code>a089676_2.txt</code> table (dated November 2, 2026).</caption>
+            <thead>
+              <tr>
+                <th scope="col" class="num"><em>n</em></th>
+                <th scope="col" class="num">OEIS 2026</th>
+                <th scope="col" class="num">Lean Bound</th>
+                <th scope="col" class="num">Gain</th>
+                <th scope="col">Construction / Method</th>
+                <th scope="col">Lean 4 Theorem</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="num">16</td>
+                <td class="num">128</td>
+                <td class="num">129</td>
+                <td class="num">+1</td>
+                <td>Bipartite lift witness (<code>recordMasks16</code>)</td>
+                <td><code>hasAcuteSet_16_129</code></td>
+              </tr>
+              <tr>
+                <td class="num">17</td>
+                <td class="num">129</td>
+                <td class="num">130</td>
+                <td class="num">+1</td>
+                <td>Bipartite lift witness (<code>recordMasks17</code>)</td>
+                <td><code>hasAcuteSet_17_130</code></td>
+              </tr>
+              <tr>
+                <td class="num">18</td>
+                <td class="num">129</td>
+                <td class="num">132</td>
+                <td class="num">+3</td>
+                <td>Bipartite lift witness (<code>recordMasks18</code>)</td>
+                <td><code>hasAcuteSet_18_132</code></td>
+              </tr>
+              <tr>
+                <td class="num">19</td>
+                <td class="num">130</td>
+                <td class="num">133</td>
+                <td class="num">+3</td>
+                <td>Bipartite lift witness (<code>recordMasks19</code>)</td>
+                <td><code>hasAcuteSet_19_133</code></td>
+              </tr>
+              <tr>
+                <td class="num">20</td>
+                <td class="num">130</td>
+                <td class="num">136</td>
+                <td class="num">+6</td>
+                <td>Bipartite lift witness (<code>recordMasks20</code>)</td>
+                <td><code>hasAcuteSet_20_136</code></td>
+              </tr>
+              <tr>
+                <td class="num">21</td>
+                <td class="num">131</td>
+                <td class="num">138</td>
+                <td class="num">+7</td>
+                <td>Bipartite lift witness (<code>recordMasks21</code>)</td>
+                <td><code>hasAcuteSet_21_138</code></td>
+              </tr>
+              <tr>
+                <td class="num">22</td>
+                <td class="num">131</td>
+                <td class="num">139</td>
+                <td class="num">+8</td>
+                <td>Bipartite lift witness (<code>recordMasks22</code>)</td>
+                <td><code>hasAcuteSet_22_139</code></td>
+              </tr>
+              <tr>
+                <td class="num">23</td>
+                <td class="num">132</td>
+                <td class="num">140</td>
+                <td class="num">+8</td>
+                <td>Bipartite lift witness (<code>recordMasks23</code>)</td>
+                <td><code>hasAcuteSet_23_140</code></td>
+              </tr>
+              <tr>
+                <td class="num">24</td>
+                <td class="num">133</td>
+                <td class="num">142</td>
+                <td class="num">+9</td>
+                <td>Bipartite lift witness (<code>recordMasks24</code>)</td>
+                <td><code>hasAcuteSet_24_142</code></td>
+              </tr>
+              <tr>
+                <td class="num">47</td>
+                <td class="num">16385</td>
+                <td class="num">16512</td>
+                <td class="num">+127</td>
+                <td>Bevan mul: 15 + 2(16), 128 &times; 129</td>
+                <td><code>hasAcuteSet_47_16512</code></td>
+              </tr>
+              <tr>
+                <td class="num">48</td>
+                <td class="num">16385</td>
+                <td class="num">16641</td>
+                <td class="num">+256</td>
+                <td>Bevan sq: 3(16), 129<sup>2</sup></td>
+                <td><code>hasAcuteSet_48_16641</code></td>
+              </tr>
+              <tr>
+                <td class="num">49</td>
+                <td class="num">16386</td>
+                <td class="num">16641</td>
+                <td class="num">+255</td>
+                <td>Monotonicity from <em>n</em> = 48</td>
+                <td><code>hasAcuteSet_49_16641</code></td>
+              </tr>
+              <tr>
+                <td class="num">50</td>
+                <td class="num">16386</td>
+                <td class="num">16770</td>
+                <td class="num">+384</td>
+                <td>Bevan mul: 16 + 2(17), 129 &times; 130</td>
+                <td><code>hasAcuteSet_50_16770</code></td>
+              </tr>
+              <tr>
+                <td class="num">51</td>
+                <td class="num">16387</td>
+                <td class="num">16900</td>
+                <td class="num">+513</td>
+                <td>Bevan sq: 3(17), 130<sup>2</sup></td>
+                <td><code>hasAcuteSet_51_16900</code></td>
+              </tr>
+              <tr>
+                <td class="num">52</td>
+                <td class="num">16387</td>
+                <td class="num">17028</td>
+                <td class="num">+641</td>
+                <td>Bevan mul: 16 + 2(18), 129 &times; 132</td>
+                <td><code>hasAcuteSet_52_17028</code></td>
+              </tr>
+              <tr>
+                <td class="num">53</td>
+                <td class="num">16514</td>
+                <td class="num">17160</td>
+                <td class="num">+646</td>
+                <td>Bevan mul: 17 + 2(18), 130 &times; 132</td>
+                <td><code>hasAcuteSet_53_17160</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="paper-section" id="sec-audit">
+        <h2>6. Verification Audit and Axiom Footprint</h2>
+        <p>
+          The Lean package in <code>lean/cubic-acute-sets/</code> is configured with <code>leanprover/lean4:v4.35.0</code> and zero external dependencies. A clean build from scratch completes in 10 Lake jobs:
+        </p>
+        <pre><code>$ lake clean &amp;&amp; lake build
+Build completed successfully (10 jobs).</code></pre>
+        <p>
+          We ran <code>grep --include="*.lean"</code> over <code>lean/</code> and found zero occurrences of <code>sorry</code>, custom <code>axiom</code>, <code>native_decide</code>, <code>Lean.ofReduceBool</code>, <code>Lean.trustCompiler</code>, <code>unsafe</code>, or <code>set_option</code>. We list the exact axiom footprint reported by <code>#print axioms</code> across all theorem families in Table 3.
+        </p>
+
+        <div class="paper-table-wrap">
+          <table class="paper-table">
+            <caption>Table 3. Kernel axiom footprint of exported theorems in <code>CubicAcuteSets</code>.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Theorem Family</th>
+                <th scope="col">Representative Identifiers</th>
+                <th scope="col">Kernel Axioms</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Sublist acuteness</td>
+                <td><code>isAcute_subset</code></td>
+                <td><em>(none)</em></td>
+              </tr>
+              <tr>
+                <td>Root certs &amp; cardinality</td>
+                <td><code>verify4</code>..<code>verify7</code>, <code>hasAcuteSet_anti_card</code></td>
+                <td><code>propext</code></td>
+              </tr>
+              <tr>
+                <td>Tree &amp; point equality</td>
+                <td><code>allBelowB_eq_true</code>, <code>pointEqB_eq_true</code>, <code>buildBTree_ok</code></td>
+                <td><code>propext</code>, <code>Quot.sound</code></td>
+              </tr>
+              <tr>
+                <td>Upper-bound refutation</td>
+                <td><code>not_hasAcuteSet_of_gt</code></td>
+                <td><code>propext</code>, <code>Quot.sound</code></td>
+              </tr>
+              <tr>
+                <td>Equivalences &amp; fast checker</td>
+                <td><code>isAcute_iff_*</code>, <code>isAcuteB_iff</code>, <code>checkAcuteMatrix_sound</code></td>
+                <td><code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code></td>
+              </tr>
+              <tr>
+                <td>Compositions &amp; upper bounds</td>
+                <td><code>isAcute_length_le_pow2_pred</code>, <code>hasAcuteSet_bevan_*</code>, <code>hasAcuteSet_harangi_s2</code></td>
+                <td><code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code></td>
+              </tr>
+              <tr>
+                <td>Exactness &amp; refutations 0..7</td>
+                <td><code>acuteUpperBound_0</code>..<code>7</code>, <code>exact_a_0</code>..<code>7</code>, <code>not_hasAcuteSet_0_2</code>..<code>7_10</code></td>
+                <td><code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code></td>
+              </tr>
+              <tr>
+                <td>Witnesses &amp; record bounds</td>
+                <td><code>hasAcuteSet_0_1</code>..<code>15_128</code>, <code>hasAcuteSet_16_129</code>..<code>24_142</code>, <code>hasAcuteSet_47_16512</code>..<code>53_17160</code></td>
+                <td><code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>References</h3>
+        <ol>
+          <li>D. Bevan, <em>Sets of points determining only acute angles and some related colouring problems</em>, Electron. J. Combin. <strong>13</strong> (2006), no. 1, Research Paper R12.</li>
+          <li>F. A. C. Cariboni, contributions to OEIS sequences <a href="https://oeis.org/A089676">A089676</a> and <a href="https://oeis.org/A289972">A289972</a> (2017).</li>
+          <li>L. Danzer and B. Gr&uuml;nbaum, <em>&Uuml;ber zwei Probleme bez&uuml;glich konvexer K&ouml;rper von P. Erd&#337;s und von V. L. Klee</em>, Math. Z. <strong>79</strong> (1962), 95&ndash;99.</li>
+          <li>L. de Moura and S. Ullrich, <em>The Lean 4 theorem prover and programming language</em>, in Automated Deduction &ndash; CADE 28 (A. Platzer and G. Sutcliffe, eds.), Lecture Notes in Comput. Sci. <strong>12699</strong>, Springer, Cham, 2021, pp. 625&ndash;635.</li>
+          <li>P. Erd&#337;s and Z. F&uuml;redi, <em>The greatest angle among <em>n</em> points in the <em>d</em>-dimensional Euclidean space</em>, Ann. Discrete Math. <strong>17</strong> (1983), 275&ndash;283.</li>
+          <li>V. Harangi, <em>Acute sets in Euclidean spaces</em>, SIAM J. Discrete Math. <strong>25</strong> (2011), no. 3, 1212&ndash;1229.</li>
+          <li>OEIS Foundation Inc., <em>The On-Line Encyclopedia of Integer Sequences</em>, Entry <a href="https://oeis.org/A089676">A089676</a>, including <a href="https://oeis.org/A089676/a089676_1.txt">a089676_1.txt</a> (D. Kamenetsky and V. Chubenko, 2018) and <a href="https://oeis.org/A089676/a089676_2.txt">a089676_2.txt</a> (D. Kamenetsky, November 2, 2026) (checked November 13, 2026).</li>
+          <li>H. Randriambololona, <em>(2,1)-Separating systems beyond the probabilistic bound</em>, Israel J. Math. <strong>195</strong> (2013), 171&ndash;186.</li>
+        </ol>
+      </section>
+    </main>
+
+    <footer class="paper-footer">
+      <p>
+        Mar Allen P. Sugui developed the Lean 4.35.0 formalization in <code>lean/cubic-acute-sets/</code>, the canonical-root certificate generator, and the C++ bipartite-lifting solver in <code>solver/search.cpp</code> with the assistance of the AI models Gemini 4 Argon and Gemini 4 Hydrogen. Claude Opus 5.5 (Anthropic) assisted with manuscript revisions covering theorem wording, attributions, primary-source citations, and verification audits. No Lean source file changed during those revisions. The accompanying source archive bundles the Lean 4.35.0 project, solver, and paper sources for standalone kernel verification.
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var buttons = document.querySelectorAll('[data-set-face]');
+      buttons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var face = btn.getAttribute('data-set-face');
+          document.documentElement.setAttribute('data-face', face);
+          buttons.forEach(function (b) {
+            b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+          });
+        });
+      });
+      var printBtn = document.getElementById('btn-print');
+      if (printBtn) {
+        printBtn.addEventListener('click', function () {
+          window.print();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

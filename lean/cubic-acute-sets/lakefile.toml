@@ -1,0 +1,6 @@
+name = "cubic-acute-sets"
+version = "0.1.0"
+defaultTargets = ["CubicAcuteSets"]
+
+[[lean_lib]]
+name = "CubicAcuteSets"

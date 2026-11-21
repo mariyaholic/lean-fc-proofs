@@ -1,0 +1,319 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[expansion=false]{microtype}
+\usepackage[a4paper,margin=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{placeins}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks,pdftitle={Formal Verification and Lower-Bound Records for Cubic Acute Sets (OEIS A089676) in Lean 4},pdfauthor={Mar Allen P. Sugui}]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{refutation}[theorem]{Refutation Check}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\leanid}[1]{\texttt{#1}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+
+\title[Cubic Acute Sets (OEIS A089676) in Lean 4]{Formal Verification and Lower-Bound Records for\\Cubic Acute Sets (OEIS A089676) in Lean 4}
+\author[M.~A.~P.~Sugui]{Mar Allen P. Sugui}
+\urladdr{https://mariyaholic.github.io/ | https://github.com/mariyaholic}
+\date{November 13, 2026}
+\subjclass[2020]{Primary 52C17, 68V20; Secondary 05D05, 51M04}
+\keywords{Acute sets, hypercube vertices, OEIS A089676, Lean 4, formal verification}
+
+\begin{document}
+
+\begin{abstract}
+Let $a(n)$ denote the maximum cardinality of a subset $S \subseteq \{0,1\}^n$ in which every three distinct points determine three strictly acute angles in $\R^n$ (sequence A089676 in the On-Line Encyclopedia of Integer Sequences). Working in Lean 4.35.0, the author formalizes a dependency-free library of cubic acute sets and proves four categories of results: (1)~equivalence between the Euclidean dot-product specification, the Boolean sandwich exclusion condition, the coordinate separation criterion, and an executable Boolean checker, with a soundness proof for a bit-packed binary-tree decision procedure; (2)~general structural bounds ($|S| \le 2^n$, $|S| \le 2^{n-1}$ for $n \ge 2$) and the composition constructions of Bevan (2006) and Harangi (2011, case $s=2$); (3)~complete exact optimality proofs $a(n)$ for $0 \le n \le 7$, together with certified lower-bound witnesses for $0 \le n \le 15$; and (4)~explicit acute sets in dimensions $16 \le n \le 24$ of sizes $129, 130, 132, 133, 136, 138, 139, 140, 142$, found via iterated bipartite $2$-coloring lifts and certified in the Lean kernel, together with Bevan-product and monotonicity bounds at dimensions $47 \le n \le 53$ that exceed the November 2, 2026 OEIS \texttt{a089676\_2.txt} benchmark table. Upper bounds for $a(8)=10$, $a(9)=16$, and $a(10)=17$ remain unformalized in Lean, and exact values for $n \ge 11$ remain open mathematically.
+\end{abstract}
+
+\maketitle
+
+\section{Problem Statement and Scope of the Formalization}
+
+A subset $S \subseteq \R^n$ is called \emph{acute} if every triple of distinct points $P, Q, R \in S$ forms an acute angle $\angle PQR < \pi/2$ at vertex $Q$, equivalently $(P - Q) \cdot (R - Q) > 0$. By a theorem of Danzer and Gr\"unbaum (1962)~\cite{DanzerGrunbaum1962}, every acute set in $\R^n$ has cardinality at most $2^n$. Erd\H{o}s and F\"uredi (1983)~\cite{ErdosFuredi1983} proved that exponentially large acute sets exist inside the vertex set $\{0,1\}^n$ of the $n$-dimensional unit hypercube, with growth rate $2/\sqrt{3} \approx 1.15470$, and Randriambololona~\cite{Randriambololona2013} raised the growth rate to $11^{3/50} \approx 1.15474$.
+
+The sequence $a(n)$ (OEIS A089676~\cite{OEIS-A089676}, denoted $\kappa(n)$ by Harangi~\cite{Harangi2011}) is the maximum cardinality of an acute subset $S \subseteq \{0,1\}^n$. Previous authors established exact values up to $n = 10$:
+\[
+  a(0..10) = 1, 2, 2, 4, 5, 6, 8, 9, 10, 16, 17,
+\]
+where Bevan (2006)~\cite{Bevan2006} proved optimality for $n \le 9$, and $a(10) = 17$ combines the $17$-point construction of Randriambololona (2016) with the exhaustive search of Cariboni (2017)~\cite{Cariboni2017} ruling out $18$ points, both recorded on OEIS~\cite{OEIS-A089676}. For $11 \le n \le 15$, the highest published lower bounds recorded on OEIS (\texttt{a089676\_1.txt}~\cite{OEIS-A089676}) are due to Kamenetsky ($a(11..14)$) and Kamenetsky and Chubenko ($a(15)$) in 2018:
+\[
+  a(11) \ge 24,\quad a(12) \ge 32,\quad a(13) \ge 33,\quad a(14) \ge 64,\quad a(15) \ge 128.
+\]
+
+In Table~\ref{tab:scope}, we separate the propositions formalized and machine-checked in our Lean 4.35.0~\cite{deMouraUllrich2021} library (\leanid{CubicAcuteSets}) from the claims that remain unformalized or mathematically open.
+
+\begin{table}[ht]
+\centering
+\caption{Scope of the Lean 4.35.0 formalization versus open and unformalized regimes.}
+\label{tab:scope}
+\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{4.6cm}l>{\raggedright\arraybackslash}p{3.1cm}@{}}
+\toprule
+Regime & Mathematical claim & Lean 4 status & Module \\
+\midrule
+Definitions & Equivalence of 4 specs + bitmask bijection & Proved & \leanid{Basic.lean} \\
+Fast checker & Soundness of bit-packed \leanid{BTree} verifier & Proved & \leanid{FastCheck.lean} \\
+Refutations & Rejection of right angles, duplicates, $k > a(0..7)$ & Proved & \leanid{Basic.lean}, \leanid{ExactBounds.lean} \\
+Upper bounds & $|S| \le 2^n$ ($n \ge 0$) and $|S| \le 2^{n-1}$ ($n \ge 2$) & Proved & \leanid{Structure.lean} \\
+Compositions & Monotonicity, Bevan $+2$/mul/sq/triple, Harangi $s=2$ & Proved & \leanid{Structure.lean} \\
+$0 \le n \le 7$ & Exact values $a(0..7) = 1, 2, 2, 4, 5, 6, 8, 9$ & Both bounds proved & \leanid{ExactBounds.lean} \\
+$8 \le n \le 10$ & Exact values $a(8..10) = 10, 16, 17$ & Lower bounds proved & \leanid{Witnesses.lean} \\
+$11 \le n \le 15$ & OEIS lower bounds $24, 32, 33, 64, 128$ & Lower bounds proved & \leanid{Witnesses.lean} \\
+$16 \le n \le 24$ & Witnesses of size $129$, $130$, $132$, $133$, $136$, $138$, $139$, $140$, $142$ & Lower bounds proved & \leanid{Records.lean} \\
+$47 \le n \le 53$ & Lifted bounds $16512$ to $17160$ via Bevan + mono & Lower bounds proved & \leanid{Records.lean} \\
+$8 \le n \le 10$ & Upper bounds $a(8)\le 10$, $a(9)\le 16$, $a(10)\le 17$ & Unformalized & Literature (Bevan 2006~\cite{Bevan2006}; Cariboni 2017~\cite{Cariboni2017}) \\
+$n \ge 11$ & Exact value of $a(n)$ & Open problem & --- \\
+$s \ge 3$ & Harangi Theorem 3.14 for prime powers and $s \ge 3$ & Unformalized & Literature (Harangi 2011~\cite{Harangi2011}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Equivalent Specifications, Decision Procedures, and Refutation Checks}
+
+In \leanid{CubicAcuteSets/Basic.lean}, vertices of the $n$-cube are represented by the function type
+\[
+  \leanid{Point}\;n \;:=\; \leanid{Fin}\;n \to \leanid{Bool},
+\]
+with integer coordinate embedding $\leanid{toIntVec}(p)(i) \in \{0,1\} \subset \Z$, difference vector $\leanid{diffZ}(p,q) = \leanid{toIntVec}(p) - \leanid{toIntVec}(q)$, and inner product $\leanid{dotZ}(u,v) = \sum_{i=0}^{n-1} u_i v_i$.
+
+\begin{definition}[\leanid{IsAcute} (\leanid{Basic.lean}), \leanid{HasAcuteSet} (\leanid{Structure.lean}), \leanid{AcuteUpperBound} (\leanid{Structure.lean})]
+A list $S : \leanid{List}\;(\leanid{Point}\;n)$ satisfies $\leanid{IsAcute}\;S$ if $S$ is duplicate-free ($S.\leanid{Nodup}$) and for all $p, q, r \in S$ with $p \ne q$, $q \ne r$, and $p \ne r$,
+\[
+  0 < \leanid{dotZ}(\leanid{diffZ}\;p\;q,\;\leanid{diffZ}\;r\;q).
+\]
+For $n, k, u \in \mathbb{N}$, $\leanid{HasAcuteSet}\;n\;k$ asserts the existence of $S$ with $\leanid{IsAcute}\;S$ and $S.\leanid{length} = k$, while $\leanid{AcuteUpperBound}\;n\;u$ asserts that every $S$ satisfying $\leanid{IsAcute}\;S$ has $S.\leanid{length} \le u$.
+\end{definition}
+
+For $P, Q, R \in \{0,1\}^n$, each coordinate product $(P_i - Q_i)(R_i - Q_i)$ lies in $\{0,1\}$; it is nonnegative by \leanid{diffZ\_mul\_nonneg} and positive if and only if $P_i = R_i \ne Q_i$ by \leanid{diffZ\_mul\_pos\_iff}. Summing over coordinates yields
+\[
+  \leanid{dotZ}(\leanid{diffZ}\;P\;Q,\;\leanid{diffZ}\;R\;Q) \;\ge\; 0
+\]
+(\leanid{dotZ\_diffZ\_nonneg}), so obtuse angles cannot occur among vertices of $\{0,1\}^n$.
+
+\begin{theorem}[Specification Equivalences; \leanid{Basic.lean}]
+\label{thm:equiv}
+For every $n \in \mathbb{N}$ and every list $S : \leanid{List}\;(\leanid{Point}\;n)$, the predicate $\leanid{IsAcute}\;S$ is equivalent to each of the following conditions:
+\begin{enumerate}
+  \item (\leanid{isAcute\_iff\_no\_rightAngleZ}) $S.\leanid{Nodup}$ and $\leanid{dotZ}(\leanid{diffZ}\;p\;q,\;\leanid{diffZ}\;r\;q) \ne 0$ for all distinct $p,q,r \in S$.
+  \item (\leanid{isAcute\_iff\_no\_sandwich}) $S.\leanid{Nodup}$ and no distinct $p,q,r \in S$ satisfy the sandwich relation $\leanid{IsSandwiched}\;p\;q\;r$ ($p_i \land r_i \Rightarrow q_i$ and $q_i \Rightarrow p_i \lor r_i$ for all $i \in \leanid{Fin}\;n$).
+  \item (\leanid{isAcute\_iff\_exists\_coord}) $S.\leanid{Nodup}$ and for all distinct $p,q,r \in S$ there exists $i \in \leanid{Fin}\;n$ with $p_i = r_i$ and $q_i \ne p_i$.
+  \item (\leanid{isAcuteB\_iff}) The executable Boolean checker $\leanid{isAcuteB}\;S$ evaluates to $\leanid{true}$.
+\end{enumerate}
+Moreover, the encoding $\leanid{toMask} : \leanid{Point}\;n \to \mathbb{N}$ and decoding $\leanid{ofMask}\;n : \mathbb{N} \to \leanid{Point}\;n$ satisfy $\leanid{ofMask}\;n\;(\leanid{toMask}\;p) = p$ (\leanid{ofMask\_toMask}) and $\leanid{toMask}(\leanid{ofMask}\;n\;x) = x$ for $x < 2^n$ (\leanid{toMask\_ofMask}), and for $x,y,z < 2^n$,
+\[
+  ((x \oplus y) \mathbin{\&} (z \oplus y)) \ne 0 \;\Longleftrightarrow\; \leanid{IsAcuteAngleZ}\;(\leanid{ofMask}\;n\;x)\;(\leanid{ofMask}\;n\;y)\;(\leanid{ofMask}\;n\;z)
+\]
+(\leanid{mask\_acute\_iff}).
+\end{theorem}
+
+To certify acute sets up to dimension $n \le 31$ and size $m < 2048$ (including $m \ge 128$) within Lean's kernel without exceeding default recursion depth, \leanid{checkAcuteMatrix} in \leanid{FastCheck.lean} packs strictly ascending masks into a balanced binary tree (\leanid{BTree Nat}) and represents each coordinate slice as a multi-precision integer written in base-$64$ digits. Two integer multiplications per coordinate (one for $0$-bits and one for $1$-bits) accumulate the pairwise outer products, testing all $\binom{m}{2}$ pairs simultaneously against each middle vertex $q$.
+
+\begin{theorem}[Fast Matrix Checker; \leanid{checkAcuteMatrix\_sound}]
+For any $n \in \mathbb{N}$ and $xs : \leanid{List}\;\mathbb{N}$ satisfying $\leanid{checkAcuteMatrix}\;n\;xs = \leanid{true}$, every $x \in xs$ satisfies $x < 2^n$, and the decoded list $xs.\leanid{map}\;(\leanid{ofMask}\;n)$ satisfies $\leanid{IsAcute}\;(xs.\leanid{map}\;(\leanid{ofMask}\;n))$.
+\end{theorem}
+
+To confirm that the definitions are non-vacuous and reject invalid configurations, we include explicit refutation theorems:
+
+\begin{refutation}[\leanid{Basic.lean}, \leanid{ExactBounds.lean}]
+\label{ref:checks}
+\leavevmode
+\begin{enumerate}
+  \item (\leanid{not\_isAcute\_rightAngle2}) The three vertices $00, 01, 10 \in \{0,1\}^2$, encoded by the list $L_2 = [0,1,2].\leanid{map}\;(\leanid{ofMask}\;2)$, satisfy $\neg\,\leanid{IsAcute}\;L_2$.
+  \item (\leanid{not\_isAcute\_duplicate1}) The duplicate list $L_1 = [0,0].\leanid{map}\;(\leanid{ofMask}\;1)$ in $\{0,1\}^1$ satisfies $\neg\,\leanid{IsAcute}\;L_1$.
+  \item (\leanid{not\_hasAcuteSet\_of\_gt}, \leanid{not\_hasAcuteSet\_0\_2} to \leanid{not\_hasAcuteSet\_7\_10}) Whenever $\leanid{AcuteUpperBound}\;n\;u$ and $u < k$ hold, $\neg\,\leanid{HasAcuteSet}\;n\;k$ follows. In particular, no acute set of size $a(n)+1$ exists for any $0 \le n \le 7$:
+  \[
+    \neg\,\leanid{HasAcuteSet}\;0\;2,\quad
+    \neg\,\leanid{HasAcuteSet}\;1\;3,\quad
+    \neg\,\leanid{HasAcuteSet}\;2\;3,\quad
+    \neg\,\leanid{HasAcuteSet}\;3\;5,
+  \]
+  \[
+    \neg\,\leanid{HasAcuteSet}\;4\;6,\quad
+    \neg\,\leanid{HasAcuteSet}\;5\;7,\quad
+    \neg\,\leanid{HasAcuteSet}\;6\;9,\quad
+    \neg\,\leanid{HasAcuteSet}\;7\;10.
+  \]
+\end{enumerate}
+\end{refutation}
+
+\section{Structural Upper Bounds and Composition Constructions}
+
+In \leanid{CubicAcuteSets/Structure.lean}, we prove the general upper bounds and recursive composition inequalities.
+
+\begin{theorem}[General Upper Bounds and Zero-Anchored Structure; \leanid{Structure.lean}]
+Let $S : \leanid{List}\;(\leanid{Point}\;n)$ satisfy $\leanid{IsAcute}\;S$.
+\begin{enumerate}
+  \item (\leanid{isAcute\_length\_le\_pow2}) $S.\leanid{length} \le 2^n$.
+  \item (\leanid{exists\_two\_diff\_coords\_of\_isAcute}) If $S.\leanid{length} \ge 3$, any two distinct points $p, q \in S$ differ in at least two coordinates $i \ne j$.
+  \item (\leanid{isAcute\_length\_le\_pow2\_pred}) If $n \ge 2$, dropping the last coordinate is injective on $S$ whenever $S.\leanid{length} \ge 3$, yielding $S.\leanid{length} \le 2^{n-1}$.
+  \item (\leanid{antichain\_of\_zero\_mem}, \leanid{intersecting\_of\_zero\_mem}, and \leanid{no\_allOnes\_with\_zero}) If $\leanid{zeroPoint}\;n \in S$, then the nonzero elements of $S$ form an intersecting antichain of subsets of $\{0,\dots,n-1\}$, and if $\leanid{allOnes}\;n \in S$ as well, then $S.\leanid{length} \le 2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Monotonicity, Bevan Compositions, and Harangi \texorpdfstring{$s=2$}{s=2}; \leanid{Structure.lean}]
+\label{thm:compositions}
+The predicate $\leanid{HasAcuteSet}$ satisfies:
+\begin{enumerate}
+  \item (\leanid{hasAcuteSet\_mono}) $\leanid{HasAcuteSet}\;n\;k \implies \leanid{HasAcuteSet}\;(n+1)\;k$.
+  \item (\leanid{hasAcuteSet\_bevan\_add\_two}, Bevan~\cite[Thm.~4.1]{Bevan2006}) For $k > 0$, $\leanid{HasAcuteSet}\;n\;k \implies \leanid{HasAcuteSet}\;(n+2)\;(k+1)$.
+  \item (\leanid{hasAcuteSet\_harangi\_s2}, Harangi~\cite[Thm.~3.14, $s=2$]{Harangi2011}) For $N > 0$ and $a,b,c \le N$, if $\leanid{HasAcuteSet}\;k_1\;a$, $\leanid{HasAcuteSet}\;k_2\;b$, and $\leanid{HasAcuteSet}\;k_3\;c$ hold, then
+  \[
+    \leanid{HasAcuteSet}\;(k_1 + (k_2 + k_3))\;\Bigl\lceil \frac{abc}{N} \Bigr\rceil.
+  \]
+  \item (\leanid{hasAcuteSet\_bevan\_mul}, Bevan~\cite[Thm.~4.3, $m=2$, $Z=S_2$]{Bevan2006}) For $a \le b$,
+  \[
+    \leanid{HasAcuteSet}\;k\;a \;\land\; \leanid{HasAcuteSet}\;m\;b \;\implies\; \leanid{HasAcuteSet}\;(k + 2m)\;(ab).
+  \]
+  \item (\leanid{hasAcuteSet\_bevan\_sq}) $\leanid{HasAcuteSet}\;k\;s \implies \leanid{HasAcuteSet}\;(3k)\;(s^2)$, the case $k = m$, $a = b$ of item~4, which is Bevan~\cite[Thm.~4.2]{Bevan2006}.
+  \item (\leanid{hasAcuteSet\_bevan\_triple}) For $a \le b \le c$, if $\leanid{HasAcuteSet}\;k\;a$, $\leanid{HasAcuteSet}\;m\;b$, and $\leanid{HasAcuteSet}\;n\;c$ hold, then
+  \[
+    \leanid{HasAcuteSet}\;(k + 2m + 3n)\;(abc),
+  \]
+  a cardinality-ordered $3$-factor counterpart of Bevan~\cite[Cor.~4.5.1]{Bevan2006}, proved via~\cite[Thms.~4.2 and~4.3]{Bevan2006}.
+\end{enumerate}
+\end{theorem}
+
+\section{Canonical Root Reduction and Exact Values for \texorpdfstring{$0 \le n \le 7$}{0 <= n <= 7}}
+
+For $n \in \{0,1\}$, the bound $a(n) \le 2^n$ matches the lower-bound witnesses of sizes $1$ and $2$. For $n \in \{2,3\}$, the bound $a(n) \le 2^{n-1}$ matches the witnesses of sizes $2$ and $4$.
+
+For $4 \le n \le 7$, $2^{n-1}$ exceeds $a(n)$. In \leanid{CubicAcuteSets/ExactBounds.lean}, we prove a symmetry-breaking normal form (\leanid{exists\_canonical\_root}): given an acute set $S \subseteq \{0,1\}^n$ of cardinality at least $4$, choose a pair attaining the minimum Hamming distance $d = \operatorname{dist}(u, v) \ge 2$, translate by $u$ to obtain $S_1 = \{x \oplus u : x \in S\}$, which sends $u \mapsto 0^n$ and $v \mapsto a_1$ with $\operatorname{wt}(a_1) = d$, and choose $b_0 \in S_1 \setminus \{0^n, a_1\}$ minimizing $\min(\operatorname{wt}(x), \operatorname{dist}(a_1, x))$. When $\operatorname{wt}(b_0) > \operatorname{dist}(a_1, b_0)$, a second XOR translation by $a_1$ swaps $0^n$ with $a_1$ and maps $b_0$ to $b_2$ satisfying $\operatorname{wt}(b_2) \le \operatorname{dist}(a_1, b_2)$; we then select $c_2$ of minimum Hamming weight among the remaining points. Sorting coordinates in descending order of the $3$-bit key $(a_{1,i}, b_{2,i}, c_{2,i})$ (via \leanid{key3}) places the support of $a'$ in the lowest $d$ bits $2^d - 1$, splits $b'$ into contiguous bit blocks of sizes $p = |b' \cap a'|$ within the lowest $d$ bits and $q = |b' \setminus a'|$ above them, and decomposes $c'$ across the four Venn regions of $(a', b')$ with cardinalities $(r_0, r_1, r_2, r_3)$.
+
+The remaining points $R' = S' \setminus \{0^n, a', b', c'\}$ belong to the candidate pool \leanid{rootPred} excluding $1^n$, compatible with $\{0^n, a', b', c'\}$, and satisfying $\operatorname{wt}(x) \ge \operatorname{wt}(c')$, $\operatorname{dist}(x, a') \ge \operatorname{wt}(b')$, $\operatorname{dist}(x, b') \ge d$, and $\operatorname{dist}(x, c') \ge d$. In \leanid{ExactCerts.lean}, \leanid{checkAllRoots} iterates over all valid $7$-tuples $(d, p, q, r_0, r_1, r_2, r_3)$ and checks a certificate tree (\leanid{Cert}) whose four constructors represent candidate exhaustion (\leanid{.S}), single-vertex degree pruning (\leanid{.P}), verification of an externally supplied independent-set cover (\leanid{.C}), and binary branching on a single vertex (\leanid{.B}). We prove the corresponding soundness lemmas \leanid{checkColsCover\_\allowbreak sound}, \leanid{checkColsCoverDirect\_\allowbreak sound}, \leanid{checkCert\_\allowbreak sound}, \leanid{checkRootFast\_\allowbreak sound}, and \leanid{checkAllRoots\_\allowbreak sound} (along with helper soundness lemmas \leanid{checkNoAcute\_\allowbreak sound}, \leanid{checkIndep\_\allowbreak sound}, \leanid{checkNoCompatAgainst\_\allowbreak sound}, and \leanid{checkColTreeDirect\_\allowbreak sound}) as private theorems inside \leanid{ExactBounds.lean}.
+
+\begin{theorem}[Exact Optimality for \texorpdfstring{$0 \le n \le 7$}{0 <= n <= 7}; \leanid{ExactBounds.lean}]
+\label{thm:exact07}
+We certify the exact values $a(0)=1$, $a(1)=2$, $a(2)=2$, $a(3)=4$, $a(4)=5$, $a(5)=6$, $a(6)=8$, and $a(7)=9$ via \leanid{exact\_a\_0} through \leanid{exact\_a\_7}, proving $\leanid{HasAcuteSet}\;n\;a(n) \land \leanid{AcuteUpperBound}\;n\;a(n)$ for each $0 \le n \le 7$.
+\end{theorem}
+
+\section{Iterated Bipartite Lifting and Lower-Bound Records}
+
+Given a duplicate-free subset $B = \{x_1, \dots, x_m\} \subseteq \{0,1\}^n$ and a binary coloring $c : B \to \{0,1\}$, consider the lifted set
+\[
+  \widehat{B}(c) \;=\; \{(x, c(x)) \in \{0,1\}^{n+1} \mid x \in B\}.
+\]
+For any three distinct points $x_i, x_j, x_k \in B$, their inner product at middle vertex $(x_j, c(x_j))$ in $\Z^{n+1}$ is
+\[
+  (x_i - x_j)\cdot(x_k - x_j) \;+\; (c(x_i) - c(x_j))(c(x_k) - c(x_j)).
+\]
+Whenever $(x_i - x_j)\cdot(x_k - x_j) > 0$ already holds in $\Z^n$, the angle at $(x_j, c(x_j))$ remains acute for every coloring $c$. Whenever $(x_i - x_j)\cdot(x_k - x_j) = 0$ in $\Z^n$, the angle at $(x_j, c(x_j))$ becomes acute in $\Z^{n+1}$ if and only if $(c(x_i) - c(x_j))(c(x_k) - c(x_j)) = 1$, which is equivalent to the two bipartite edge constraints
+\[
+  c(x_i) \ne c(x_j) \quad\text{and}\quad c(x_k) \ne c(x_j).
+\]
+Defining the conflict graph $G(B)$ on vertex set $B$ by adding the edges $\{x_i, x_j\}$ and $\{x_k, x_j\}$ for every right angle $(x_i, x_j, x_k)$ in $\Z^n$ (adding $\{x_i, x_j\}$ for every pair at Hamming distance $1$ changes nothing, since such a pair forms a right angle with any third point of $B$), any proper $2$-coloring $c$ of $G(B)$ makes $\widehat{B}(c)$ acute, and for $|B| \ge 3$ the lifted set $\widehat{B}(c) \subseteq \{0,1\}^{n+1}$ is acute if and only if $c$ is a proper $2$-coloring of $G(B)$.
+
+In \leanid{solver/search.cpp}, the class \leanid{BipartiteState} maintains the connected components and $2$-coloring parities of $G(B)$ incrementally using a parity union-find structure (\leanid{try\_add}). Starting from the $128$-point witness in dimension $15$, each dimension $16 \le n \le 24$ is first seeded with a C++ implementation of Bevan's $+2$ construction from dimension $n - 2$ when available; the solver then deletes $0$--$4$ random vertices on iterations $\leanid{it} > 0$ and lifts $B \subseteq \{0,1\}^{n-1}$ into $\{0,1\}^n$ via \leanid{BipartiteState}, projects a candidate set in $\{0,1\}^n$ along a random coordinate back to $\{0,1\}^{n-1}$, removes $1$--$3$ vertices, and refills via \leanid{BipartiteState}, finishing with a destroy-and-extend \leanid{lns\_extend} pass when time remains.
+
+We exported each witness discovered for $16 \le n \le 24$ to \leanid{CubicAcuteSets/Records.lean} and certified it in Lean's kernel via \leanid{checkAcuteMatrix\_sound}. Combining the certified sets at $n = 15, 16, 17, 18$ via \leanid{hasAcuteSet\_bevan\_mul}, \leanid{hasAcuteSet\_bevan\_sq}, and \leanid{hasAcuteSet\_mono} yields improved lower bounds at dimensions $47 \le n \le 53$. In Table~\ref{tab:records}, we compare the 16 bounds at $16 \le n \le 24$ and $47 \le n \le 53$ against the November 2, 2026 table of Kamenetsky (\texttt{a089676\_2.txt} on OEIS~\cite{OEIS-A089676}), and each exceeds it. The same module also proves the cascade bounds $a(25) \ge 142$ (monotonicity), $a(26) \ge 143$ (Bevan $+2$), and $a(54) \ge 17424$, $a(60) \ge 18496$, $a(72) \ge 20164$ (Bevan squares of the sets at $n = 18, 20, 24$); all five fall below the \texttt{a089676\_2.txt} values $160$, $200$, $20457$, $41472$, and $524288$ at those dimensions.
+
+\begin{table}[ht]
+\centering
+\caption{Certified bounds in \leanid{Records.lean} for $16 \le n \le 24$ and $47 \le n \le 53$, each exceeding the OEIS \texttt{a089676\_2.txt} table (dated November 2, 2026).}
+\label{tab:records}
+\small
+\begin{tabular}{@{}rrrrll@{}}
+\toprule
+$n$ & OEIS 2026 & Lean bound & Gain & Construction / Method & Lean 4 theorem \\
+\midrule
+16 & 128 & 129 & $+1$ & Bipartite lift witness & \leanid{hasAcuteSet\_16\_129} \\
+17 & 129 & 130 & $+1$ & Bipartite lift witness & \leanid{hasAcuteSet\_17\_130} \\
+18 & 129 & 132 & $+3$ & Bipartite lift witness & \leanid{hasAcuteSet\_18\_132} \\
+19 & 130 & 133 & $+3$ & Bipartite lift witness & \leanid{hasAcuteSet\_19\_133} \\
+20 & 130 & 136 & $+6$ & Bipartite lift witness & \leanid{hasAcuteSet\_20\_136} \\
+21 & 131 & 138 & $+7$ & Bipartite lift witness & \leanid{hasAcuteSet\_21\_138} \\
+22 & 131 & 139 & $+8$ & Bipartite lift witness & \leanid{hasAcuteSet\_22\_139} \\
+23 & 132 & 140 & $+8$ & Bipartite lift witness & \leanid{hasAcuteSet\_23\_140} \\
+24 & 133 & 142 & $+9$ & Bipartite lift witness & \leanid{hasAcuteSet\_24\_142} \\
+\midrule
+47 & 16385 & 16512 & $+127$ & Bevan mul: $15 + 2(16)$, $128 \times 129$ & \leanid{hasAcuteSet\_47\_16512} \\
+48 & 16385 & 16641 & $+256$ & Bevan sq: $3(16)$, $129^2$ & \leanid{hasAcuteSet\_48\_16641} \\
+49 & 16386 & 16641 & $+255$ & Monotonicity from $n=48$ & \leanid{hasAcuteSet\_49\_16641} \\
+50 & 16386 & 16770 & $+384$ & Bevan mul: $16 + 2(17)$, $129 \times 130$ & \leanid{hasAcuteSet\_50\_16770} \\
+51 & 16387 & 16900 & $+513$ & Bevan sq: $3(17)$, $130^2$ & \leanid{hasAcuteSet\_51\_16900} \\
+52 & 16387 & 17028 & $+641$ & Bevan mul: $16 + 2(18)$, $129 \times 132$ & \leanid{hasAcuteSet\_52\_17028} \\
+53 & 16514 & 17160 & $+646$ & Bevan mul: $17 + 2(18)$, $130 \times 132$ & \leanid{hasAcuteSet\_53\_17160} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Verification Audit and Axiom Footprint}
+
+The Lean package in \texttt{lean/cubic-acute-sets/} uses \texttt{leanprover/lean4:v4.35.0} with zero external dependencies. A clean build from scratch completes in 10 Lake jobs:
+\begin{verbatim}
+$ lake clean && lake build
+Build completed successfully (10 jobs).
+\end{verbatim}
+We ran \texttt{grep --include="*.lean"} over \texttt{lean/} and found zero occurrences of \texttt{sorry}, custom \texttt{axiom}, \texttt{native\_decide}, \texttt{Lean.ofReduceBool}, \texttt{Lean.trustCompiler}, \texttt{unsafe}, or \texttt{set\_option}. We list the exact axiom footprint reported by \texttt{\#print axioms} across all theorem families in Table~\ref{tab:axioms}.
+
+\begin{table}[ht]
+\centering
+\caption{Kernel axiom footprint of exported theorems in \leanid{CubicAcuteSets}.}
+\label{tab:axioms}
+\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{4.3cm}@{}}
+\toprule
+Theorem family & Representative identifiers & Kernel axioms \\
+\midrule
+Sublist acuteness & \leanid{isAcute\_subset} & (none) \\
+Root certs \& card & \leanid{verify4}--\leanid{verify7}, \leanid{hasAcuteSet\_anti\_card} & \texttt{propext} \\
+Tree \& point eq & \leanid{allBelowB\_eq\_true}, \leanid{pointEqB\_eq\_true}, \leanid{buildBTree\_ok} & \texttt{propext}, \texttt{Quot.sound} \\
+Upper refutation & \leanid{not\_hasAcuteSet\_of\_gt} & \texttt{propext}, \texttt{Quot.sound} \\
+Equivalences & \leanid{isAcute\_iff\_*}, \leanid{isAcuteB\_iff}, \leanid{checkAcuteMatrix\_sound} & \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound} \\
+Compositions & \leanid{isAcute\_length\_le\_pow2\_pred}, \leanid{hasAcuteSet\_bevan\_*}, \leanid{hasAcuteSet\_harangi\_s2} & \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound} \\
+Exactness $0..7$ & \leanid{acuteUpperBound\_0}--\leanid{7}, \leanid{exact\_a\_0}--\leanid{7}, \leanid{not\_hasAcuteSet\_0\_2}--\leanid{7\_10} & \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound} \\
+Witnesses \& records & \leanid{hasAcuteSet\_0\_1}--\leanid{15\_128}, \leanid{hasAcuteSet\_16\_129}--\leanid{24\_142}, \leanid{hasAcuteSet\_47\_16512}--\leanid{53\_17160} & \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+\medskip\noindent\textbf{Author Contributions and AI Disclosure.}
+Mar Allen P. Sugui developed the Lean 4.35.0 formalization in \texttt{lean/cubic-acute-sets/}, the canonical-root certificate generator, and the C++ bipartite-lifting solver in \texttt{solver/search.cpp} with the assistance of the AI models Gemini~4 Argon and Gemini~4 Hydrogen. Claude Opus~5.5 (Anthropic) assisted with manuscript revisions covering theorem wording, attributions, primary-source citations, and verification audits. No Lean source file changed during those revisions. The Lean and solver sources are bundled in the accompanying archive, and the Lean 4.35.0 kernel checks every definition and theorem in \texttt{CubicAcuteSets} from scratch without external packages or trust overrides.
+
+\FloatBarrier
+\begin{thebibliography}{9}
+
+\bibitem{Bevan2006}
+D.~Bevan, \emph{Sets of points determining only acute angles and some related colouring problems}, Electron. J. Combin. \textbf{13} (2006), no.~1, Research Paper R12.
+
+\bibitem{Cariboni2017}
+F.~A.~C.~Cariboni, contributions to OEIS sequences A089676 and A289972 (2017), \url{https://oeis.org/A289972}.
+
+\bibitem{DanzerGrunbaum1962}
+L.~Danzer and B.~Gr\"unbaum, \emph{\"Uber zwei Probleme bez\"uglich konvexer K\"orper von P.~Erd\H{o}s und von V.~L.~Klee}, Math. Z. \textbf{79} (1962), 95--99.
+
+\bibitem{deMouraUllrich2021}
+L.~de Moura and S.~Ullrich, \emph{The Lean 4 theorem prover and programming language}, in Automated Deduction -- CADE 28 (A.~Platzer and G.~Sutcliffe, eds.), Lecture Notes in Comput. Sci. \textbf{12699}, Springer, Cham, 2021, pp.~625--635.
+
+\bibitem{ErdosFuredi1983}
+P.~Erd\H{o}s and Z.~F\"uredi, \emph{The greatest angle among $n$ points in the $d$-dimensional Euclidean space}, Ann. Discrete Math. \textbf{17} (1983), 275--283.
+
+\bibitem{Harangi2011}
+V.~Harangi, \emph{Acute sets in Euclidean spaces}, SIAM J. Discrete Math. \textbf{25} (2011), no.~3, 1212--1229.
+
+\bibitem{OEIS-A089676}
+OEIS Foundation Inc., \emph{The On-Line Encyclopedia of Integer Sequences}, Entry A089676: Maximum number of vertices of an $n$-dimensional cube that only determine acute angles, including \texttt{a089676\_1.txt} (D.~Kamenetsky and V.~Chubenko, 2018) and \texttt{a089676\_2.txt} (D.~Kamenetsky, November 2, 2026), \url{https://oeis.org/A089676} (checked November 13, 2026).
+
+\bibitem{Randriambololona2013}
+H.~Randriambololona, \emph{$(2,1)$-Separating systems beyond the probabilistic bound}, Israel J. Math. \textbf{195} (2013), 171--186.
+
+\end{thebibliography}
+
+\end{document}

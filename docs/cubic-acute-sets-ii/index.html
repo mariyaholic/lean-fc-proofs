@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en" data-face="paper">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exactness at Dimension 8, Harangi s=3 Compositions, and Extended Lower-Bound Records for Cubic Acute Sets (OEIS A089676) in Lean 4</title>
+  <link rel="stylesheet" href="../../design/uika-math-paper.css">
+</head>
+<body class="math-paper">
+  <div class="paper-shell">
+    <nav class="paper-toolbar" aria-label="Document display controls">
+      <div>
+        <strong>Formal Mathematics Release &middot; Part II</strong> &middot; OEIS A089676 &middot; Lean 4.35.0
+      </div>
+      <div class="paper-toolbar-actions" role="group" aria-label="Color theme selection">
+        <button type="button" class="paper-btn" data-set-face="paper" aria-pressed="true">Paper (Print)</button>
+        <button type="button" class="paper-btn" data-set-face="sumimi" aria-pressed="false">Warm</button>
+        <button type="button" class="paper-btn" data-set-face="doloris" aria-pressed="false">Night</button>
+        <button type="button" class="paper-btn" id="btn-print">Print / PDF</button>
+      </div>
+    </nav>
+
+    <main>
+      <header class="paper-header">
+        <p class="paper-kicker">Cubic Acute Sets &middot; Formal Mathematics Release &middot; Part II (v2.0.0)</p>
+        <h1 class="paper-title">Exactness at Dimension 8, Harangi <em>s</em> = 3 Compositions, and Extended Lower-Bound Records for Cubic Acute Sets (OEIS A089676) in Lean 4</h1>
+        <p class="paper-subtitle">Binary-split canonical-root certification of <em>a</em>(8) = 10, zero-dependency 5-block Vandermonde compositions modulo prime <em>p</em> &ge; 5, conflict-guided search witnesses for 18 &le; <em>n</em> &le; 26, and certified lower bounds across 0 &le; <em>n</em> &le; 100.</p>
+        <div class="paper-meta">
+          <span>Mar Allen P. Sugui</span>
+          <span><a href="https://mariyaholic.github.io/">mariyaholic.github.io</a> &middot; <a href="https://github.com/mariyaholic">github.com/mariyaholic</a></span>
+          <span>November 14, 2026</span>
+          <span>MSC 2020 52C17, 68V20 / 05D05, 51M04</span>
+          <span><code>leanprover/lean4:v4.35.0</code></span>
+          <span><a href="./cubic-acute-sets-ii.pdf"><code>cubic-acute-sets-ii.pdf</code></a> (<a href="./cubic-acute-sets-ii.tex"><code>.tex</code></a>)</span>
+        </div>
+      </header>
+
+      <section class="paper-abstract" aria-labelledby="abstract-heading">
+        <h2 id="abstract-heading" class="paper-abstract-title">Abstract</h2>
+        <p>
+          Let <em>a</em>(<em>n</em>) denote the maximum cardinality of a subset <em>S</em> &sube; {0, 1}<sup><em>n</em></sup> in which every three distinct points determine three strictly acute angles in <strong>R</strong><sup><em>n</em></sup> (sequence <a href="https://oeis.org/A089676">A089676</a> in the On-Line Encyclopedia of Integer Sequences). Extending the dependency-free Lean 4.35.0 library <code>CubicAcuteSets</code> of Part I [9], the author formalizes four advances across seven new Lean modules and extensions to <code>ExactBounds.lean</code>: (1) complete exact optimality <em>a</em>(8) = 10 (<code>exact_a_8</code>) and nonexistence of 11-point cubic acute sets (<code>not_hasAcuteSet_8_11</code>), verified by a binary-split natural-number bitset certificate checker (<code>dBit = 7</code>) over all 139 canonical root tuples (<code>enumRoots 8</code>, max candidate pool <em>m</em> = 82), together with <code>enumRoots</code> counts for 4 &le; <em>n</em> &le; 9 (4, 11, 28, 65, 139, 272); (2) Harangi's Theorem 3.14 for <em>s</em> = 3 (<code>hasAcuteSet_harangi_s3</code>), proved via a 2 &times; 5 Vandermonde parity-check matrix modulo prime <em>p</em> &ge; 5, alongside explicit refutation theorems for <em>p</em> = 4 and <em>p</em> = 3; (3) a multi-threaded, conflict-guided local search solver (<code>solver/search.cpp</code>) incorporating parallelogram XOR recombinations and odd-cycle peeling, yielding improved kernel-certified acute sets for 18 &le; <em>n</em> &le; 26 of sizes 134, 137, 142, 149, 171, 204, 219, 238, 250 (<code>RecordsII.lean</code>); and (4) certified lower bounds covering 0 &le; <em>n</em> &le; 100 that beat the November 2, 2026 OEIS <code>a089676_2.txt</code> benchmark at 28 dimensions (16 &le; <em>n</em> &le; 26, 47 &le; <em>n</em> &le; 53, and 81 &le; <em>n</em> &le; 90), tie at 26, and trail at 47, while beating Harangi's Table 3 (1 &le; <em>n</em> &le; 82) at 47 dimensions, tying at 15, and trailing at 20. Upper bounds for <em>a</em>(9) = 16 and <em>a</em>(10) = 17, exact values for <em>n</em> &ge; 11, prime-power finite-field constructions <strong>F</strong><sub><em>p<sup>r</sup></em></sub> (<em>r</em> &ge; 2), and <em>s</em> &ge; 4 compositions remain unformalized or mathematically open.
+        </p>
+      </section>
+
+      <section class="paper-section" id="sec-scope">
+        <h2>1. Problem Context and Scope of Part II</h2>
+        <p>
+          A subset <em>S</em> &sube; <strong>R</strong><sup><em>n</em></sup> is <em>acute</em> if every three distinct points <em>P</em>, <em>Q</em>, <em>R</em> &isin; <em>S</em> satisfy (<em>P</em> &minus; <em>Q</em>) &middot; (<em>R</em> &minus; <em>Q</em>) &gt; 0. Danzer and Gr&uuml;nbaum (1962) [3] proved the upper bound |<em>S</em>| &le; 2<sup><em>n</em></sup> in <strong>R</strong><sup><em>n</em></sup>, while Erd&#337;s and F&uuml;redi (1983) [5] and Randriambololona (2013) [8] proved exponential lower bounds inside {0, 1}<sup><em>n</em></sup>. The sequence <em>a</em>(<em>n</em>) (OEIS A089676 [7], written &kappa;(<em>n</em>) by Harangi [6]) has published exact values
+        </p>
+        <div class="math-display">
+          <em>a</em>(0..10) = 1, 2, 2, 4, 5, 6, 8, 9, 10, 16, 17,
+        </div>
+        <p>
+          where Bevan (2006) [1] proved optimality up to <em>n</em> = 9 and Cariboni (2017) [2] ruled out 18 points in {0, 1}<sup>10</sup> alongside Randriambololona's 17-point construction recorded on OEIS [7]. For 11 &le; <em>n</em> &le; 15, OEIS <code>a089676_1.txt</code> [7] records the lower bounds 24, 32, 33, 64, 128 due to Kamenetsky (11&ndash;14) and Kamenetsky and Chubenko (15).
+        </p>
+        <p>
+          In Part I [9], the author formalized <code>CubicAcuteSets</code> in Lean 4.35.0 [4] with zero external dependencies, covering equivalent Euclidean, sandwich, coordinate-separation, and bitmask specifications (<code>Basic.lean</code>), a balanced binary-tree matrix checker (<code>FastCheck.lean</code>), general upper bounds and Bevan/Harangi (<em>s</em> = 2) compositions (<code>Structure.lean</code>), baseline witnesses for 0 &le; <em>n</em> &le; 15 (<code>Witnesses.lean</code>), exact values <em>a</em>(0..7) (<code>ExactCerts.lean</code>, <code>ExactBounds.lean</code>), and initial solver records for 16 &le; <em>n</em> &le; 24 and 47 &le; <em>n</em> &le; 53 (<code>Records.lean</code>).
+        </p>
+        <p>
+          In Part II, we expand <code>CubicAcuteSets</code> from 8 Lean files (10 Lake build jobs, 267 public theorems) to 15 Lean files (17 Lake build jobs, 386 public theorems): adding <code>ExactCerts8Defs.lean</code>, <code>ExactCerts8A.lean</code>&ndash;<code>ExactCerts8D.lean</code>, <code>HarangiS3.lean</code>, <code>RecordsII.lean</code>, and new soundness and exactness proofs in <code>ExactBounds.lean</code>. Table 1 states what is machine-checked in Lean 4.35.0 versus what remains unformalized or open.
+        </p>
+
+        <div class="paper-table-wrap">
+          <table class="paper-table">
+            <caption>Table 1. Scope of Part II in Lean 4.35.0 versus unformalized literature bounds and open problems.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Regime</th>
+                <th scope="col">Mathematical Claim</th>
+                <th scope="col">Lean 4 Status</th>
+                <th scope="col">Module</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>0 &le; <em>n</em> &le; 7</td>
+                <td>Exact values <em>a</em>(0..7) = 1, 2, 2, 4, 5, 6, 8, 9</td>
+                <td><span class="status-tag status-exact">Both bounds proved</span></td>
+                <td><code>ExactBounds.lean</code> [9]</td>
+              </tr>
+              <tr>
+                <td><em>n</em> = 8</td>
+                <td>Exact value <em>a</em>(8) = 10 and &not;<code>HasAcuteSet 8 11</code></td>
+                <td><span class="status-tag status-exact">Both bounds proved</span></td>
+                <td><code>ExactCerts8*</code>, <code>ExactBounds.lean</code></td>
+              </tr>
+              <tr>
+                <td>Harangi <em>s</em> = 3</td>
+                <td>Five-block MDS construction modulo prime <em>p</em> &ge; 5 [6]</td>
+                <td><span class="status-tag status-exact">Proved</span></td>
+                <td><code>HarangiS3.lean</code></td>
+              </tr>
+              <tr>
+                <td>Refutations (<em>s</em> = 3)</td>
+                <td>Rejection of <em>p</em> = 4 and <em>p</em> = 3 for 2 &times; 5 Vandermonde</td>
+                <td><span class="status-tag status-exact">Proved</span></td>
+                <td><code>HarangiS3.lean</code></td>
+              </tr>
+              <tr>
+                <td>18 &le; <em>n</em> &le; 26</td>
+                <td>Witnesses 134, 137, 142, 149, 171, 204, 219, 238, 250</td>
+                <td><span class="status-tag status-record">Lower bounds proved</span></td>
+                <td><code>RecordsII.lean</code></td>
+              </tr>
+              <tr>
+                <td>51 &le; <em>n</em> &le; 53</td>
+                <td>Bevan products 17152, 17286, 17536</td>
+                <td><span class="status-tag status-record">Lower bounds proved</span></td>
+                <td><code>RecordsII.lean</code></td>
+              </tr>
+              <tr>
+                <td>81 &le; <em>n</em> &le; 90</td>
+                <td>Harangi <em>s</em> = 3 (<em>p</em> = 131, 137) beating OEIS 2026 [7]</td>
+                <td><span class="status-tag status-record">Lower bounds proved</span></td>
+                <td><code>RecordsII.lean</code></td>
+              </tr>
+              <tr>
+                <td>0 &le; <em>n</em> &le; 100</td>
+                <td>Complete lower-bound table (incl. deficits)</td>
+                <td><span class="status-tag status-record">Lower bounds proved</span></td>
+                <td><code>Witnesses</code>, <code>Records</code>, <code>RecordsII</code></td>
+              </tr>
+              <tr>
+                <td>9 &le; <em>n</em> &le; 10</td>
+                <td>Upper bounds <em>a</em>(9) &le; 16, <em>a</em>(10) &le; 17</td>
+                <td><span class="status-tag status-open">Unformalized</span></td>
+                <td>Literature [1, 2]</td>
+              </tr>
+              <tr>
+                <td><em>n</em> &ge; 11</td>
+                <td>Exact value of <em>a</em>(<em>n</em>)</td>
+                <td><span class="status-tag status-open">Open problem</span></td>
+                <td>&mdash;</td>
+              </tr>
+              <tr>
+                <td><em>q</em> = <em>p<sup>r</sup></em>, <em>s</em> &ge; 4</td>
+                <td>Harangi Thm. 3.14 over <strong>F</strong><sub><em>p<sup>r</sup></em></sub> (<em>r</em> &ge; 2) and <em>s</em> &ge; 4</td>
+                <td><span class="status-tag status-open">Unformalized</span></td>
+                <td>Literature [6]</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="paper-section" id="sec-exact8">
+        <h2>2. Binary-Split Verification and Exact Optimality for <em>n</em> = 8</h2>
+        <p>
+          For an acute set <em>S</em> &sube; {0, 1}<sup><em>n</em></sup> of cardinality at least 4, we use the normal-form reduction <code>exists_canonical_root</code> in <code>ExactBounds.lean</code> to translate a minimum-distance pair to (0<sup><em>n</em></sup>, <em>a</em>&prime;) with <em>a</em>&prime; = 2<sup><em>d</em></sup> &minus; 1, map a third point <em>b</em>&prime; to blocks of sizes <em>p</em> = |<em>b</em>&prime; &cap; <em>a</em>&prime;| and <em>q</em> = |<em>b</em>&prime; \ <em>a</em>&prime;| with wt(<em>b</em>&prime;) &le; dist(<em>a</em>&prime;, <em>b</em>&prime;), and place a fourth minimum-weight point <em>c</em>&prime; across the four Venn regions of (<em>a</em>&prime;, <em>b</em>&prime;) with weights (<em>r</em><sub>0</sub>, <em>r</em><sub>1</sub>, <em>r</em><sub>2</sub>, <em>r</em><sub>3</sub>) [9]. All remaining points <em>S</em>&prime; \ {0<sup><em>n</em></sup>, <em>a</em>&prime;, <em>b</em>&prime;, <em>c</em>&prime;} belong to <code>rootPred n d p q r0 r1 r2 r3</code>.
+        </p>
+        <p>
+          In Part I [9], <code>checkCert</code> (<code>ExactCerts.lean</code>) processed candidate bitmasks sequentially by single-bit recursion. At dimension <em>n</em> = 8, evaluating <code>enumRoots 8</code> produces 139 canonical 7-tuples, and candidate pools reach cardinality <em>m</em> = 82 at <code>rt8_0</code> = (3, 1, 2, 1, 0, 0, 2) and <em>m</em> = 79 at <code>rt8_1</code> = (3, 1, 2, 0, 1, 1, 1), where sequential <em>m</em>-step bit scans hit kernel reduction limits.
+        </p>
+        <p>
+          In <code>ExactCerts8Defs.lean</code>, we replace linear bit scans with balanced binary-split functions parameterized by tree depth <em>d</em><sub>bit</sub> using precomputed bounds <code>halfPow d</code> = 2<sup><em>d</em></sup> and <code>lowMask d</code> = 2<sup>2<sup><em>d</em></sup></sup> &minus; 1 (fast-pathed for <em>d</em> &le; 8). For a bitmask <em>b</em> encoding active indices in [<em>j</em>, <em>j</em> + 2<sup><em>d</em>+1</sup>), <code>checkNoAcuteF</code>, <code>checkIndepF</code>, <code>filterRemAdjF</code>, and <code>degRemF</code> split <em>b</em> into <code>lo = b &amp;&amp;&amp; lowMask d</code> and <code>hi = b &gt;&gt;&gt; halfPow d</code>, skipping either branch immediately whenever it equals 0. For <em>m</em> &le; 2<sup>7</sup> = 128, <code>checkCertF</code> and <code>checkRootF</code> descend at most <em>d</em><sub>bit</sub> = 7 levels per mask scan.
+        </p>
+        <p>
+          In <code>ExactBounds.lean</code>, we prove binary-split soundness via nine lemmas (<code>filterRemAdjF_lt</code>, <code>testBit_filterRemAdjF</code>, <code>degRemF_ge</code>, <code>checkNoAcuteF_sound</code>, <code>checkIndepF_sound</code>, <code>checkColsCoverF_sound</code>, <code>checkCertF_sound</code>, <code>checkRootF_sound</code>, and <code>checkRootEntriesF_sound</code>). We partition the 139 roots into 24 bins (<code>bin8_0</code> to <code>bin8_23</code>) across <code>ExactCerts8A.lean</code>&ndash;<code>D.lean</code>. In <code>ExactCerts8A.lean</code>, we split <code>bin8_0</code> (<em>m</em> = 82) and <code>bin8_1</code> (<em>m</em> = 79) via <code>checkCertAt</code> and <code>checkRootSub</code> (<code>checkRootSub_B</code>, <code>checkCertAt_B</code>) into 9 leaf <code>decide</code> certificates and 8 internal nodes (17 sub-trees) for <code>bin8_0</code>, and 10 leaf <code>decide</code> certificates and 9 internal nodes (19 sub-trees) for <code>bin8_1</code>, proving <code>verify8_0</code> and <code>verify8_1</code>; we verify the remaining 137 roots in <code>bin8_2</code>&ndash;<code>23</code> (15 singletons and batches of 14, 17, 18, 15, 21, 20, 17 entries) via <code>verify8_2</code>&ndash;<code>23</code>.
+        </p>
+
+        <div class="math-env env-exact">
+          <div class="math-env-head">
+            <span class="math-env-label">Theorem 2.1 (Exact Optimality at Dimension 8)</span>
+            <span class="lean-badge">ExactBounds.lean &middot; exact_a_8</span>
+          </div>
+          <p>Let <code>allBins8</code> be the concatenation of <code>bin8_0</code> through <code>bin8_23</code>. Then:</p>
+          <ol>
+            <li>(<code>verify8_all</code>) <code>checkRootEntriesF 8 7 7 allPts8 allBins8 = true</code>.</li>
+            <li>(<code>verify8_cover</code>) Every tuple in <code>enumRoots 8</code> appears in <code>allBins8.map Prod.fst</code>.</li>
+            <li>(<code>acuteUpperBound_8</code>) <code>AcuteUpperBound 8 10</code>, matching Bevan [1, Sec. 5].</li>
+            <li>(<code>exact_a_8</code>) <code>HasAcuteSet 8 10 &and; AcuteUpperBound 8 10</code>.</li>
+          </ol>
+        </div>
+
+        <div class="math-env env-refutation">
+          <div class="math-env-head">
+            <span class="math-env-label">Refutation Check 2.2 (Dimension-8 Impossibility)</span>
+            <span class="lean-badge">ExactBounds.lean &middot; not_hasAcuteSet_8_11</span>
+          </div>
+          <p>
+            Applying <code>acuteUpperBound_8</code> and <code>not_hasAcuteSet_of_gt</code> yields <code>not_hasAcuteSet_8_11</code>, certifying <code>&not; HasAcuteSet 8 11</code>.
+          </p>
+        </div>
+
+        <p>
+          Evaluating <code>enumRoots</code> directly inside Lean gives the canonical root counts reported in Table 2. At <em>n</em> = 9, 272 root tuples arise before branching; formalizing upper bounds for <em>a</em>(9) = 16 [1] and <em>a</em>(10) = 17 [2] remains open for future Lean work.
+        </p>
+
+        <div class="paper-table-wrap">
+          <table class="paper-table">
+            <caption>Table 2. Canonical 7-tuple root counts returned by <code>enumRoots n</code> and exactness status.</caption>
+            <thead>
+              <tr>
+                <th scope="col" class="num"><em>n</em></th>
+                <th scope="col" class="num">|<code>enumRoots n</code>|</th>
+                <th scope="col" class="num">Known <em>a</em>(<em>n</em>)</th>
+                <th scope="col">Lean Upper-Bound Status</th>
+                <th scope="col">Source / Verifier</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="num">4</td>
+                <td class="num">4</td>
+                <td class="num">5</td>
+                <td>Proved (<code>verify4</code>)</td>
+                <td><code>ExactCerts.lean</code> [9]</td>
+              </tr>
+              <tr>
+                <td class="num">5</td>
+                <td class="num">11</td>
+                <td class="num">6</td>
+                <td>Proved (<code>verify5</code>)</td>
+                <td><code>ExactCerts.lean</code> [9]</td>
+              </tr>
+              <tr>
+                <td class="num">6</td>
+                <td class="num">28</td>
+                <td class="num">8</td>
+                <td>Proved (<code>verify6</code>)</td>
+                <td><code>ExactCerts.lean</code> [9]</td>
+              </tr>
+              <tr>
+                <td class="num">7</td>
+                <td class="num">65</td>
+                <td class="num">9</td>
+                <td>Proved (<code>verify7</code>)</td>
+                <td><code>ExactCerts.lean</code> [9]</td>
+              </tr>
+              <tr>
+                <td class="num">8</td>
+                <td class="num">139</td>
+                <td class="num">10</td>
+                <td>Proved (<code>verify8_all</code>)</td>
+                <td>Binary split (<code>dBit = 7</code>, max <em>m</em> = 82)</td>
+              </tr>
+              <tr>
+                <td class="num">9</td>
+                <td class="num">272</td>
+                <td class="num">16</td>
+                <td>Unformalized</td>
+                <td>Literature (Bevan [1, Sec. 5])</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="paper-section" id="sec-harangi-s3">
+        <h2>3. Harangi's <em>s</em> = 3 Construction Modulo Primes <em>p</em> &ge; 5</h2>
+        <p>
+          Harangi [6, Thm. 3.14] showed that for <em>s</em> &ge; 2 and any prime power <em>q</em> &ge; 2<em>s</em> &minus; 1, 2<em>s</em> &minus; 1 acute sets of sizes <em>a<sub>t</sub></em> &le; <em>q</em> in dimensions <em>k<sub>t</sub></em> combine into an acute set of size at least &lceil;(&Pi;<sub><em>t</em>=1..2<em>s</em>&minus;1</sub> <em>a<sub>t</sub></em>)/<em>q</em><sup><em>s</em>&minus;1</sup>&rceil; in dimension &Sigma;<sub><em>t</em>=1..2<em>s</em>&minus;1</sub> <em>k<sub>t</sub></em>. While Part I [9] formalized the case <em>s</em> = 2 (single sum syndrome modulo arbitrary <em>N</em> &gt; 0), higher-<em>n</em> constructions require <em>s</em> &ge; 3.
+        </p>
+        <p>
+          In <code>CubicAcuteSets/HarangiS3.lean</code>, we formalize the five-block (<em>s</em> = 3) case for arbitrary primes <em>p</em> &ge; 5 with zero finite-field library dependencies. An integer <em>p</em> satisfies <code>IsPrime p</code> if <em>p</em> &ge; 2 and every divisor <em>d</em> | <em>p</em> equals 1 or <em>p</em>; we prove <code>isPrimeB_sound</code> to certify bounded trial division <code>isPrimeB p</code> up to &radic;<em>p</em>, and we prove <code>prime_mod_mul_eq_zero</code> to show that (<em>a b</em>) mod <em>p</em> = 0 with <em>a</em>, <em>b</em> &lt; <em>p</em> implies <em>a</em> = 0 &or; <em>b</em> = 0.
+        </p>
+        <p>
+          For <em>q</em> = (<em>q</em><sub>1</sub>, <em>q</em><sub>2</sub>, <em>q</em><sub>3</sub>, <em>q</em><sub>4</sub>, <em>q</em><sub>5</sub>) &isin; <strong>N</strong><sup>5</sup> indexing elements in acute lists <em>A</em><sub>1</sub>, &hellip;, <em>A</em><sub>5</sub> of lengths <em>a<sub>i</sub></em> &le; <em>p</em>, we define the two Vandermonde syndromes modulo <em>p</em> corresponding to parity-check matrix rows (1, 1, 1, 1, 1) and (0, 1, 2, 3, 4):
+        </p>
+        <div class="math-display">
+          <code>syn1 q p</code> = (<em>q</em><sub>1</sub> + <em>q</em><sub>2</sub> + <em>q</em><sub>3</sub> + <em>q</em><sub>4</sub> + <em>q</em><sub>5</sub>) mod <em>p</em>, &emsp;
+          <code>syn2 q p</code> = (<em>q</em><sub>2</sub> + 2<em>q</em><sub>3</sub> + 3<em>q</em><sub>4</sub> + 4<em>q</em><sub>5</sub>) mod <em>p</em>.
+        </div>
+        <p>
+          Filtering <code>allQuints</code> on (<code>syn1 q p</code>, <code>syn2 q p</code>) = (<em>u</em>, <em>v</em>) and concatenating via <code>block5Point</code> yields <code>harangiS3Set A1 A2 A3 A4 A5 p u v</code>.
+        </p>
+
+        <div class="math-env env-theorem">
+          <div class="math-env-head">
+            <span class="math-env-label">Theorem 3.1 (Harangi Theorem 3.14, <em>s</em> = 3 for Primes <em>p</em> &ge; 5)</span>
+            <span class="lean-badge">HarangiS3.lean &middot; hasAcuteSet_harangi_s3</span>
+          </div>
+          <p>Suppose <code>IsPrime p</code> and 5 &le; <em>p</em>.</p>
+          <ol>
+            <li>(<code>isAcute_harangiS3Set</code>) If <em>A</em><sub>1</sub>, &hellip;, <em>A</em><sub>5</sub> are acute sets of sizes at most <em>p</em>, then for any <em>u</em>, <em>v</em> &isin; <strong>N</strong>, <code>harangiS3Set A1 A2 A3 A4 A5 p u v</code> is acute.</li>
+            <li>(<code>exists_harangiS3_card_ge</code> and <code>harangiS3Best_spec</code>) Summing bucket sizes across all <em>p</em><sup>2</sup> syndrome pairs gives a constructive fiber <code>harangiS3Best</code> that is acute and has cardinality at least (<em>a</em><sub>1</sub> <em>a</em><sub>2</sub> <em>a</em><sub>3</sub> <em>a</em><sub>4</sub> <em>a</em><sub>5</sub> + <em>p</em><sup>2</sup> &minus; 1) / <em>p</em><sup>2</sup> = &lceil;(<em>a</em><sub>1</sub> <em>a</em><sub>2</sub> <em>a</em><sub>3</sub> <em>a</em><sub>4</sub> <em>a</em><sub>5</sub>)/<em>p</em><sup>2</sup>&rceil;.</li>
+            <li>(<code>hasAcuteSet_harangi_s3</code>) From <code>HasAcuteSet k<sub>i</sub> a<sub>i</sub></code> with <em>a<sub>i</sub></em> &le; <em>p</em> for 1 &le; <em>i</em> &le; 5, it follows that <code>HasAcuteSet (k1 + k2 + k3 + k4 + k5) ((a1 * a2 * a3 * a4 * a5 + p * p - 1) / (p * p))</code>.</li>
+          </ol>
+        </div>
+
+        <p>
+          To see why primality and <em>p</em> &ge; 5 are necessary hypotheses for the two-row integer matrix over <strong>Z</strong>/<em>p</em><strong>Z</strong>, suppose distinct quintuples <em>q</em>, <em>q</em>&prime; share both syndromes and agree in three coordinates, leaving indices 0 &le; <em>b</em> &lt; <em>c</em> &le; 4. Subtracting <em>b</em> times the first syndrome congruence from the second leaves (<em>c</em> &minus; <em>b</em>)(<em>q<sub>c</sub></em> &minus; <em>q</em>&prime;<sub><em>c</em></sub>) &equiv; 0 (mod <em>p</em>) (<code>vandermonde2_with_rest</code>). Because 1 &le; <em>c</em> &minus; <em>b</em> &le; 4 &lt; <em>p</em> and <em>p</em> is prime, applying <code>prime_mod_mul_eq_zero</code> forces <em>q<sub>c</sub></em> = <em>q</em>&prime;<sub><em>c</em></sub> and thus <em>q</em> = <em>q</em>&prime;. Hence every pair in the same fiber differs in at least 3 blocks, so every triple contains a block where middle vertex <em>q</em><sup>(2)</sup><sub><em>r</em></sub> differs from both <em>q</em><sup>(1)</sup><sub><em>r</em></sub> and <em>q</em><sup>(3)</sup><sub><em>r</em></sub>, allowing <em>q</em><sup>(1)</sup><sub><em>r</em></sub> = <em>q</em><sup>(3)</sup><sub><em>r</em></sub> via <code>isAcuteAngleZ_refl_ends</code>. At <em>p</em> = 4 or <em>p</em> = 3, the MDS distance-3 property fails, as shown in the explicit refutations below.
+        </p>
+
+        <div class="math-env env-refutation">
+          <div class="math-env-head">
+            <span class="math-env-label">Refutation Check 3.2 (Composite and Small Moduli in 2 &times; 5 Vandermonde)</span>
+            <span class="lean-badge">HarangiS3.lean</span>
+          </div>
+          <ol>
+            <li>(<code>not_isPrime_four</code>) <code>&not; IsPrime 4</code>.</li>
+            <li>(<code>not_vandermonde_2x5_composite4</code>) Quintuples (0, 0, 0, 0, 0) and (0, 2, 0, 2, 0) agree in 3 positions and share <code>syn1 = syn2 = 0</code> modulo 4.</li>
+            <li>(<code>not_vandermonde_2x5_prime3</code>) Quintuples (0, 0, 0, 0, 0) and (1, 0, 0, 2, 0) agree in 3 positions and share <code>syn1 = syn2 = 0</code> modulo 3.</li>
+          </ol>
+        </div>
+
+        <p>
+          Harangi [6, Thm. 3.14, Rmk. 3.15] also covers prime powers <em>p<sup>r</sup></em> (<em>r</em> &ge; 2, using <strong>F</strong><sub><em>p<sup>r</sup></em></sub> polynomials instead of 0..4 mod <em>p</em>, plus <em>q</em> = 4 via <strong>F</strong><sub>4</sub>) and larger <em>s</em> &ge; 4. Those finite-field and higher-<em>s</em> extensions remain unformalized in Lean.
+        </p>
+      </section>
+
+      <section class="paper-section" id="sec-records">
+        <h2>4. Conflict-Guided Search and Lower Bounds for 0 &le; <em>n</em> &le; 100</h2>
+        <p>
+          In <code>solver/search.cpp</code>, we upgraded the bipartite 2-coloring lift search of Part I [9] in three ways:
+        </p>
+        <ol>
+          <li><code>SharedState</code> keeps up to 8 distinct top-cardinality sets per dimension, shared across <code>--threads</code> parallel workers running up to 6 iterative passes over 16 &le; <em>n</em> &le; <code>--max-n</code> (default 26), seeded from <code>Witnesses.lean</code>, <code>Records.lean</code>, and <code>RecordsII.lean</code>.</li>
+          <li><code>build_candidate_pool</code> samples parallelogram XOR recombinations <em>a</em> &oplus; <em>b</em> &oplus; <em>c</em> generated from triples (<em>a</em>, <em>b</em>, <em>c</em>) in the projected base set, alongside Hamming-weight-1 and 2 neighbors and random multi-bit flips.</li>
+          <li>When adding a candidate <em>z</em> &isin; {0, 1}<sup><em>n</em>&minus;1</sup> induces odd cycles in the right-angle conflict graph <em>G</em>(<em>B</em>), <code>accumulate_odd_cycle_hits</code> runs BFS from <em>z</em> to count odd-cycle participation per base vertex; <code>conflict_guided_repair</code> then drops 1&ndash;<em>k</em> high-conflict vertices (ranked by 8 &middot; hits + deg), injects up to 2 low-conflict near misses (&le; 12 odd cycles), peels remaining odd cycles via <code>peel_odd_cycles</code>, and refills greedily using parity union-find <code>BipartiteState::try_add</code>.</li>
+        </ol>
+        <p>
+          Every witness discovered in 18 &le; <em>n</em> &le; 26 was checked independently in Python by <code>solver/export_lean.py::is_acute</code> (verifying distinctness, range &lt; 2<sup><em>n</em></sup>, and direct XOR acuteness across all <em>C</em>(|<em>S</em>|, 3) triples), then certified in the Lean kernel in <code>RecordsII.lean</code> using <code>checkAcuteMatrix_sound</code> (<code>isAcute_recordII18</code>&ndash;<code>26</code>). We checked all 34 exported <code>*Masks*</code> sets in <code>Witnesses.lean</code> (16), <code>Records.lean</code> (9), and <code>RecordsII.lean</code> (9) via <code>export_lean.py::is_acute</code> and confirmed 34/34 valid sets (0 failures). In particular, the <em>n</em> = 22 (171) and <em>n</em> = 23 (204) witnesses pass every uniqueness and triple-acuteness check; those +32 and +64 point gains over Part I [9] (139 and 140) arise from sparser 2-colorable components found by conflict-guided repair, followed by smaller increments at <em>n</em> = 24..26 (219, 238, 250).
+        </p>
+        <p>
+          Applying Bevan and monotonicity lemmas (<code>hasAcuteSet_bevan_mul</code>, <code>hasAcuteSet_bevan_sq</code>, <code>hasAcuteSet_bevan_add_two</code>, and <code>hasAcuteSet_mono</code>) alongside <code>hasAcuteSet_harangi_s3</code> (primes <em>p</em> &isin; {7, 31, 127, 131, 137, 173, 199}) in <code>RecordsII.lean</code>, we certify lower bounds for every 0 &le; <em>n</em> &le; 100. Tables 3 and 4 list all 28 dimensions where these certified bounds exceed Kamenetsky's November 2, 2026 OEIS <code>a089676_2.txt</code> table [7]. For <em>n</em> = 81&ndash;85, applying <code>hasAcuteSet_harangi_s3</code> with <em>p</em> = 131 improves on OEIS because Kamenetsky [7] applied (<em>s</em> = 3, <em>q</em> = 131) starting at dimension 87 = 19 + 4 &middot; 17 (from <em>a</em>(17) &ge; 129 and <em>a</em>(19) &ge; 130 in <code>a089676_2.txt</code>), whereas we combine <em>a</em>(16) &ge; 129 and <em>a</em>(17) &ge; 130 from <code>Records.lean</code> [9] to reach 2097779 = &lceil;129<sup>4</sup> &middot; 130 / 131<sup>2</sup>&rceil; at <em>n</em> = 81 and 2163587 = &lceil;130<sup>5</sup> / 131<sup>2</sup>&rceil; at <em>n</em> = 85, after which <em>p</em> = 137 using <code>RecordsII.lean</code> witnesses (<em>n</em> = 18 &mapsto; 134, <em>n</em> = 19 &mapsto; 137) reaches 2349824 at <em>n</em> = 90.
+        </p>
+
+        <div class="paper-table-wrap">
+          <table class="paper-table">
+            <caption>Table 3. First 18 OEIS <code>a089676_2.txt</code> wins (16 &le; <em>n</em> &le; 26 and 47 &le; <em>n</em> &le; 53), compared with Part I [9] and Harangi Table 3 [6].</caption>
+            <thead>
+              <tr>
+                <th scope="col" class="num"><em>n</em></th>
+                <th scope="col" class="num">Harangi</th>
+                <th scope="col" class="num">OEIS</th>
+                <th scope="col" class="num">Part I</th>
+                <th scope="col" class="num">Part II</th>
+                <th scope="col" class="num">Gain</th>
+                <th scope="col">Theorem / Method</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="num">16</td>
+                <td class="num">64</td>
+                <td class="num">128</td>
+                <td class="num">129</td>
+                <td class="num">129</td>
+                <td class="num">+1</td>
+                <td><code>hasAcuteSet_16_129</code> (Part I [9])</td>
+              </tr>
+              <tr>
+                <td class="num">17</td>
+                <td class="num">65</td>
+                <td class="num">129</td>
+                <td class="num">130</td>
+                <td class="num">130</td>
+                <td class="num">+1</td>
+                <td><code>hasAcuteSet_17_130</code> (Part I [9])</td>
+              </tr>
+              <tr>
+                <td class="num">18</td>
+                <td class="num">80</td>
+                <td class="num">129</td>
+                <td class="num">132</td>
+                <td class="num">134</td>
+                <td class="num">+5</td>
+                <td><code>hasAcuteSet_18_134</code> (Part II)</td>
+              </tr>
+              <tr>
+                <td class="num">19</td>
+                <td class="num">100</td>
+                <td class="num">130</td>
+                <td class="num">133</td>
+                <td class="num">137</td>
+                <td class="num">+7</td>
+                <td><code>hasAcuteSet_19_137</code> (Part II)</td>
+              </tr>
+              <tr>
+                <td class="num">20</td>
+                <td class="num">125</td>
+                <td class="num">130</td>
+                <td class="num">136</td>
+                <td class="num">142</td>
+                <td class="num">+12</td>
+                <td><code>hasAcuteSet_20_142</code> (Part II)</td>
+              </tr>
+              <tr>
+                <td class="num">21</td>
+                <td class="num">125</td>
+                <td class="num">131</td>
+                <td class="num">138</td>
+                <td class="num">149</td>
+                <td class="num">+18</td>
+                <td><code>hasAcuteSet_21_149</code> (Part II)</td>
+              </tr>
+              <tr>
+                <td class="num">22</td>
+                <td class="num">126</td>
+                <td class="num">131</td>
+                <td class="num">139</td>
+                <td class="num">171</td>
+                <td class="num">+40</td>
+                <td><code>hasAcuteSet_22_171</code> (Part II)</td>
+              </tr>
+              <tr>
+                <td class="num">23</td>
+                <td class="num">126</td>
+                <td class="num">132</td>
+                <td class="num">140</td>
+                <td class="num">204</td>
+                <td class="num">+72</td>
+                <td><code>hasAcuteSet_23_204</code> (Part II)</td>
+              </tr>
+              <tr>
+                <td class="num">24</td>
+                <td class="num">133</td>
+                <td class="num">133</td>
+                <td class="num">142</td>
+                <td class="num">219</td>
+                <td class="num">+86</td>
+                <td><code>hasAcuteSet_24_219</code> (Part II)</td>
+              </tr>
+              <tr>
+                <td class="num">25</td>
+                <td class="num">160</td>
+                <td class="num">160</td>
+                <td class="num">142</td>
+                <td class="num">238</td>
+                <td class="num">+78</td>
+                <td><code>hasAcuteSet_25_238</code> (Part II)</td>
+              </tr>
+              <tr>
+                <td class="num">26</td>
+                <td class="num">200</td>
+                <td class="num">200</td>
+                <td class="num">143</td>
+                <td class="num">250</td>
+                <td class="num">+50</td>
+                <td><code>hasAcuteSet_26_250</code> (Part II)</td>
+              </tr>
+              <tr>
+                <td class="num">47</td>
+                <td class="num">5184</td>
+                <td class="num">16385</td>
+                <td class="num">16512</td>
+                <td class="num">16512</td>
+                <td class="num">+127</td>
+                <td><code>hasAcuteSet_47_16512</code> (15 + 2&middot;16, [9])</td>
+              </tr>
+              <tr>
+                <td class="num">48</td>
+                <td class="num">5832</td>
+                <td class="num">16385</td>
+                <td class="num">16641</td>
+                <td class="num">16641</td>
+                <td class="num">+256</td>
+                <td><code>hasAcuteSet_48_16641</code> (3&middot;16, [9])</td>
+              </tr>
+              <tr>
+                <td class="num">49</td>
+                <td class="num">6561</td>
+                <td class="num">16386</td>
+                <td class="num">16641</td>
+                <td class="num">16641</td>
+                <td class="num">+255</td>
+                <td><code>hasAcuteSet_49_16641</code> (mono from 48, [9])</td>
+              </tr>
+              <tr>
+                <td class="num">50</td>
+                <td class="num">7991</td>
+                <td class="num">16386</td>
+                <td class="num">16770</td>
+                <td class="num">16770</td>
+                <td class="num">+384</td>
+                <td><code>hasAcuteSet_50_16770</code> (16 + 2&middot;17, [9])</td>
+              </tr>
+              <tr>
+                <td class="num">51</td>
+                <td class="num">10229</td>
+                <td class="num">16387</td>
+                <td class="num">16900</td>
+                <td class="num">17152</td>
+                <td class="num">+765</td>
+                <td><code>hasAcuteSet_51_17152</code> (15 + 2&middot;18: 128 &times; 134)</td>
+              </tr>
+              <tr>
+                <td class="num">52</td>
+                <td class="num">12786</td>
+                <td class="num">16387</td>
+                <td class="num">17028</td>
+                <td class="num">17286</td>
+                <td class="num">+899</td>
+                <td><code>hasAcuteSet_52_17286</code> (16 + 2&middot;18: 129 &times; 134)</td>
+              </tr>
+              <tr>
+                <td class="num">53</td>
+                <td class="num">15343</td>
+                <td class="num">16514</td>
+                <td class="num">17160</td>
+                <td class="num">17536</td>
+                <td class="num">+1022</td>
+                <td><code>hasAcuteSet_53_17536</code> (15 + 2&middot;19: 128 &times; 137)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="paper-table-wrap">
+          <table class="paper-table">
+            <caption>Table 4. Harangi <em>s</em> = 3 OEIS wins (81 &le; <em>n</em> &le; 90) in <code>RecordsII.lean</code> (<code>hasAcuteSet_harangi_s3</code>).</caption>
+            <thead>
+              <tr>
+                <th scope="col" class="num"><em>n</em></th>
+                <th scope="col" class="num">OEIS 2026</th>
+                <th scope="col" class="num">Part II</th>
+                <th scope="col" class="num">Gain</th>
+                <th scope="col" class="num"><em>p</em></th>
+                <th scope="col">Block Cardinalities</th>
+                <th scope="col">Lean 4 Theorem</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="num">81</td>
+                <td class="num">2097155</td>
+                <td class="num">2097779</td>
+                <td class="num">+624</td>
+                <td class="num">131</td>
+                <td>129<sup>4</sup> &middot; 130</td>
+                <td><code>hasAcuteSet_81_2097779</code></td>
+              </tr>
+              <tr>
+                <td class="num">82</td>
+                <td class="num">2097155</td>
+                <td class="num">2114041</td>
+                <td class="num">+16886</td>
+                <td class="num">131</td>
+                <td>129<sup>3</sup> &middot; 130<sup>2</sup></td>
+                <td><code>hasAcuteSet_82_2114041</code></td>
+              </tr>
+              <tr>
+                <td class="num">83</td>
+                <td class="num">2097156</td>
+                <td class="num">2130429</td>
+                <td class="num">+33273</td>
+                <td class="num">131</td>
+                <td>129<sup>2</sup> &middot; 130<sup>3</sup></td>
+                <td><code>hasAcuteSet_83_2130429</code></td>
+              </tr>
+              <tr>
+                <td class="num">84</td>
+                <td class="num">2097156</td>
+                <td class="num">2146944</td>
+                <td class="num">+49788</td>
+                <td class="num">131</td>
+                <td>129 &middot; 130<sup>4</sup></td>
+                <td><code>hasAcuteSet_84_2146944</code></td>
+              </tr>
+              <tr>
+                <td class="num">85</td>
+                <td class="num">2097157</td>
+                <td class="num">2163587</td>
+                <td class="num">+66430</td>
+                <td class="num">131</td>
+                <td>130<sup>5</sup></td>
+                <td><code>hasAcuteSet_85_2163587</code></td>
+              </tr>
+              <tr>
+                <td class="num">86</td>
+                <td class="num">2097157</td>
+                <td class="num">2195456</td>
+                <td class="num">+98299</td>
+                <td class="num">137</td>
+                <td>128<sup>2</sup> &middot; 134 &middot; 137<sup>2</sup></td>
+                <td><code>hasAcuteSet_86_2195456</code></td>
+              </tr>
+              <tr>
+                <td class="num">87</td>
+                <td class="num">2097779</td>
+                <td class="num">2244608</td>
+                <td class="num">+146829</td>
+                <td class="num">137</td>
+                <td>128<sup>2</sup> &middot; 137<sup>3</sup></td>
+                <td><code>hasAcuteSet_87_2244608</code></td>
+              </tr>
+              <tr>
+                <td class="num">88</td>
+                <td class="num">2097779</td>
+                <td class="num">2262144</td>
+                <td class="num">+164365</td>
+                <td class="num">137</td>
+                <td>128 &middot; 129 &middot; 137<sup>3</sup></td>
+                <td><code>hasAcuteSet_88_2262144</code></td>
+              </tr>
+              <tr>
+                <td class="num">89</td>
+                <td class="num">2114041</td>
+                <td class="num">2298368</td>
+                <td class="num">+184327</td>
+                <td class="num">137</td>
+                <td>128 &middot; 134<sup>2</sup> &middot; 137<sup>2</sup></td>
+                <td><code>hasAcuteSet_89_2298368</code></td>
+              </tr>
+              <tr>
+                <td class="num">90</td>
+                <td class="num">2114041</td>
+                <td class="num">2349824</td>
+                <td class="num">+235783</td>
+                <td class="num">137</td>
+                <td>128 &middot; 134 &middot; 137<sup>3</sup></td>
+                <td><code>hasAcuteSet_90_2349824</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          Across all 101 dimensions 0 &le; <em>n</em> &le; 100 against OEIS <code>a089676_2.txt</code> [7], our certified bounds give 28 wins, 26 ties, and 47 deficits:
+        </p>
+        <ul>
+          <li>Our bounds exceed OEIS at 28 dimensions: 16 &le; <em>n</em> &le; 26 (direct solver witnesses), 47 &le; <em>n</em> &le; 53 (Bevan products and monotonicity), and 81 &le; <em>n</em> &le; 90 (Harangi <em>s</em> = 3 modulo <em>p</em> &isin; {131, 137}).</li>
+          <li>Our bounds tie OEIS at 26 dimensions: 0 &le; <em>n</em> &le; 15, <em>n</em> = 27 (256), <em>n</em> = 33 (576, newly tied in <code>RecordsII.lean</code> via <code>hasAcuteSet_bevan_sq</code> on <em>a</em>(11) &ge; 24), <em>n</em> = 36 (1024), <em>n</em> = 39 (2048), 41 &le; <em>n</em> &le; 45, and <em>n</em> = 46 (16384, added in <code>RecordsII.lean</code> by monotonicity).</li>
+          <li>Our bounds trail OEIS at 47 dimensions: 28 &le; <em>n</em> &le; 32 (256&ndash;408 vs. 320&ndash;513, where OEIS uses <em>s</em> = 3 over <strong>F</strong><sub>8</sub> and Bevan +2 at <em>n</em> = 32), {34, 35, 37, 38, 40} (640&ndash;2176 vs. 681&ndash;2560, using <em>s</em> = 4), 54 &le; <em>n</em> &le; 62 (17956&ndash;32512 vs. 20457&ndash;52488, using <em>s</em> = 5 over <strong>F</strong><sub>9</sub>), 63 &le; <em>n</em> &le; 80 (64516&ndash;2081642 vs. 65536&ndash;2097154, where OEIS uses <em>s</em> = 3 over <strong>F</strong><sub>128</sub>, Bevan +2, and monotonicity while we apply primes <em>p</em> &isin; {127, 131}, monotonicity, and Bevan +2), and 91 &le; <em>n</em> &le; 100 (2402432&ndash;3285888 vs. 4194304&ndash;35651584, where OEIS uses <em>s</em> = 4 over <strong>F</strong><sub>128</sub> while we apply <em>s</em> = 3 with <em>p</em> &isin; {137, 173, 199}).</li>
+        </ul>
+        <p>
+          Against Harangi's Table 3 [6] over 1 &le; <em>n</em> &le; 82 (82 dimensions), our bounds give 47 wins (10..26, 43..53, 64..82), 15 ties (1..9, 27, 33, 36, 39, 41, 42), and 20 deficits (28..32, 34..35, 37..38, 40, 54..63).
+        </p>
+      </section>
+
+      <section class="paper-section" id="sec-audit">
+        <h2>5. Verification Audit and Kernel Axiom Footprint</h2>
+        <p>
+          We build the standalone Lean package in <code>lean/cubic-acute-sets/</code> under <code>leanprover/lean4:v4.35.0</code> with zero external dependencies both from the workspace and from the unpacked release zip archive:
+        </p>
+        <pre><code>$ lake clean &amp;&amp; lake build
+Build completed successfully (17 jobs).</code></pre>
+        <p>
+          We ran <code>grep</code> over <code>lean/</code> and found zero occurrences of <code>sorry</code>, custom <code>axiom</code>, <code>native_decide</code>, <code>Lean.ofReduceBool</code>, <code>Lean.trustCompiler</code>, <code>unsafe</code>, or <code>set_option</code> (<code>grep</code> exit code 1). We also checked axiom footprints via <code>Lean.collectAxioms</code>: all 386 public theorems, all 984 theorem declarations among 1,642 <code>CubicAcuteSets.*</code> namespace constants, and all 1,846 kernel theorem entries across 2,837 constants in the 15 library modules depend exclusively on standard Lean axioms, with 6 public theorems depending on no axioms (<code>[]</code>), 43 on <code>[propext]</code>, 4 on <code>[Quot.sound]</code>, 55 on <code>[propext, Quot.sound]</code>, and 278 on <code>[propext, Classical.choice, Quot.sound]</code>. Table 5 summarizes the footprints for all Part II modules and theorem groups.
+        </p>
+
+        <div class="paper-table-wrap">
+          <table class="paper-table">
+            <caption>Table 5. Kernel axiom footprint across Part II theorems and Part I foundations in <code>CubicAcuteSets</code>.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Theorem Family</th>
+                <th scope="col">Representative Identifiers</th>
+                <th scope="col">Kernel Axioms</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Sublist &amp; Vandermonde refut.</td>
+                <td><code>isAcute_subset</code>, <code>not_vandermonde_2x5_composite4</code>, <code>not_vandermonde_2x5_prime3</code></td>
+                <td><em>(none)</em></td>
+              </tr>
+              <tr>
+                <td>Bins 2&ndash;23, cover, append</td>
+                <td><code>verify8_2</code>..<code>23</code>, <code>verify8_cover</code>, <code>checkRootEntriesF_append</code>, <code>not_isPrime_four</code></td>
+                <td><code>propext</code></td>
+              </tr>
+              <tr>
+                <td>Bins 0&ndash;1, primality, mod zero</td>
+                <td><code>verify8_0</code>, <code>verify8_1</code>, <code>verify8_all</code>, <code>isPrimeB_sound</code>, <code>prime_mod_mul_eq_zero</code></td>
+                <td><code>propext</code>, <code>Quot.sound</code></td>
+              </tr>
+              <tr>
+                <td>Exactness 0..8</td>
+                <td><code>acuteUpperBound_8</code>, <code>exact_a_8</code>, <code>not_hasAcuteSet_8_11</code></td>
+                <td><code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code></td>
+              </tr>
+              <tr>
+                <td>Harangi <em>s</em> = 3</td>
+                <td><code>isAcute_harangiS3Set</code>, <code>harangiS3Best_spec</code>, <code>hasAcuteSet_harangi_s3</code></td>
+                <td><code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code></td>
+              </tr>
+              <tr>
+                <td>Part II witnesses</td>
+                <td><code>isAcute_recordII18</code>..<code>26</code>, <code>hasAcuteSet_18_134</code>..<code>26_250</code></td>
+                <td><code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code></td>
+              </tr>
+              <tr>
+                <td>Cascade &amp; <em>s</em> = 3 bounds</td>
+                <td><code>hasAcuteSet_28_256</code>..<code>100_3285888</code></td>
+                <td><code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>References</h3>
+        <ol>
+          <li>D. Bevan, <em>Sets of points determining only acute angles and some related colouring problems</em>, Electron. J. Combin. <strong>13</strong> (2006), no. 1, Research Paper R12.</li>
+          <li>F. A. C. Cariboni, contributions to OEIS sequences <a href="https://oeis.org/A089676">A089676</a> and <a href="https://oeis.org/A289972">A289972</a> (2017).</li>
+          <li>L. Danzer and B. Gr&uuml;nbaum, <em>&Uuml;ber zwei Probleme bez&uuml;glich konvexer K&ouml;rper von P. Erd&#337;s und von V. L. Klee</em>, Math. Z. <strong>79</strong> (1962), 95&ndash;99.</li>
+          <li>L. de Moura and S. Ullrich, <em>The Lean 4 theorem prover and programming language</em>, in Automated Deduction &ndash; CADE 28 (A. Platzer and G. Sutcliffe, eds.), Lecture Notes in Comput. Sci. <strong>12699</strong>, Springer, Cham, 2021, pp. 625&ndash;635.</li>
+          <li>P. Erd&#337;s and Z. F&uuml;redi, <em>The greatest angle among <em>n</em> points in the <em>d</em>-dimensional Euclidean space</em>, Ann. Discrete Math. <strong>17</strong> (1983), 275&ndash;283.</li>
+          <li>V. Harangi, <em>Acute sets in Euclidean spaces</em>, SIAM J. Discrete Math. <strong>25</strong> (2011), no. 3, 1212&ndash;1229.</li>
+          <li>OEIS Foundation Inc., <em>The On-Line Encyclopedia of Integer Sequences</em>, Entry <a href="https://oeis.org/A089676">A089676</a>: Maximum number of vertices of an <em>n</em>-dimensional cube that only determine acute angles, including <a href="https://oeis.org/A089676/a089676_1.txt">a089676_1.txt</a> (D. Kamenetsky and V. Chubenko, 2018) and <a href="https://oeis.org/A089676/a089676_2.txt">a089676_2.txt</a> (D. Kamenetsky with AI assistance, November 2, 2026) (checked November 14, 2026).</li>
+          <li>H. Randriambololona, <em>(2,1)-Separating systems beyond the probabilistic bound</em>, Israel J. Math. <strong>195</strong> (2013), 171&ndash;186.</li>
+          <li>M. A. P. Sugui, <em>Formal Verification and Lower-Bound Records for Cubic Acute Sets (OEIS A089676) in Lean 4</em>, Zenodo formalization release v1.0.0 (November 13, 2026), <a href="https://doi.org/10.5281/zenodo.24210870">https://doi.org/10.5281/zenodo.24210870</a>.</li>
+        </ol>
+      </section>
+    </main>
+
+    <footer class="paper-footer">
+      <p>
+        <strong>Author Contributions and AI Disclosure.</strong> Mar Allen P. Sugui designed the formalization architecture and solver methodology. Part I [9] (core Lean 4.35.0 specifications, equivalences, 0 &le; <em>n</em> &le; 7 exactness, and initial bipartite-lifting search) was developed with Gemini 4 Argon and Gemini 4 Hydrogen, with manuscript revisions assisted by Claude Opus 5.5 (Anthropic). The Part II extensions in this release (binary-split verification for <em>a</em>(8) = 10, Harangi <em>s</em> = 3, multi-threaded conflict-guided search in <code>solver/search.cpp</code>, lower bounds across 18 &le; <em>n</em> &le; 100, and this manuscript and verification audit) were developed with Gemini-based AI coding assistance. All Lean, Python, C++, and document sources ship in the accompanying archive for standalone Lean 4.35.0 kernel checking without external dependencies.
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var buttons = document.querySelectorAll('[data-set-face]');
+      buttons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var face = btn.getAttribute('data-set-face');
+          document.documentElement.setAttribute('data-face', face);
+          buttons.forEach(function (b) {
+            b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+          });
+        });
+      });
+      var printBtn = document.getElementById('btn-print');
+      if (printBtn) {
+        printBtn.addEventListener('click', function () {
+          window.print();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
