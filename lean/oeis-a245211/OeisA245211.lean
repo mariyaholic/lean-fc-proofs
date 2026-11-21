@@ -10,3 +10,4 @@ import OeisA245211.TableCerts
 import OeisA245211.Parity
 import OeisA245211.OmegaFour
 import OeisA245211.OmegaFive
+import OeisA245211.OmegaSix
