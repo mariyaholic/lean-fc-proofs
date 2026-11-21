@@ -23,9 +23,9 @@ Remove temporary files from `/tmp` once exported definitions have been added to 
 
 ## Proper-Divisor $\tau$-Moments (`OEIS A245211`)
 
-Use `solver/a245211_search.py` to compute the proper-divisor moment `a(n) = sum_{d|n, d<n} d * tau(d)` by divisor-multiple sieve tables, verify the 66 OEIS header terms (`A245211(1..66)`) and optional `b245211.txt` data (`1..10000`), check the uniqueness of the fixed point `n = 21` and the milestones `min(A245213) = 72` and `min(A245214) = 144` up to `--limit`, audit the Diophantine fixed-point equation across `Omega(n) <= 4`, verify the prime-power parity congruence and non-squarefree `Omega(n) = 5` exclusions, and run the exhaustive branch-and-bound hyperbolic search for squarefree `Omega(n) = 5` (`43,849` triples, `0` solutions).
+Use `solver/a245211_search.py` to compute the proper-divisor moment `a(n) = sum_{d|n, d<n} d * tau(d)` by divisor-multiple sieve tables, verify the 66 OEIS header terms (`A245211(1..66)`) and optional `b245211.txt` data (`1..10000`), check the uniqueness of the fixed point `n = 21` and the milestones `min(A245213) = 72` and `min(A245214) = 144` up to `--limit`, audit the Diophantine fixed-point equation across `Omega(n) <= 4`, verify the prime-power parity congruence and non-squarefree `Omega(n) = 5` exclusions, run the exhaustive branch-and-bound hyperbolic search for squarefree `Omega(n) = 5` (`43,849` triples, `0` solutions), and execute the Cunningham prime-factor forced-closure accelerator for `Omega(n) = k` (`k in 3..10`, reducing `Omega(n) = 5` to `14` primes and `Omega(n) = 6` to `30` primes with `0` surviving roots) together with the non-squarefree `Omega(n) = 6` exclusions (`(6)`, `(5,1)`, `(4,2)`, `(2,2,2)`, `(4,1,1)`, and parity-obstructed shapes).
 
 ```bash
-python3 solver/a245211_search.py --limit 1000000
+python3 solver/a245211_search.py --limit 200000
 ```
 

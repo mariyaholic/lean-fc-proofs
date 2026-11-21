@@ -9,3 +9,4 @@ import OeisA245211.Families
 import OeisA245211.TableCerts
 import OeisA245211.Parity
 import OeisA245211.OmegaFour
+import OeisA245211.OmegaFive
