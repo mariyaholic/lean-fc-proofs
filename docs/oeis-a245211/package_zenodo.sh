@@ -3,8 +3,8 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
-OUT_ZIP="${1:-/home/antigravity/oeis-a245211-v1.0.0.zip}"
-ARCHIVE_ROOT="oeis-a245211-v1.0.0"
+OUT_ZIP="${1:-oeis-a245211-v1.1.0.zip}"
+ARCHIVE_ROOT="oeis-a245211-v1.1.0"
 
 python3 - "${REPO_ROOT}" "${OUT_ZIP}" "${ARCHIVE_ROOT}" <<'PYEOF'
 import os

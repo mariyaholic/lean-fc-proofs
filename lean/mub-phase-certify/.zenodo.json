@@ -1,0 +1,37 @@
+{
+  "title": "Formal Certification of Phased Fourier and Fourier-Hadamard Mutually Unbiased Bases in Dimensions 12 to 648 in Lean 4",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-11-24",
+  "creators": [
+    {
+      "name": "Sugui, Mar Allen P."
+    }
+  ],
+  "description": "A standalone Lean 4.35.0 package certifies seven mutually unbiased basis constructions of Mateo Cárdenes Wuttig and Joseph Tindall. In dimensions 12, 36, 48, 96, 108, 192 and 648 it certifies families of size 5, 7, 6, 6, 7, 6 and 10, respectively. Every size exceeds the corresponding prime-power tensor bound. The verification uses exact cyclotomic arithmetic, packed mixed-radix Fourier traces and a Paley Hadamard construction with a difference matrix.",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "keywords": [
+    "mutually unbiased bases",
+    "cyclotomic integers",
+    "finite Fourier transform",
+    "Hadamard matrices",
+    "Lean 4",
+    "81P16",
+    "68V20"
+  ],
+  "notes": "The manuscript is licensed under CC BY 4.0. The Lean formalization and accompanying verification scripts are licensed under Apache 2.0. The archive contains the manuscript, the Lean package and the verification scripts.",
+  "related_identifiers": [
+    {
+      "identifier": "https://arxiv.org/abs/2609.40311v1",
+      "relation": "references",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://oqp.iqoqi.oeaw.ac.at/mutually-unbiased-bases",
+      "relation": "references",
+      "scheme": "url"
+    }
+  ],
+  "version": "0.1.0"
+}

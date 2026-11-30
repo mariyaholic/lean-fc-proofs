@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+title: "A Kernel-Verified Rational Step-Function Upper Bound for the Sidon Autoconvolution Constant C1a in Lean 4"
+message: "Please cite this release if you use its Lean formalization or verifier."
+type: software
+authors:
+  - family-names: "Sugui"
+    given-names: "Mar Allen P."
+    website: "https://mariyaholic.github.io/"
+url: "https://mariyaholic.github.io/"
+license: "Apache-2.0"
+date-released: "2026-11-24"
+version: "0.1.0"
+keywords:
+  - "autoconvolution"
+  - "Sidon sets"
+  - "integer packing"
+  - "Lean 4"
+  - "formal verification"
+abstract: >-
+  Lean 4.35.0 certifies an asymmetric 65,536-bin integer step function with
+  normalized autoconvolution supremum 161356128776814592/107374188298240081.
+  The proof uses Kronecker packing and guard-bit comparisons to bound every
+  discrete convolution coefficient. The theorem universal_step_bound bounds
+  every rational constant valid for the specified class of integer step
+  functions. The paper gives the real-variable upper bound and describes the
+  remaining Mathlib formalization.

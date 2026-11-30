@@ -1,0 +1,274 @@
+import CwNonexistCertify.GroupRing
+import CwNonexistCertify.Basic
+
+namespace CwNonexistCertify
+
+section
+variable {R : Type} [Lean.Grind.CommRing R]
+
+/-- Under a periodic Frobenius action, a nilpotent residue is zero.
+
+`P` represents the zero residue class. The hypotheses assert that it is stable
+under multiplication and the endomorphism, and that the Frobenius image of
+an element is zero whenever its `p`th power is zero. -/
+theorem periodic_frobenius_reduced
+    (F : R → R) (P : R → Prop) (p e : Nat)
+    (hp : 2 ≤ p)
+    (period : ∀ x, endoIter F (e + 1) x = x)
+    (Pmul : ∀ x y, P x → P (x * y))
+    (PF : ∀ x, P x → P (F x))
+    (frob : ∀ x, P (x ^ p) → P (F x))
+    (x : R) (n : Nat) (nil : P (x ^ n)) : P x := by
+  have iterP : ∀ j y, P y → P (endoIter F j y) := by
+    intro j y hy
+    induction j with
+    | zero => exact hy
+    | succ j ih => exact PF _ ih
+  have root : ∀ y, P (y ^ p) → P y := by
+    intro y hy
+    have h := iterP e (F y) (frob y hy)
+    rw [endoIter_shift, period] at h
+    exact h
+  have iter_root : ∀ j y, P (y ^ (p ^ j)) → P y := by
+    intro j
+    induction j with
+    | zero =>
+      intro y hy
+      simpa only [Nat.pow_zero, Lean.Grind.Semiring.pow_one] using hy
+    | succ j ih =>
+      intro y hy
+      apply ih
+      apply root
+      have pow_pow : ∀ (z : R) (a b : Nat), (z ^ a) ^ b = z ^ (a * b) := by
+        intro z a b
+        induction b with
+        | zero => simp only [Nat.mul_zero, Lean.Grind.Semiring.pow_zero]
+        | succ b ihb =>
+          rw [Lean.Grind.Semiring.pow_succ, ihb, Nat.mul_succ,
+            Lean.Grind.Semiring.pow_add]
+      rw [pow_pow, ← Nat.pow_succ]
+      exact hy
+  apply iter_root n x
+  have bound : n ≤ p ^ n := Nat.le_trans (Nat.le_of_lt Nat.lt_two_pow_self)
+    (Nat.pow_le_pow_left hp n)
+  have decomposition : n + (p ^ n - n) = p ^ n := Nat.add_sub_of_le bound
+  rw [← decomposition, Lean.Grind.Semiring.pow_add]
+  exact Pmul _ _ nil
+
+/-- The exponents in the product of a Frobenius orbit. -/
+def orbitExponent (p : Nat) : Nat → Nat
+  | 0 => 0
+  | m + 1 => orbitExponent p m + p ^ m
+
+/-- A multiplicative congruence and a Frobenius congruence turn an orbit
+product into a power. This statement does not assume cancellation. -/
+theorem orbitProduct_frobenius_congruent
+    (F : R → R) (p : Nat) (Rel : R → R → Prop)
+    (refl : ∀ x, Rel x x)
+    (trans : ∀ x y z, Rel x y → Rel y z → Rel x z)
+    (mul : ∀ a b c d, Rel a b → Rel c d → Rel (a * c) (b * d))
+    (frob : ∀ x, Rel (F x) (x ^ p))
+    (x : R) (m : Nat) : Rel (orbitProduct F x m) (x ^ orbitExponent p m) := by
+  have rel_pow : ∀ (a b : R) (k : Nat), Rel a b → Rel (a ^ k) (b ^ k) := by
+    intro a b k h
+    induction k with
+    | zero => simpa only [Lean.Grind.Semiring.pow_zero] using refl (1 : R)
+    | succ k ih =>
+      simpa only [Lean.Grind.Semiring.pow_succ] using mul _ _ _ _ ih h
+  have pow_pow : ∀ (z : R) (a b : Nat), (z ^ a) ^ b = z ^ (a * b) := by
+    intro z a b
+    induction b with
+    | zero => simp only [Nat.mul_zero, Lean.Grind.Semiring.pow_zero]
+    | succ b ih =>
+      rw [Lean.Grind.Semiring.pow_succ, ih, Nat.mul_succ,
+        Lean.Grind.Semiring.pow_add]
+  have iter_rel : ∀ j, Rel (endoIter F j x) (x ^ (p ^ j)) := by
+    intro j
+    induction j with
+    | zero => simpa only [endoIter, Nat.pow_zero, Lean.Grind.Semiring.pow_one] using refl x
+    | succ j ih =>
+      change Rel (F (endoIter F j x)) (x ^ (p ^ (j + 1)))
+      apply trans _ ((endoIter F j x) ^ p) _ (frob _)
+      have h := rel_pow _ _ p ih
+      rw [pow_pow, ← Nat.pow_succ] at h
+      exact h
+  induction m with
+  | zero => simpa only [orbitProduct, orbitExponent, Lean.Grind.Semiring.pow_zero] using refl (1 : R)
+  | succ m ih =>
+    change Rel (orbitProduct F x m * endoIter F m x)
+      (x ^ (orbitExponent p m + p ^ m))
+    rw [Lean.Grind.Semiring.pow_add]
+    exact mul _ _ _ _ ih (iter_rel m)
+
+/-- If an orbit product vanishes modulo a periodic Frobenius congruence,
+then its starting element vanishes modulo the same congruence. -/
+theorem orbitProduct_zero_implies_zero
+    (F : R → R) (P : R → Prop) (p e : Nat)
+    (hp : 2 ≤ p)
+    (period : ∀ x, endoIter F (e + 1) x = x)
+    (Pmul : ∀ x y, P x → P (x * y))
+    (PF : ∀ x, P x → P (F x))
+    (frob_zero : ∀ x, P (x ^ p) → P (F x))
+    (Rel : R → R → Prop)
+    (refl : ∀ x, Rel x x)
+    (trans : ∀ x y z, Rel x y → Rel y z → Rel x z)
+    (mul : ∀ a b c d, Rel a b → Rel c d → Rel (a * c) (b * d))
+    (frob : ∀ x, Rel (F x) (x ^ p))
+    (transfer : ∀ a b, Rel a b → P a → P b)
+    (x : R) (h : P (orbitProduct F x (e + 1))) : P x := by
+  apply periodic_frobenius_reduced F P p e hp period Pmul PF frob_zero x (orbitExponent p (e + 1))
+  exact transfer _ _ (orbitProduct_frobenius_congruent F p Rel refl trans mul frob x (e + 1)) h
+
+/-- Divisibility lifting in a periodic Frobenius ring. The relation `Rel`
+is congruence modulo the principal ideal generated by `s`; `cancel` states
+that powers of `s` are non-zero-divisors. -/
+theorem frobenius_divisibility_lift
+    (F : R → R) (s a b : R) (p e t : Nat)
+    (hp : 2 ≤ p)
+    (Fone : F 1 = 1)
+    (Fmul : ∀ x y, F (x * y) = F x * F y)
+    (Fs : F s = s)
+    (period : ∀ x, endoIter F (e + 1) x = x)
+    (norm : a * b = s ^ t)
+    (cancel : ∀ (j : Nat) x y, s ^ j * x = s ^ j * y → x = y)
+    (Rel : R → R → Prop)
+    (refl : ∀ x, Rel x x)
+    (symm : ∀ x y, Rel x y → Rel y x)
+    (trans : ∀ x y z, Rel x y → Rel y z → Rel x z)
+    (mul : ∀ a b c d, Rel a b → Rel c d → Rel (a * c) (b * d))
+    (frob : ∀ x, Rel (F x) (x ^ p))
+    (transfer : ∀ x y, Rel x y → (∃ q, x = s * q) → ∃ q, y = s * q) :
+    ∃ c, F a * b = s ^ t * c := by
+  let P : R → Prop := fun x => ∃ q, x = s * q
+  have Fpow : ∀ (j : Nat), F (s ^ j) = s ^ j := by
+    intro j
+    induction j with
+    | zero => simpa only [Lean.Grind.Semiring.pow_zero] using Fone
+    | succ j ih => simp only [Lean.Grind.Semiring.pow_succ, Fmul, ih, Fs]
+  have Pmul : ∀ x y, P x → P (x * y) := by
+    intro x y ⟨q, hq⟩
+    exact ⟨q * y, by rw [hq]; grind⟩
+  have PF : ∀ x, P x → P (F x) := by
+    intro x ⟨q, hq⟩
+    exact ⟨F q, by rw [hq, Fmul, Fs]⟩
+  have frob_zero : ∀ x, P (x ^ p) → P (F x) := by
+    intro x hx
+    exact transfer _ _ (symm _ _ (frob x)) hx
+  have pow_pow : ∀ (z : R) (i j : Nat), (z ^ i) ^ j = z ^ (i * j) := by
+    intro z i j
+    induction j with
+    | zero => simp only [Nat.mul_zero, Lean.Grind.Semiring.pow_zero]
+    | succ j ih =>
+      rw [Lean.Grind.Semiring.pow_succ, ih, Nat.mul_succ,
+        Lean.Grind.Semiring.pow_add]
+  have step : ∀ m, m < t → (∃ c, F a * b = s ^ m * c) →
+      ∃ c, F a * b = s ^ (m + 1) * c := by
+    intro m hm ⟨c, hc⟩
+    have product_eq : orbitProduct F (s ^ m * c) (e + 1) = (s ^ t) ^ (e + 1) := by
+      rw [← hc]
+      exact orbitProduct_telescopes F Fmul e a b (s ^ t) (period a) norm (Fpow t)
+    rw [orbitProduct_mul F Fmul, orbitProduct_fixed F (s ^ m) (Fpow m)] at product_eq
+    have factor : (s ^ t) ^ (e + 1) =
+        (s ^ m) ^ (e + 1) * (s * (s ^ (t - m - 1) * (s * s ^ (t - m - 1)) ^ e)) := by
+      have ht : t = m + (1 + (t - m - 1)) := by omega
+      have hbase : s ^ t = s ^ m * (s * s ^ (t - m - 1)) := by
+        calc
+          s ^ t = s ^ (m + (1 + (t - m - 1))) := congrArg (fun j : Nat => s ^ j) ht
+          _ = s ^ m * (s * s ^ (t - m - 1)) := by
+            rw [Lean.Grind.Semiring.pow_add, Lean.Grind.Semiring.pow_add,
+              Lean.Grind.Semiring.pow_one]
+      rw [hbase, Lean.Grind.CommSemiring.mul_pow, Lean.Grind.Semiring.pow_succ]
+      grind
+    rw [factor, pow_pow] at product_eq
+    have pc : P (orbitProduct F c (e + 1)) := by
+      refine ⟨s ^ (t - m - 1) * (s * s ^ (t - m - 1)) ^ e, ?_⟩
+      exact cancel _ _ _ product_eq
+    have pc' : P c := orbitProduct_zero_implies_zero F P p e hp period Pmul PF
+      frob_zero Rel refl trans mul frob transfer c pc
+    obtain ⟨d, hd⟩ := pc'
+    refine ⟨d, ?_⟩
+    rw [hc, hd, Lean.Grind.Semiring.pow_succ]
+    grind
+  have all : ∀ m, m ≤ t → ∃ c, F a * b = s ^ m * c := by
+    intro m hm
+    induction m with
+    | zero =>
+      refine ⟨F a * b, ?_⟩
+      simp only [Lean.Grind.Semiring.pow_zero, Lean.Grind.Semiring.one_mul]
+    | succ m ih => exact step m (by omega) (ih (by omega))
+  exact all t (Nat.le_refl t)
+
+end
+
+private theorem square_nonnegative (x : Int) : 0 ≤ x * x := by
+  by_cases h : 0 ≤ x
+  · exact Int.mul_nonneg h h
+  · have hn : 0 ≤ -x := by omega
+    have hh := Int.mul_nonneg hn hn
+    simpa only [Int.neg_mul_neg] using hh
+
+private theorem squares_nonnegative {α : Type} (xs : List α) (a : α → Int) :
+    0 ≤ (xs.map fun x => a x * a x).sum := by
+  induction xs with
+  | nil => simp
+  | cons x xs ih =>
+    simp only [List.map_cons, List.sum_cons]
+    have hx := square_nonnegative (a x)
+    omega
+
+private theorem squares_zero {α : Type} (xs : List α) (a : α → Int)
+    (h : (xs.map fun x => a x * a x).sum = 0) : ∀ x ∈ xs, a x = 0 := by
+  induction xs with
+  | nil => simp
+  | cons y ys ih =>
+    have hy := square_nonnegative (a y)
+    have hs := squares_nonnegative ys a
+    simp only [List.map_cons, List.sum_cons] at h
+    have hy0 : a y = 0 := by
+      have he : a y * a y = 0 := by omega
+      rcases Int.mul_eq_zero.mp he with he | he <;> exact he
+    have hs0 : (ys.map fun x => a x * a x).sum = 0 := by omega
+    intro x hx
+    rcases List.mem_cons.mp hx with hx | hx
+    · subst x; exact hy0
+    · exact ih hs0 x hx
+
+private theorem squares_one {α : Type} [DecidableEq α] (xs : List α) (a : α → Int)
+    (nodup : xs.Nodup) (h : (xs.map fun x => a x * a x).sum = 1) :
+    ∃ j ∈ xs, (a j = 1 ∨ a j = -1) ∧ ∀ x ∈ xs, x ≠ j → a x = 0 := by
+  induction xs with
+  | nil => simp at h
+  | cons y ys ih =>
+    have hy := square_nonnegative (a y)
+    have hs := squares_nonnegative ys a
+    simp only [List.map_cons, List.sum_cons] at h
+    have hycase : a y * a y = 0 ∨ a y * a y = 1 := by omega
+    rcases hycase with hy0 | hy1
+    · have ay0 : a y = 0 := by
+        rcases Int.mul_eq_zero.mp hy0 with he | he <;> exact he
+      have hs1 : (ys.map fun x => a x * a x).sum = 1 := by omega
+      obtain ⟨j, hj, hjval, hrest⟩ := ih (List.nodup_cons.mp nodup).2 hs1
+      refine ⟨j, List.mem_cons_of_mem _ hj, hjval, ?_⟩
+      intro x hx hxj
+      rcases List.mem_cons.mp hx with hxy | hxy
+      · subst x; exact ay0
+      · exact hrest x hxy hxj
+    · have hs0 : (ys.map fun x => a x * a x).sum = 0 := by omega
+      have hyval : a y = 1 ∨ a y = -1 := by
+        have hz : (a y - 1) * (a y + 1) = 0 := by grind
+        rcases Int.mul_eq_zero.mp hz with hz | hz <;> omega
+      refine ⟨y, List.mem_cons_self, hyval, ?_⟩
+      intro x hx hxy
+      rcases List.mem_cons.mp hx with hxy' | hxy'
+      · exact False.elim (hxy hxy')
+      · exact squares_zero ys a hs0 x hxy'
+
+/-- An integral vector whose sum of squares is one has exactly one nonzero
+coefficient, which is either one or minus one. -/
+theorem unit_sum_squares_monomial {n : Nat} (a : Fin n → Int)
+    (h : total (fun i => a i * a i) = 1) :
+    ∃ j : Fin n, (a j = 1 ∨ a j = -1) ∧ ∀ i, i ≠ j → a i = 0 := by
+  obtain ⟨j, _, hj, hrest⟩ := squares_one (List.finRange n) a (List.nodup_finRange n) h
+  exact ⟨j, hj, fun i hi => hrest i (List.mem_finRange i) hi⟩
+
+end CwNonexistCertify

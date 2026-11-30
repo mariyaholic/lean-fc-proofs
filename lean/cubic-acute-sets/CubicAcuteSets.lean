@@ -45,6 +45,7 @@ import CubicAcuteSets.SevenOrbitCompute
 import CubicAcuteSets.SevenOrbitBridge
 import CubicAcuteSets.SevenOrbitMembership
 import CubicAcuteSets.SevenOrbitClasses
+import CubicAcuteSets.SevenOrbitNodup
 
 import CubicAcuteSets.TenRoot445
 import CubicAcuteSets.TenRoot458

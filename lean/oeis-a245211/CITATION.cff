@@ -10,8 +10,8 @@ url: "https://mariyaholic.github.io/"
 license:
   - "CC-BY-4.0"
   - "Apache-2.0"
-date-released: "2026-11-19"
-version: "1.0.0"
+date-released: "2026-11-22"
+version: "1.1.0"
 keywords:
   - "divisor function"
   - "proper divisors"
@@ -20,21 +20,15 @@ keywords:
   - "Lean 4"
   - "formal verification"
 abstract: >-
-  In this dependency-free six-module Lean 4.35.0 library (Basic, Dominance,
-  Families, Parity, OmegaFour, TableCerts) developed with Gemini 4 Argon and
-  Gemini 4 Hydrogen, the author formalizes Jaroslav Krizek's proper-divisor
-  first-moment sequence a(n) = sum_{d | n, d < n} d * tau(d) (OEIS A245211) and
-  its companion sequences A038040, A060640, A245212, A245213, and A245214. The
-  formalization proves the Fundamental Dominance Inequality (n = k * m with
-  1 < k, 1 < m, and k <= tau(m) forces a(n) >= n + 1), the sharpened prime-power
-  bound e * tau(m) < p, the General Parity Obstruction Theorem (exact prime-power
-  exponents e of non-square fixed points satisfy e = 0 or 1 mod 4), unconditional
-  exclusion of all even integers, all primes (a(p) = 1), all prime powers
-  (a(p^k) = 1 mod p), and all multiples of 3 other than 21, the complete
-  classification of all fixed points with Omega(n) <= 4 prime factors counted
-  with multiplicity (a(n) = n with Omega(n) <= 4 implies n = 21), and for
-  Omega(n) = 5 the exclusion of all non-squarefree families plus the bound
-  p >= 17 on the smallest prime factor of any squarefree p*q*r*s*t fixed point,
-  alongside kernel-certified verification of all 66 OEIS table entries,
-  min(A245213) = 72, min(A245214) = 144, a(725) = 724, and bounded uniqueness
-  for 1 <= n <= 150.
+  This eight-module Lean 4.35.0 library formalizes the proper-divisor moment
+  a(n) = sum over proper divisors d of d * tau(d) (OEIS A245211). Basic,
+  Dominance, Families, Parity, OmegaFour, OmegaFive, OmegaSix, and TableCerts
+  use no external Lean packages. The only positive fixed point with Omega(n) <=
+  6 is 21, where Omega counts prime factors with multiplicity. OmegaFive
+  excludes squarefree five-prime products by Cunningham forced closure. OmegaSix
+  excludes all 11 exponent partitions of 6. Any other fixed point must be
+  coprime to 6 and have Omega(n) >= 7. Lean also certifies the first 66 values,
+  the minima 72 and 144 of A245213 and A245214, a(725) = 724, and uniqueness
+  through 150. An independent Python sieve finds only 21 through 1,000,000. Its
+  forced-closure search rejects all 14 candidate least primes for five distinct
+  factors and all 30 for six.

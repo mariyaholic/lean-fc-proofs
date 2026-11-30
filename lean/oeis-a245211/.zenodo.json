@@ -2,13 +2,13 @@
   "title": "Formal Verification of Parity Obstructions and Fixed-Point Exclusions for Proper-Divisor Moments (OEIS A245211) in Lean 4",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "publication_date": "2026-11-19",
+  "publication_date": "2026-11-22",
   "creators": [
     {
       "name": "Sugui, Mar Allen P."
     }
   ],
-  "description": "Let a(n) = sum_{d | n, d < n} d * tau(d) denote the first moment of the divisor-count function tau(d) restricted to the proper positive divisors of n (OEIS A245211, introduced by Jaroslav Krizek in 2014). Krizek observed that a(21) = 21 and asked whether n = 21 is the unique fixed point of a(n); the problem is formalized as an open conjecture in the Google DeepMind Formal Conjectures repository (FormalConjectures/OEIS/245211.lean). Working in Lean 4.35.0 with Gemini 4 Argon and Gemini 4 Hydrogen, the author builds a dependency-free six-module formalization (Basic, Dominance, Families, Parity, OmegaFour, TableCerts) of OEIS A245211 and its companion sequences (OEIS A038040, A060640, A245212, A245213, and A245214) and proves: (1) the Fundamental Dominance Theorem, showing that any factorization n = k * m with 1 < k, 1 < m, and k <= tau(m) forces a(n) >= 1 + m * tau(m) >= n + 1 > n, together with the sharpened prime-power bound e * tau(m) < p; (2) the General Parity Obstruction Theorem, proving that every exact prime-power exponent e of a non-square fixed point satisfies e = 0 or 1 (mod 4); (3) unconditional exclusion of all even positive integers, all primes (a(p) = 1), all prime powers (a(p^k) = 1 mod p), all multiples of 3 other than 21, and the complete classification of all fixed points with Omega(n) <= 4 prime factors counted with multiplicity (proving Omega(n) <= 4 and a(n) = n implies n = 21); (4) for Omega(n) = 5, unconditional exclusion of all non-squarefree families (p^5, p^4*q, p^3*q^2, p^3*q*r, p^2*q^2*r, p^2*q*r*s) and the lower bound p >= 17 on any squarefree p*q*r*s*t fixed point; and (5) kernel-certified evaluation of all 66 OEIS table entries, min(A245213) = 72, min(A245214) = 144, the near-miss a(725) = 724, and bounded uniqueness across 1 <= n <= 150, complemented by an independent Python sieve to N = 1,000,000 and an exhaustive Python branch-and-bound hyperbolic search across all 43,849 prime triples (p_1, p_2, p_3) finding zero squarefree Omega(n) = 5 solutions.",
+  "description": "This eight-module Lean 4.35.0 library formalizes the proper-divisor moment a(n) = sum over proper divisors d of d * tau(d) (OEIS A245211). Basic, Dominance, Families, Parity, OmegaFour, OmegaFive, OmegaSix, and TableCerts use no external Lean packages. The only positive fixed point with Omega(n) <= 6 is 21, where Omega counts prime factors with multiplicity. OmegaFive excludes squarefree five-prime products by Cunningham forced closure. OmegaSix excludes all 11 exponent partitions of 6. Any other fixed point must be coprime to 6 and have Omega(n) >= 7. Lean also certifies the first 66 values, the minima 72 and 144 of A245213 and A245214, a(725) = 724, and uniqueness through 150. An independent Python sieve finds only 21 through 1,000,000. Its forced-closure search rejects all 14 candidate least primes for five distinct factors and all 30 for six.",
   "access_right": "open",
   "keywords": [
     "divisor function",
@@ -22,7 +22,7 @@
     "68V20",
     "11Y70"
   ],
-  "notes": "Developed with the assistance of Gemini 4 Argon and Gemini 4 Hydrogen (author site https://mariyaholic.github.io/, GitHub profile https://github.com/mariyaholic). Accompanying archive oeis-a245211-v1.0.0.zip bundles the Lean 4.35.0 formalization (lean/oeis-a245211/), Python verification and Diophantine search script (solver/a245211_search.py), and paper sources; the manuscript is licensed under CC BY 4.0 and source code in the archive is licensed under the Apache License, Version 2.0 (lean/oeis-a245211/LICENSE and NOTICE).",
+  "notes": "Mar Allen P. Sugui developed the Lean library and Python verifier with assistance from Gemini 4 Argon and Gemini 4 Hydrogen. GPT-6.2 Astra and GPT-6.1 Terra assisted with the v1.1.0 manuscript revision and release checks. The archive oeis-a245211-v1.1.0.zip includes the eight Lean modules, solver/a245211_search.py, and the paper sources. The manuscript is licensed under CC BY 4.0 and the source code under Apache 2.0.",
   "related_identifiers": [
     {
       "identifier": "https://mariyaholic.github.io/",
@@ -34,5 +34,6 @@
       "relation": "isSupplementedBy",
       "scheme": "url"
     }
-  ]
+  ],
+  "version": "1.1.0"
 }

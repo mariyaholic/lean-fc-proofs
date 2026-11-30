@@ -1,0 +1,55 @@
+cff-version: 1.2.0
+title: "Exactness at Dimension 8, Harangi s=3 Compositions, and Extended Lower-Bound Records for Cubic Acute Sets (OEIS A089676) in Lean 4"
+message: "If you use this Lean 4 formalization, solver, or dataset of acute sets in the hypercube, please cite it using the metadata below."
+type: software
+authors:
+  - family-names: "Sugui"
+    given-names: "Mar Allen P."
+    website: "https://mariyaholic.github.io/"
+url: "https://mariyaholic.github.io/"
+license:
+  - "CC-BY-4.0"
+  - "Apache-2.0"
+date-released: "2026-11-14"
+version: "2.0.0"
+keywords:
+  - "acute sets"
+  - "hypercube vertices"
+  - "OEIS A089676"
+  - "Lean 4"
+  - "formal verification"
+  - "discrete geometry"
+  - "Harangi construction"
+abstract: >-
+  Extending the dependency-free Lean 4.35.0 library CubicAcuteSets (Part I,
+  Zenodo v1.0.0), this release formalizes four advances across 15 Lean modules:
+  (1) complete exact optimality a(8) = 10 combining the Part I 10-point witness
+  (a(8) >= 10) with the upper bound a(8) <= 10 and nonexistence of 11-point
+  acute sets in {0, 1}^8 via a binary-split bitset verifier across all 139
+  canonical root tuples, alongside canonical root counts for 4 <= n <= 9 (4,
+  11, 28, 65, 139, 272); (2) Harangi Theorem 3.14 for s = 3 (5-block Vandermonde
+  constructions modulo prime p >= 5) with explicit counterexamples showing
+  that this integer 2x5 matrix fails the distance-3 property modulo 4 and
+  modulo 3; (3) multi-threaded conflict-guided search in solver/search.cpp yielding
+  kernel-certified acute sets for 18 <= n <= 26 of sizes 134, 137, 142, 149,
+  171, 204, 219, 238, 250; and (4) certified lower bounds for 0 <= n <= 100
+  exceeding OEIS a089676_2.txt in 28 dimensions, equaling it in 26, and falling
+  below it in 47, while exceeding Harangi Table 3 (1 <= n <= 82) in 47
+  dimensions, equaling it in 15, and falling below it in 20. In this Part II
+  snapshot, the upper bounds a(9) <= 16 and a(10) <= 17, finite-field
+  constructions F_{p^r} (r >= 2), and s >= 4 compositions remain unformalized
+  in Lean, while exact values for n >= 11 remain mathematically open. Mar Allen
+  P. Sugui developed Part I with Gemini 4 Argon and Gemini 4 Hydrogen, revised
+  the Part I manuscript with Claude Opus 5.5 (Anthropic), and developed the
+  Part II extensions with Gemini-based AI coding assistance. CC BY 4.0 covers
+  the manuscript and Apache-2.0 covers the Lean and solver sources.
+references:
+  - type: software
+    title: "Formal Verification and Lower-Bound Records for Cubic Acute Sets (OEIS A089676) in Lean 4"
+    authors:
+      - family-names: "Sugui"
+        given-names: "Mar Allen P."
+        website: "https://mariyaholic.github.io/"
+    version: "1.0.0"
+    date-released: "2026-11-13"
+    doi: "10.5281/zenodo.24210870"

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en" data-face="paper">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Formal Verification of the All-Radius Binary Quantum Hamming Bound from Weight Enumerators under Rains’ Length Bound in Lean 4</title>
+  <link rel="stylesheet" href="../../design/uika-math-paper.css">
+  <style>
+    .math-paper a { color: var(--text); }
+    .math-paper code { overflow-wrap: anywhere; }
+    .paper-references { list-style: none; padding-inline-start: 0; }
+    .paper-references li { margin-block: 0.65rem; }
+  </style>
+</head>
+<body class="math-paper">
+  <div class="paper-shell">
+    <nav class="paper-toolbar" aria-label="Document display controls">
+      <div><a href="./qhb-qubit-certify.pdf">PDF</a> · <a href="./qhb-qubit-certify.tex">LaTeX source</a></div>
+      <div class="paper-toolbar-actions" role="group" aria-label="Color theme">
+        <button type="button" class="paper-btn" data-set-face="paper" aria-pressed="true">Paper (Print)</button>
+        <button type="button" class="paper-btn" data-set-face="sumimi" aria-pressed="false">Warm</button>
+        <button type="button" class="paper-btn" data-set-face="doloris" aria-pressed="false">Night</button>
+        <button type="button" class="paper-btn" id="btn-print">Print / PDF</button>
+      </div>
+    </nav>
+
+    <main>
+      <header class="paper-header">
+        <h1 class="paper-title">Formal Verification of the All-Radius Binary Quantum Hamming Bound from Weight Enumerators under Rains’ Length Bound in Lean 4</h1>
+        <div class="paper-meta">
+          <span>Mar Allen P. Sugui</span>
+          <span><a href="https://mariyaholic.github.io/">mariyaholic.github.io</a></span>
+          <span><time datetime="2026-11-24">November 24, 2026</time></span>
+          <span>Lean 4.35.0</span>
+        </div>
+      </header>
+
+      <section class="paper-abstract" aria-labelledby="abstract-heading">
+        <h2 id="abstract-heading" class="paper-abstract-title">Abstract</h2>
+        <p>We formalize the weight-enumerator proof of the binary quantum Hamming bound in Lean 4.35.0. We express the Li–Xing linear-programming polynomial as a scaled intersection count for two quaternary Hamming balls. We verify the overlap inequality at length 6<i>t</i>−1 by classifying coordinate types, bounding their contributions with positive polynomial certificates, and inducting on center separation. A second induction extends the inequality to all lengths <i>n</i> with 6<i>t</i> ≤ <i>n</i>+1. The resulting dimension bound assumes normalized weight-enumerator conditions, <i>K</i>&gt;1, 2<i>t</i>&lt;<i>d</i>, and the length consequence of Rains’ shadow bound. For <i>t</i> ≤ 4, separate short-length certificates prove the dimension bound from the ordinary enumerator conditions and the same dimension and distance hypotheses. An explicit feasible pair of ordinary enumerators at (<i>n</i>,<i>K</i>,<i>d</i>)=(10,2,5) violates the Rains length threshold and has an unscaled shadow coefficient of −2880.</p>
+      </section>
+
+      <section class="paper-section" id="statements">
+        <h2>1. Formal statements</h2>
+        <p>For a binary quantum code of length <i>n</i>, dimension <i>K</i>, and distance <i>d</i>, a correction radius <i>t</i> satisfies 2<i>t</i>&lt;<i>d</i>. The quantum Hamming bound is</p>
+        <div class="math-display" id="eq-hamming"><i>K V</i>(<i>n</i>,<i>t</i>) ≤ 2<sup><i>n</i></sup>, &emsp; <i>V</i>(<i>n</i>,<i>t</i>) = ∑<sub><i>j</i>=0</sub><sup><i>t</i></sup> 3<sup><i>j</i></sup> binom(<i>n</i>,<i>j</i>). &emsp; <span class="equation-number">(1)</span></div>
+        <p>Shor and Laflamme introduced quantum weight enumerators and their MacWilliams relation <a href="#ref-5">[5]</a>. Ashikhmin and Litsyn used linear programming to bound code size <a href="#ref-1">[1]</a>. Li and Xing proved the bound at each fixed distance for sufficiently large length <a href="#ref-3">[3]</a>. We formalize the all-radius binary proof by Zhang and Chen <a href="#ref-6">[6]</a>.</p>
+        <p>Let <i>I</i>(<i>n</i>,<i>s</i>,<i>t</i>) count the intersection of two radius-<i>t</i> balls in a quaternary Hamming space, with centers separated by <i>s</i> coordinates. The count is zero for <i>s</i>&gt;<i>n</i>. Let <i>L</i><sub><i>t</i></sub>(<i>n</i>,<i>s</i>) be the sum of the quaternary Krawtchouk values <i>P</i><sub><i>j</i></sub>(<i>s</i>;<i>n</i>) through degree <i>t</i>. The theorem <code>all_t_overlap</code> proves the following inequality for all natural <i>n</i>, <i>s</i>, and <i>t</i> with 6<i>t</i> ≤ <i>n</i>+1.</p>
+        <div class="math-display"><i>V</i>(<i>n</i>,<i>t</i>) <i>I</i>(<i>n</i>,<i>s</i>,<i>t</i>) ≤ <i>L</i><sub><i>t</i></sub>(<i>n</i>,<i>s</i>)<sup>2</sup></div>
+        <p>The Lean structure <code>WeightEnumerators</code> assumes <i>A</i><sub>0</sub>=1, 0 ≤ <i>A</i><sub><i>i</i></sub> ≤ <i>B</i><sub><i>i</i></sub>, equality below <i>d</i>, and the inverse MacWilliams relation. The theorem <code>qubit_quantum_hamming_bound</code> proves the dimension bound from these fields, <i>K</i>&gt;1, 2<i>t</i>&lt;<i>d</i>, and <code>RainsLengthBound</code>. The last hypothesis gives 6<i>t</i> ≤ <i>n</i>+1 for each correctable radius, as in Rains’ Theorem 15 <a href="#ref-4">[4]</a>.</p>
+        <p>The theorem <code>qubit_quantum_hamming_bound_t_le_4</code> proves the bound for all lengths from <code>WeightEnumerators</code>, <i>K</i>&gt;1, 2<i>t</i>&lt;<i>d</i>, and <i>t</i> ≤ 4. For <i>t</i> ≥ 5 the certification uses the explicit Rains length hypothesis. We assume the enumerator conditions for physical code subspaces, using the Shor–Laflamme relations with the stated normalization <a href="#ref-1">[1]</a>, <a href="#ref-5">[5]</a>. A Lean certification for degenerate qudit codes with <i>q</i> ≥ 3 remains open here. Zhang and Chen claim the nonbinary bound in a separate preprint <a href="#ref-7">[7]</a>.</p>
+      </section>
+
+      <section class="paper-section" id="fourier">
+        <h2>2. Fourier identity and linear programming</h2>
+        <p>On the additive group (𝔽<sub>2</sub><sup>2</sup>)<sup><i>n</i></sup>, the unnormalized Fourier transform squares to 4<sup><i>n</i></sup> times the identity. The ball indicator transforms to the Lloyd values and its autocorrelation transforms to their squares. The theorem <code>correlation_eq_intersection</code> evaluates the autocorrelation by the distance-pair type count. Fourier inversion gives <code>lpValue_eq_intersection</code> for 0 ≤ <i>s</i> ≤ <i>n</i>.</p>
+        <div class="math-display" id="eq-fourier"><i>f</i>(<i>s</i>) = ∑<sub><i>j</i>=0</sub><sup><i>n</i></sup> <i>L</i><sub><i>t</i></sub>(<i>n</i>,<i>j</i>)<sup>2</sup> <i>P</i><sub><i>j</i></sub>(<i>s</i>;<i>n</i>) = 4<sup><i>n</i></sup> <i>I</i>(<i>n</i>,<i>s</i>,<i>t</i>). &emsp; <span class="equation-number">(2)</span></div>
+        <p>The division-free Li–Xing reduction <code>liXing_bound</code> weights the inverse MacWilliams relation by the nonnegative Krawtchouk coefficients. At <i>s</i>=0 the overlap equals the volume for <i>t</i> ≤ <i>n</i>. At <i>s</i>&gt;2<i>t</i> the overlap is zero. With 2<i>t</i>&lt;<i>d</i>, <code>hamming_of_overlap</code> uses the overlap inequality on 0&lt;<i>s</i> ≤ min(<i>n</i>,2<i>t</i>) to prove the dimension bound <a href="#ref-3">[3]</a>.</p>
+      </section>
+
+      <section class="paper-section" id="charging">
+        <h2>3. Charging at the shortest length</h2>
+        <p>For <i>t</i> ≥ 5, set <i>n</i><sub>0</sub>=6<i>t</i>−1 and classify a word by the number <i>c</i> of positions matching neither center among the differing coordinates, the number <i>b</i> matching the second center there, and the number <i>k</i> differing from the common symbol elsewhere. The two distances are <i>b</i>+<i>c</i>+<i>k</i> and <i>s</i>−<i>b</i>+<i>k</i>. Write <i>J</i> for the count with both distances exactly <i>t</i>. For 2 ≤ <i>s</i>&lt;2<i>t</i> the boundary charge is</p>
+        <div class="math-display" id="eq-charge">8<i>t</i>(16<i>t</i>−5<i>s</i>−1) <i>I</i>(<i>n</i><sub>0</sub>,<i>s</i>,<i>t</i>) ≤ (18<i>t</i>−5<i>s</i>−1)<sup>2</sup> <i>J</i>(<i>n</i><sub>0</sub>−1,<i>s</i>,<i>t</i>). &emsp; <span class="equation-number">(3)</span></div>
+        <p>The overlap rows of fixed <i>c</i> form a chain. Rows with the same parity as <i>s</i> are its nodes, and the intervening rows are edges. In <code>Charging</code>, we assign half of each ordinary edge’s contribution to each adjacent node. In <code>ChargingBound</code>, we apply the arithmetic–geometric mean inequality to turn squared edge estimates into linear charges and assign the odd chain’s one-sided edge to its sole adjacent node. We combine the even and odd cases in <code>BoundaryChains</code>, treat <i>s</i>=2, 3, 5 in <code>SmallRadiusLoads</code>, and treat <i>s</i>=2<i>t</i>−1 in <code>BoundaryTerminal</code>. In <code>LowSupportBound</code>, we prove the first overlap cases and the inequality in the disjoint range.</p>
+        <div class="paper-table-wrap">
+          <table class="paper-table" id="tab-polynomials">
+            <caption>Table 1. Positive polynomials in the Zhang–Chen supplement <a href="#ref-6">[6]</a>.</caption>
+            <thead>
+              <tr><th scope="col">Polynomial</th><th scope="col">Terms</th><th scope="col">Lean identity</th><th scope="col">Estimate</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row"><i>P</i><sub>1</sub></th><td class="num">15</td><td><code>p1_identity</code></td><td>Ordinary-node slack</td></tr>
+              <tr><th scope="row"><i>P</i><sub>2</sub></th><td class="num">105</td><td><code>p2_identity</code></td><td>Squared ordinary-edge charge</td></tr>
+              <tr><th scope="row"><i>P</i><sub>3</sub></th><td class="num">35</td><td><code>p3_identity</code></td><td>Slack at the odd endpoint</td></tr>
+              <tr><th scope="row"><i>P</i><sub>4</sub></th><td class="num">207</td><td><code>p4_identity</code></td><td>Squared charge at the odd endpoint</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="paper-section" id="induction">
+        <h2>4. Induction on separation and length</h2>
+        <p>Increasing <i>s</i> by one subtracts <i>J</i>(<i>n</i><sub>0</sub>−1,<i>s</i>,<i>t</i>) from the overlap and 4<i>L</i><sub><i>t</i>−1</sub>(<i>n</i><sub>0</sub>−1,<i>s</i>) from the Lloyd value. In <code>SeparationInduction</code>, <code>boundary_overlap_step</code> combines the charge and the Lloyd decrement bound to propagate the overlap inequality from <i>s</i> to <i>s</i>+1. The starting cases at <i>s</i>=0, 1, 2 give <code>boundary_overlap</code> for <i>t</i> ≥ 5.</p>
+        <p>At fixed separation, adjoining a common coordinate adds three copies of each radius-<i>t</i>−1 term to its radius-<i>t</i> counterpart. In <code>overlap_extend</code> in <code>LengthInduction</code>, we compare these increments for the intersection, volume, and Lloyd value with cross products. In <code>overlap_of_boundary</code>, we iterate the step from a certified boundary length. At radii 2, 3, and 4 we check lengths 11, 17, and 23, respectively. We use direct estimates at radii zero and one.</p>
+      </section>
+
+      <section class="paper-section" id="short-lengths">
+        <h2>5. Short lengths and refutations</h2>
+        <p>Below the respective length boundaries for <i>t</i> ≤ 4, the LP tests either force <i>K</i> ≤ 1 or prove the Hamming bound directly. The shortest lengths use self-dual radial tests with support in degrees at most 2<i>t</i>. At lengths 13 for <i>t</i>=3 and 17 through 19 for <i>t</i>=4, separate tests give <i>K</i>(2<sup><i>n</i>−1</sup>+1) ≤ 2<sup><i>n</i></sup>.</p>
+        <div class="paper-table-wrap">
+          <table class="paper-table" id="tab-short">
+            <caption>Table 2. Short-length linear-programming tests.</caption>
+            <thead>
+              <tr><th scope="col"><i>t</i></th><th scope="col">Self-dual tests</th><th scope="col">Other tests forcing <i>K</i> ≤ 1</th><th scope="col">Squared Lloyd tests</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">1</th><td>0 ≤ <i>n</i> ≤ 4</td><td>—</td><td>—</td></tr>
+              <tr><th scope="row">2</th><td>0 ≤ <i>n</i> ≤ 8</td><td>—</td><td>9 ≤ <i>n</i> ≤ 10</td></tr>
+              <tr><th scope="row">3</th><td>0 ≤ <i>n</i> ≤ 12</td><td><i>n</i>=13</td><td>14 ≤ <i>n</i> ≤ 16</td></tr>
+              <tr><th scope="row">4</th><td>0 ≤ <i>n</i> ≤ 16</td><td>17 ≤ <i>n</i> ≤ 19</td><td>20 ≤ <i>n</i> ≤ 22</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>In <code>Refutations</code>, we give a Hamming bound violation at dimension one, another when we drop the distance hypothesis, and an overlap violation at (<i>n</i>,<i>s</i>,<i>t</i>)=(3,2,1). The integer data <code>shortLPEnumerators</code> at (<i>n</i>,<i>K</i>,<i>d</i>)=(10,2,5) satisfy the ordinary enumerator conditions but violate the Rains threshold at <i>t</i>=2. The same example satisfies the quantum Hamming bound and the numerical quantum Singleton bound <a href="#ref-1">[1]</a>.</p>
+        <p>In <code>ShortLength</code>, we prove <code>shadowTransform shortLPEnumerators 2 = -2880</code>. Rains’ shadow theory requires nonnegative coefficients for physical codes <a href="#ref-4">[4]</a>. In <code>Shadow</code>, we prove <code>shortLP_has_no_shadow_extension</code>, excluding an extension of these ordinary enumerators to <code>ShadowWeightEnumerators</code>.</p>
+      </section>
+
+      <section class="paper-section" id="verification">
+        <h2>6. Reproducing the verification</h2>
+        <p>The standalone package uses Lean 4.35.0 and its standard library <a href="#ref-2">[2]</a>. The clean Lake build completes 37 jobs for 35 Lean source files. The audit checks the dependencies of 241 public theorem declarations, including generated declarations. It reports only <code>propext</code>, <code>Classical.choice</code>, and <code>Quot.sound</code>.</p>
+        <p>Run these commands from the root of the unpacked release. The Python verifier reads the tables from the unpacked arXiv v1 source and compares them with the Lean source in exact arithmetic <a href="#ref-6">[6]</a>.</p>
+        <pre><code>(set -e
+ cd lean/qhb-qubit-certify
+ export LEAN_NUM_THREADS=1
+ lake --wfail clean
+ lake --wfail build
+ lake env leanchecker QhbQubitCertify)
+python3 scripts/audit_qhb_qubit.py
+python3 solver/verify_qhb_qubit.py --tex-dir /path/to/arxiv-source</code></pre>
+      </section>
+
+      <section class="paper-section" id="author-contributions">
+        <h3>Author Contributions and AI Disclosure</h3>
+        <p>Mar Allen P. Sugui designed and directed the Lean 4.35.0 formalization (<code>lean/qhb-qubit-certify/</code>), Python verification scripts, and manuscript preparation with assistance from AI coding and auditing models (Gemini, GPT-6.2, and GPT-6.1). Every definition and theorem in <code>QhbQubitCertify</code> is checked from scratch in Lean 4.35.0 without external packages or trust overrides, and readers can reproduce the independent checks with the bundled Python scripts.</p>
+      </section>
+
+      <section class="paper-section" id="references">
+        <h2>References</h2>
+        <ol class="paper-references" role="list">
+          <li id="ref-1">[1] A. Ashikhmin and S. Litsyn, <em>Upper bounds on the size of quantum codes</em>, IEEE Trans. Inform. Theory <strong>45</strong> (1999), no. 4, 1206–1215. <a href="https://arxiv.org/abs/quant-ph/9709049">arXiv:quant-ph/9709049</a>.</li>
+          <li id="ref-2">[2] L. de Moura and S. Ullrich, <em>The Lean 4 theorem prover and programming language</em>, in Automated Deduction – CADE 28 (A. Platzer and G. Sutcliffe, eds.), Lecture Notes in Comput. Sci. <strong>12699</strong>, Springer, Cham, 2021, pp. 625–635. <a href="https://doi.org/10.1007/978-3-030-79876-5_37">doi:10.1007/978-3-030-79876-5_37</a>.</li>
+          <li id="ref-3">[3] Z. Li and L. Xing, <em>Progress on problem about quantum Hamming bound for impure quantum codes</em>, 2009. <a href="https://arxiv.org/abs/0907.3802">arXiv:0907.3802</a>.</li>
+          <li id="ref-4">[4] E. M. Rains, <em>Quantum shadow enumerators</em>, IEEE Trans. Inform. Theory <strong>45</strong> (1999), no. 7, 2361–2366. <a href="https://arxiv.org/abs/quant-ph/9611001">arXiv:quant-ph/9611001</a>.</li>
+          <li id="ref-5">[5] P. Shor and R. Laflamme, <em>Quantum analog of the MacWilliams identities for classical coding theory</em>, Phys. Rev. Lett. <strong>78</strong> (1997), no. 8, 1600–1602. <a href="https://doi.org/10.1103/PhysRevLett.78.1600">doi:10.1103/PhysRevLett.78.1600</a>.</li>
+          <li id="ref-6">[6] Y.-X. Zhang and J.-L. Chen, <em>Degeneracy cannot violate the quantum Hamming bound</em>, 2026. <a href="https://arxiv.org/abs/2606.15558v1">arXiv:2606.15558v1</a>.</li>
+          <li id="ref-7">[7] Y.-X. Zhang and J.-L. Chen, <em>The quantum Hamming bound in arbitrary local dimension</em>, 2026. <a href="https://arxiv.org/abs/2606.22538v2">arXiv:2606.22538v2</a>.</li>
+        </ol>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const themeButtons = document.querySelectorAll('[data-set-face]');
+    for (const button of themeButtons) {
+      button.addEventListener('click', () => {
+        document.documentElement.dataset.face = button.dataset.setFace;
+        for (const control of themeButtons) {
+          control.setAttribute('aria-pressed', String(control === button));
+        }
+      });
+    }
+    document.getElementById('btn-print').addEventListener('click', () => window.print());
+  </script>
+</body>
+</html>

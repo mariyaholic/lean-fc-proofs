@@ -1,0 +1,6 @@
+name = "cw-2026-certify"
+version = "0.1.0"
+defaultTargets = ["CwCertify"]
+
+[[lean_lib]]
+name = "CwCertify"

@@ -1,0 +1,6 @@
+name = "ame-mds-certify"
+version = "0.1.0"
+defaultTargets = ["AmeMdsCertify"]
+
+[[lean_lib]]
+name = "AmeMdsCertify"

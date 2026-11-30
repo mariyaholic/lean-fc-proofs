@@ -1,0 +1,13 @@
+2026 Circulant Weighing Matrix Nonexistence Certificates
+Copyright 2026 Mar Allen P. Sugui
+
+The Lean source and accompanying Python tools use the Apache License,
+Version 2.0. The release manuscript uses CC BY 4.0.
+
+Daniel M. Gordon's La Jolla Circulant Weighing Matrices Repository provided
+the source data, copyright 2024 Daniel M. Gordon, under CC BY 4.0. The
+release includes the original snapshot at revision a0b0e52 and uses it
+to select case rosters and encode witnesses and exclusions in Lean.
+
+https://github.com/dmgordo/circulant-weighing-matrices
+https://creativecommons.org/licenses/by/4.0/

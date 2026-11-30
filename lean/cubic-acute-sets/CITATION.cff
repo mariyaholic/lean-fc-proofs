@@ -1,0 +1,40 @@
+cff-version: 1.2.0
+title: "Cubic Acute Sets in Lean 4, Part III"
+message: "Please cite this release if you use its Lean formalization or verification scripts."
+type: software
+authors:
+  - family-names: "Sugui"
+    given-names: "Mar Allen P."
+    website: "https://mariyaholic.github.io/"
+url: "https://mariyaholic.github.io/"
+license:
+  - 'Apache-2.0'
+  - 'CC-BY-4.0'
+date-released: "2026-11-26"
+version: "3.0.0"
+keywords:
+  - "cubic acute sets"
+  - "OEIS A089676"
+  - "coordinate permutations"
+  - "finite fields"
+  - "Lean 4"
+  - "formal verification"
+abstract: >-
+  In this Lean 4.35.0 release, we count maximum acute subsets of the labeled binary cube
+  and their coordinate-permutation classes in dimensions three through seven.
+  We formalize Harangi's block construction over a supplied finite field and
+  include a 267-point witness in dimension 27. We prove a(9) = 16 in two ways.
+  In dimension ten we have local obstructions for 463 roots and applicable
+  transfer implications for the other 36. The archived revision 4bf13b15
+  contains these local results and leaves the global upper bound a(10) ≤ 17
+  unassembled.
+preferred-citation:
+  type: unpublished
+  title: "Cubic Acute Sets in Lean 4, Part III: Coordinate orbits, finite-field bounds, and certificates in dimensions nine and ten"
+  authors:
+    - family-names: "Sugui"
+      given-names: "Mar Allen P."
+      website: "https://mariyaholic.github.io/"
+  year: 2026
+  month: 11
+  notes: "Preprint accompanying the Lean 4.35.0 formalization release v3.0.0."

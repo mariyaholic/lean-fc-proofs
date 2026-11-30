@@ -1,0 +1,182 @@
+\documentclass[11pt,reqno]{amsart}
+
+\IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
+\usepackage[utf8]{inputenc}
+\usepackage[expansion=false]{microtype}
+\usepackage[a4paper,margin=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{placeins}
+\raggedbottom
+\setlength{\emergencystretch}{2em}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks,pdftitle={Formal Certification of Phased Fourier and Fourier-Hadamard Mutually Unbiased Bases in Dimensions 12 to 648 in Lean 4},pdfauthor={Mar Allen P. Sugui}]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newcommand{\leanid}[1]{\texttt{\upshape\def\_{\char95\relax}#1}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\ii}{\mathrm{i}}
+
+\title[Phased Fourier and Fourier-Hadamard MUBs in Lean 4]{Formal Certification of Phased Fourier and Fourier-Hadamard Mutually Unbiased Bases in Dimensions \(12\) to \(648\) in Lean 4}
+\author[M.~A.~P.~Sugui]{Mar Allen P. Sugui}
+\urladdr{https://mariyaholic.github.io/}
+\date{November 24, 2026}
+\subjclass[2020]{Primary 81P16, 68V20; Secondary 05B20, 65T50}
+\keywords{Mutually unbiased bases, cyclotomic integers, finite Fourier transform, Hadamard matrices, Lean 4}
+
+\begin{document}
+
+\begin{abstract}
+We certify seven constructions of mutually unbiased bases by Mateo C\'ardenes Wuttig and Joseph Tindall in Lean 4.35.0. The certified numbers of bases in dimensions $12,36,48,96,108,192,648$ are $5,7,6,6,7,6,10$, respectively. Each is a strict improvement over the lower bound from prime-power tensor products. We check integrally scaled matrices over $\Z[\zeta_{12}]$. For dimensions $48,96,108,192$, we check mixed-radix Fourier traces by kernel reduction, with coefficients packed in balanced base $1024$. In dimension $648$, we use a Paley Hadamard matrix of order $36$ and a difference matrix to express each overlap between the phased bases as two terms in quadrature. We also prove a tensor product theorem and four refutation results.
+\end{abstract}
+
+\maketitle
+
+\section{Certified lower bounds}
+
+Two orthonormal bases of $\C^d$ are mutually unbiased if the squared modulus of every inner product between their vectors is $1/d$. Write $\mu(d)$ for the largest size of a pairwise mutually unbiased family. Wootters and Fields showed how to obtain $d+1$ mutually unbiased bases in prime-power dimension and related them to optimal state determination~\cite{WoottersFields}. Determining $\mu(d)$ for general $d\ge 2$ is Open Quantum Problem~13~\cite{OQP}.
+
+Tensoring complete families in the prime-power factors of $d$ yields the lower bound
+\[
+  T(d)=1+\min_{p\mid d,\ p\,\mathrm{prime}} p^{v_p(d)}.
+\]
+Wocjan and Beth used mutually orthogonal Latin squares to surpass this bound in some square dimensions~\cite{WocjanBeth}. C\'ardenes Wuttig and Tindall gave seven more constructions using phased Fourier and Fourier--Hadamard matrices~\cite{CardenesMore}. We certify those seven finite families in Lean~4~\cite{Lean4}.
+
+\begin{theorem}
+For each row of Table~\ref{tab:bounds} with dimension $d$ and family size $m$, \leanid{mub\_strict\_gains} pairs a \leanid{MuAtLeast d m} witness with the strict comparison \leanid{tensorBound d < m}. Each witness gives $m$ integrally scaled matrices over $\Z[\zeta_{12}]$ satisfying \leanid{IsMUB}.
+\end{theorem}
+
+Evaluate the matrix entries in $\C$. For each basis $b$, divide its matrix by the square root of $\operatorname{scale}(b)$. The resulting columns form $m$ mutually unbiased orthonormal bases of $\C^d$, so $\mu(d)\ge m>T(d)$ in each row.
+
+\begin{table}[htbp]
+\centering
+\caption{Certified family sizes $m$ and prime-power tensor bounds $T(d)$.}
+\label{tab:bounds}
+\begin{tabular}{@{}rrrlc@{}}
+\toprule
+$d$ & $m$ & $T(d)$ & Lean theorem & Fourier factors or matrix order \\
+\midrule
+ 12 &  5 & 4 & \leanid{mub\_dim12}  & $6,2$ \\
+ 36 &  7 & 5 & \leanid{mub\_dim36}  & $3,3,2,2$ \\
+ 48 &  6 & 4 & \leanid{mub\_dim48}  & $3,2,2,2,2$ \\
+ 96 &  6 & 4 & \leanid{mub\_dim96}  & $3,2,2,2,2,2$ \\
+108 &  7 & 5 & \leanid{mub\_dim108} & $3,3,3,2,2$ \\
+192 &  6 & 4 & \leanid{mub\_dim192} & $3,2,2,2,2,2,2$ \\
+648 & 10 & 9 & \leanid{mub\_dim648} & Paley $36$ and Fourier $18$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Seven evaluations in \leanid{TensorBound.lean} give the numerical values of $T(d)$ in the table.
+
+For $d=6$, the question of three versus four bases remains open in the Lean statement of Problem~13~\cite{FormalConjectures}. A separate preprint by C\'ardenes Wuttig and Tindall reports a computer-assisted proof of $\mu(6)=3$~\cite{CardenesSix}. In dimension $10$, three bases are known and the maximum remains open~\cite{YangTen}.
+
+\section{Exact arithmetic and scaled bases}
+
+In \leanid{Cyclotomic.lean}, the type \leanid{Cyc} represents $\Z[\zeta_{12}]$ in the integral basis $(1,\ii,\omega,\ii\omega)$, where $\zeta_{12}=\exp(\pi\ii/6)$, $\ii=\zeta_{12}^3$ and $\omega=\zeta_{12}^4$. The basis follows from $\ii^2=-1$, $\omega^2=-1-\omega$, $\zeta_{12}=-\ii\omega$ and $[\mathbb Q(\zeta_{12}):\mathbb Q]=4$. Multiplication reduces in these two quadratic relations. Conjugation sends $(a,b,c,e)$ to $(a-c,-b+e,-c,e)$, and \leanid{Cyc.normSq} forms $\overline{x}x$. The theorem \leanid{Cyc.normSq\_mul} proves multiplicativity. In \leanid{Fourier.lean} and \leanid{FourierBridge.lean}, \leanid{root12} enumerates the twelve powers of $\zeta_{12}$, and \leanid{root12\_unit} proves that they have squared norm one.
+
+The predicate \leanid{IsMUB} in \leanid{Basic.lean} uses a complete, duplicate-free enumeration of the $d>0$ row and column labels. For each basis label $a$, let $A_a$ be its square matrix and $s_a$ its positive integral column norm squared. The two matrix conditions are
+\[
+ A_a^* A_a=s_a I_d,\qquad
+ d\left|(A_a^* A_b)_{uv}\right|^2=s_a s_b
+ \quad(a\ne b).
+\]
+The predicate \leanid{IsUnitaryScaled} expresses the positive scale and Gram condition for one matrix. The predicate \leanid{IsComplexHadamard} uses scale $d$ and also requires unit-modulus entries. Evaluating the integral basis of \leanid{Cyc} in $\C$ and dividing each matrix $A_a$ by $\sqrt{s_a}$ gives orthonormal bases with squared overlaps $1/d$. In \leanid{Bounds.lean}, \leanid{MuAtLeast} quantifies over a family of scaled matrices indexed by \leanid{Fin k}.
+
+Suppose $U$ has unit-modulus entries and $U^*U=d I_d$. For each vector $w_a$ with unit-modulus entries, set $A_a=\operatorname{diag}(w_a)U$. The Gram matrix of $A_a$ is $d I_d$, and its overlap with $A_b$ at columns $u,v$ is
+\begin{equation}
+ \label{eq:interference}
+ \sum_r \overline{U_{ru}}\,\overline{w_a(r)}\,w_b(r)\,U_{rv}.
+\end{equation}
+If each such sum for distinct phase labels has squared norm $d$, \leanid{phased\_reduction} proves the family consisting of the $A_a$ and the coordinate basis is mutually unbiased. The coordinate basis has scale $1$ and the other bases have scale $d$. The theorem \leanid{phased\_reduction\_ordered} uses conjugation and an ordering of the labels to reduce the checks to $a<b$.
+
+In \leanid{TensorProduct.lean}, \leanid{inner\_kronecker} factors the column inner product on the product row list. Applying \leanid{Cyc.normSq\_mul} to that identity gives the cross-basis condition in dimension $de$, with scale $s_a t_a$ for the pair of matrices of scales $s_a,t_a$. The theorem \leanid{tensor\_product} combines families on a common label type. The theorem \leanid{mub\_tensor} in \leanid{Bounds.lean} restricts two families of sizes $k$ and $\ell$ to $\min(k,\ell)$ labels before tensoring them.
+
+\section{Fourier checks in dimensions 12 through 192}
+
+For the first six rows of Table~\ref{tab:bounds}, write $G=\prod_j\Z/n_j\Z$ for the product of cyclic groups of the indicated Fourier orders and $p_a(r)$ for the phase exponents from the source construction~\cite{CardenesMore}. Define $w_a(r)=\zeta_{12}^{p_a(r)}$ and $\chi_\nu(r)=\prod_j\zeta_{12}^{(12/n_j)r_j\nu_j}$. The unnormalized Fourier matrix has entries $U_{ru}=\chi_u(r)$. The overlap in~\eqref{eq:interference} depends only on $\nu=v-u$ in $G$:
+\[
+ S_{ab}(\nu)=\sum_{r\in G}\zeta_{12}^{p_b(r)-p_a(r)}\chi_\nu(r).
+\]
+The theorem \leanid{column\_difference} in \leanid{FourierBridge.lean} proves the reduction for radices $2,3,6$. In \leanid{FourierFamily.lean}, \leanid{fourier\_lower\_bound} uses the unmasked Gram check and \leanid{spectrumCheck}, which tests $|S_{ab}(\nu)|^2=d$ for every $a<b$ and every frequency. Dimensions $12$ and $36$ use direct kernel evaluation of these finite checks against \leanid{PhaseVectors.lean}.
+
+\subsection{Packed radix Fourier traces}
+
+For $d=48,96,108,192$, direct summation requires $d^2$ character terms per phase pair. The radix recursion in \leanid{FastFourier.lean} computes the transform in $O(d\log d)$ cyclotomic operations for these fixed radices. For first radix $n$ and remaining volume $m$, let $C_i(k)$ be the child transform on the $i$th block of $m$ consecutive rows. The coefficient at frequency $qm+k$ is
+\[
+ \sum_{i=0}^{n-1}\zeta_{12}^{(12/n)iq} C_i(k)
+ \qquad (0\le q<n,\ 0\le k<m).
+\]
+The theorem \leanid{radixTransform\_coeff} identifies the recursive transform with the character sum in the recursive row order.
+
+For Kronecker packing with $B=1024$, encode the coefficient vector $(c_k)$ as $P=\sum_k c_k B^k\in\Z[\zeta_{12}]$. Each of the four coordinates of $P$ is a packed integer. At a radix node, the checker obtains the packed parent from the sum over $i$ of the child value times $\sum_{q=0}^{n-1}\zeta_{12}^{(12/n)iq}B^{mq}$. This identity applies all outer-radix twiddle factors to whole blocks of frequencies.
+
+In \leanid{TraceTable.lean}, we generate a \leanid{FourierTrace} for each phase pair. We compare the leaf values with the given phase differences and recompute each packed parent from its children. Each coordinate of an actual output is a sum of $d$ integers in $\{-1,0,1\}$. With $d\le511$, we recover the output coordinates using the balanced digit $(x+512)\bmod 1024-512$ and quotient $\lfloor(x+512)/1024\rfloor$. In \leanid{spectrum\_of\_packed}, we derive \leanid{spectrumCheck} from the leaf, node and output checks. Using the equalities in \leanid{PhaseTables.lean}, we transfer those results from explicit exponent tables to the formulas in \leanid{PhaseVectors.lean}. During package development, direct kernel evaluation of the four larger Fourier cases timed out at 600 seconds. The packed trace checks completed within seconds.
+
+\section{The Fourier--Hadamard family in dimension 648}
+
+We construct the family with a sign matrix $H$ of order $36$ and a Fourier factor on $G=\Z/2\Z\times(\Z/3\Z)^2$, of order $18$. In \leanid{Dim648.lean}, we check the type-II Paley construction from the symmetric conference matrix over $\mathbb F_{17}$~\cite{Paley}, together with the row and column dot products. We also check a $36\times9$ difference matrix over
+\[
+ \Z/2\Z\times G=(\Z/2\Z)^2\times(\Z/3\Z)^2
+\]
+for the construction of C\'ardenes Wuttig and Tindall~\cite{CardenesMore}, using the design of Abel, Colbourn and Wojtas~\cite{AbelColbournWojtas}. For each pair of distinct design columns, all $36$ group differences occur once.
+
+In \leanid{Family648.lean}, write a difference matrix entry in row $c$ and column $a$ as $(e_{ca},t_{ca})$ with $e_{ca}\in\{0,1\}$ and $t_{ca}\in G$. In basis $a$ the unnormalized entry in row $(c,r)$ and column $(j,u)$ is $\ii^{e_{ca}}H_{cj}\chi_{u+t_{ca}}(r)$. The three coordinates of $t_{ca}$ shift the Fourier frequency and the first bit gives a quarter turn. In the published convention the two order-three Fourier matrices are conjugated. Reversing their column labels gives the convention used here.
+
+When $a$ is fixed, Fourier orthogonality gives zero unless the two frequency labels are equal. The orthogonality of the columns of $H$ then gives the Gram matrix $648 I_{648}$. Across two different bases, the Fourier sum selects exactly two blocks $c$, one for each value of the difference in the first bit. One block contributes a signed $18$ and the other a signed $18\ii$, regardless of the Paley column labels. Their sum has squared norm $2\cdot18^2=648$. The theorem \leanid{Dim648.family\_isMUB} combines the nine flat matrices with the coordinate basis.
+
+\section{Refutations and verification}
+
+In \leanid{Refutations.lean}, we prove four failures of \leanid{IsMUB}.
+\begin{enumerate}
+ \item In dimension at least two, \leanid{duplicate\_basis\_impossible} rules out identical matrices at distinct basis labels. An off-diagonal inner product would vanish within the repeated matrix and have positive squared norm across the labels.
+ \item The theorem \leanid{zero\_column\_impossible} rules out a zero column because its squared norm must equal a positive scale.
+ \item In dimension $12$, multiply the phase at zero-based label $a=1$, row $0$, by $\zeta_{12}^2$. The phases retain unit modulus. The theorem \leanid{corrupted\_phase12\_impossible} rejects the modified family because the overlap at column $0$ of bases $0$ and $1$ fails the cross-basis condition.
+ \item In dimension $2$, \leanid{nonunit\_phase2\_impossible} rejects the family with phases $(2,1)$. The first column has squared norm $5$, which violates the required scale $2$.
+\end{enumerate}
+
+The standalone package pins Lean~4.35.0, with $23$ source modules including the root. The original clean build reported $25$ jobs. The source audit counts $156$ public theorems and checks the import closure and kernel dependencies. Its permitted axioms are \leanid{propext}, \leanid{Classical.choice} and \leanid{Quot.sound}. The finite certificates use kernel reduction, including \leanid{decide +kernel} for the phase traces and difference table.
+
+The independent Python verifier reads the v1 TeX phase formulas~\cite{CardenesMore}. In the six Fourier cases it evaluates the norm via histograms of the twelve root exponents and reduction modulo $X^4-X^2+1$. In dimension $648$ it reconstructs the Paley matrix from the conference matrix, checks the difference table against the supplement and verifies the block overlaps. The verifier can also compare all six Fourier exponent tables, modulo $12$, with the corresponding Lean functions. The release archive contains the formalization, both Python verification files, the source audit and the manuscript. The v1 TeX source is available from the cited arXiv record.
+
+\subsection*{Author Contributions and AI Disclosure}
+
+Mar Allen P. Sugui designed and directed the Lean 4.35.0 formalization (\leanid{lean/mub-phase-certify/}), Python verification scripts, and manuscript preparation with assistance from AI coding and auditing models (Gemini, GPT-6.2, and GPT-6.1). Every definition and theorem in \leanid{MubPhaseCertify} is checked from scratch in Lean 4.35.0 without external packages or trust overrides, and readers can reproduce the independent checks with the bundled Python scripts.
+
+\FloatBarrier
+\begin{thebibliography}{10}
+
+\bibitem{AbelColbournWojtas}
+R.~J.~R. Abel, C.~J. Colbourn and M. Wojtas, \emph{Concerning seven and eight mutually orthogonal Latin squares}, J. Combin. Des. \textbf{12} (2004), no.~2, 123--131. \href{https://doi.org/10.1002/jcd.10070}{doi:10.1002/jcd.10070}.
+
+\bibitem{CardenesMore}
+M. C\'ardenes Wuttig and J. Tindall, \emph{More mutually unbiased bases}, \href{https://arxiv.org/abs/2609.40311v1}{arXiv:2609.40311v1} (2026).
+
+\bibitem{CardenesSix}
+M. C\'ardenes Wuttig and J. Tindall, \emph{Using topology to reveal all mutually unbiased bases in dimension six}, \href{https://arxiv.org/abs/2611.06917v1}{arXiv:2611.06917v1} (2026).
+
+\bibitem{Lean4}
+L. de Moura and S. Ullrich, \emph{The Lean 4 theorem prover and programming language}, in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science, vol.~12699, Springer, 2021, pp.~625--635. \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
+
+\bibitem{FormalConjectures}
+Formal Conjectures Authors, \emph{Open Quantum Problem 13}, \href{https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/OpenQuantumProblems/13.lean}{Lean problem statement}, accessed November 24, 2026.
+
+\bibitem{OQP}
+IQOQI Vienna, \emph{Mutually unbiased bases}, \href{https://oqp.iqoqi.oeaw.ac.at/mutually-unbiased-bases}{Open Quantum Problems, Problem 13}, accessed November 24, 2026.
+
+\bibitem{Paley}
+R.~E.~A.~C. Paley, \emph{On orthogonal matrices}, J. Math. Phys. \textbf{12} (1933), 311--320. \href{https://doi.org/10.1002/sapm1933121311}{doi:10.1002/sapm1933121311}.
+
+\bibitem{WocjanBeth}
+P. Wocjan and T. Beth, \emph{New construction of mutually unbiased bases in square dimensions}, Quantum Inf. Comput. \textbf{5} (2005), no.~2, 93--101. \href{https://doi.org/10.26421/QIC5.2-1}{doi:10.26421/QIC5.2-1}.
+
+\bibitem{WoottersFields}
+W.~K. Wootters and B.~D. Fields, \emph{Optimal state-determination by mutually unbiased measurements}, Ann. Physics \textbf{191} (1989), no.~2, 363--381. \href{https://doi.org/10.1016/0003-4916(89)90322-9}{doi:10.1016/0003-4916(89)90322-9}.
+
+\bibitem{YangTen}
+J. Yang, Y. Liu, Y. Li and X.-H. Deng, \emph{No complete set of mutually unbiased bases in dimension ten contains the Fourier pair or three product bases}, \href{https://arxiv.org/abs/2611.21188v1}{arXiv:2611.21188v1} (2026).
+
+\end{thebibliography}
+\end{document}

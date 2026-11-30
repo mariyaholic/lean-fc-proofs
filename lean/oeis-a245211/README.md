@@ -25,7 +25,7 @@ The project uses Lean `4.35.0` (`lean-toolchain`: `leanprover/lean4:v4.35.0`) wi
 | `docs/oeis-a245211/oeis-a245211.tex` | AMS `amsart` LaTeX source for the mathematics release paper |
 | `docs/oeis-a245211/oeis-a245211.pdf` | Compiled PDF mathematics release paper |
 | `docs/oeis-a245211/index.html` | Standalone HTML edition of the mathematics release paper with print, warm, and night display modes |
-| `docs/oeis-a245211/package_zenodo.sh` | Packaging script building the self-contained `oeis-a245211-v1.0.0.zip` release archive |
+| `docs/oeis-a245211/package_zenodo.sh` | Packaging script building the self-contained `oeis-a245211-v1.1.0.zip` release archive |
 
 ## Formalized Definitions and Theorems
 

@@ -1,0 +1,6 @@
+name = "werner-3copy-certify"
+version = "0.1.0"
+defaultTargets = ["Werner3CopyCertify"]
+
+[[lean_lib]]
+name = "Werner3CopyCertify"

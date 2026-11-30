@@ -1,0 +1,16 @@
+Formal Certification of Phased Fourier and Fourier-Hadamard Mutually Unbiased
+Bases in Dimensions 12 to 648 in Lean 4
+Copyright 2026 Mar Allen P. Sugui
+
+The Lean formalization, Python verification scripts and packaging script are
+distributed under the Apache License, Version 2.0. The manuscript is distributed
+under the Creative Commons Attribution 4.0 International license
+(https://creativecommons.org/licenses/by/4.0/).
+
+Mateo Cárdenes Wuttig and Joseph Tindall published the seven constructions
+certified in this release in More mutually unbiased bases
+(https://arxiv.org/abs/2609.40311v1). The dimension-648 construction uses a Paley
+Hadamard matrix and a difference matrix of R. J. R. Abel, C. J. Colbourn and
+M. Wojtas (https://doi.org/10.1002/jcd.10070).
+
+Release citation metadata appears in CITATION.cff.

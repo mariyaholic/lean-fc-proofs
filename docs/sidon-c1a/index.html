@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en" data-face="paper">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A Kernel-Verified Rational Step-Function Upper Bound for the Sidon Autoconvolution Constant C1a in Lean 4</title>
+  <link rel="stylesheet" href="../../design/uika-math-paper.css">
+  <style>
+    .math-paper a { color: var(--text); }
+    .math-paper code { overflow-wrap: anywhere; }
+    .eq-number { display: block; text-align: right; }
+    .paper-references { list-style: none; padding-inline-start: 0; }
+    .paper-references li { margin-block: 0.5rem; }
+  </style>
+</head>
+<body class="math-paper">
+  <div class="paper-shell">
+    <nav class="paper-toolbar" aria-label="Display controls">
+      <div class="paper-toolbar-actions" role="group" aria-label="Color theme">
+        <button type="button" class="paper-btn" data-set-face="paper" aria-pressed="true">Paper (Print)</button>
+        <button type="button" class="paper-btn" data-set-face="sumimi" aria-pressed="false">Warm</button>
+        <button type="button" class="paper-btn" data-set-face="doloris" aria-pressed="false">Night</button>
+        <button type="button" class="paper-btn" id="btn-print">Print / PDF</button>
+      </div>
+    </nav>
+
+    <main>
+      <header class="paper-header">
+        <h1 class="paper-title">A Kernel-Verified Rational Step-Function Upper Bound for the Sidon Autoconvolution Constant <i>C</i><sub>1a</sub> in Lean 4</h1>
+        <div class="paper-meta">
+          <a href="https://mariyaholic.github.io/">Mar Allen P. Sugui</a>
+          <time datetime="2026-11-24">November 24, 2026</time>
+          <span>MSC 2020 42A85, 68V20, 11B83</span>
+          <span><a href="./sidon-c1a.pdf">PDF</a> · <a href="./sidon-c1a.tex">LaTeX source</a></span>
+        </div>
+      </header>
+
+      <section class="paper-abstract" aria-labelledby="abstract-heading">
+        <h2 id="abstract-heading" class="paper-abstract-title">Abstract</h2>
+        <p>We verify an asymmetric nonnegative integer step function with <math display="inline"><mn>65</mn><mo stretchy="false">,</mo><mn>536</mn></math> bins on <math display="inline"><mo stretchy="false">[</mo><mo stretchy="false">−</mo><mn>1</mn><mo stretchy="false">∕</mo><mn>4</mn><mo stretchy="false">,</mo><mn>1</mn><mo stretchy="false">∕</mo><mn>4</mn><mo stretchy="false">]</mo></math> in Lean 4.35.0. The normalized autoconvolution has exact supremum <math display="inline"><mfrac><mrow><mn>161356128776814592</mn></mrow><mrow><mn>107374188298240081</mn></mrow></mfrac></math>. This is approximately <math display="inline"><mn>1</mn><mo stretchy="false">.</mo><mn>502745970276</mn></math>, below <math display="inline"><mn>1</mn><mo stretchy="false">.</mo><mn>50275</mn></math> and the comparison numbers <math display="inline"><mn>1</mn><mo stretchy="false">.</mo><mn>5028628587</mn></math> and <math display="inline"><mn>1</mn><mo stretchy="false">.</mo><mn>5029</mn></math>. We compute the discrete coefficients by Kronecker substitution and check them in parallel within a packed integer using lane guard bits. We verify the coefficients using a GMP-backed natural-number square evaluated by <code>decide +kernel</code> and prove the piecewise affine formula over rational shifts from interval lengths. In <code>universal_step_bound</code>, we prove an upper bound for every rational constant valid for the specified class of integer step functions. We give the real-variable implication and identify the integration and supremum lemmas needed to connect the certificate to the Mathlib statement.</p>
+      </section>
+
+      <section class="paper-section" id="x1-10001">
+        <h2>1. The autoconvolution inequality</h2>
+        <p>The Sidon autoconvolution constant <math display="inline"><msub><mrow><mi>C</mi></mrow><mrow><mn>1</mn><mi>a</mi></mrow></msub></math> is the largest constant <math display="inline"><mi>C</mi></math> for which</p>
+        <div class="math-display">
+          <math display="block"><mstyle id="x1-1001r1" /><mi>C</mi><msup><mrow><mrow><mo fence="true" form="prefix">(</mo><mrow><msubsup><mrow><mo>∫</mo></mrow><mrow><mo stretchy="false">−</mo><mn>1</mn><mo stretchy="false">∕</mo><mn>4</mn></mrow><mrow><mn>1</mn><mo stretchy="false">∕</mo><mn>4</mn></mrow></msubsup><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mspace width="0.17em" /><mi>d</mi><mi>x</mi></mrow><mo fence="true" form="postfix">)</mo></mrow></mrow><mrow><mn>2</mn></mrow></msup><mspace width="0.33em" /><mo stretchy="false">≤</mo><mspace width="0.33em" /><munder><mrow><mtext>sup</mtext><mo>⁡</mo></mrow><mrow><mo stretchy="false">|</mo><mi>t</mi><mo stretchy="false">|</mo><mo stretchy="false">≤</mo><mn>1</mn><mo stretchy="false">∕</mo><mn>2</mn></mrow></munder><msub><mrow><mo>∫</mo></mrow><mrow><mi>ℝ</mi></mrow></msub><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mi>f</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">−</mo><mi>x</mi><mo stretchy="false">)</mo><mspace width="0.17em" /><mi>d</mi><mi>x</mi></math>
+          <span class="eq-number">(1)</span>
+        </div>
+        <p>for every nonnegative <math display="inline"><mi>f</mi><mo stretchy="false">∈</mo><msup><mrow><mi>L</mi></mrow><mrow><mn>2</mn></mrow></msup><mo stretchy="false">(</mo><mi>ℝ</mi><mo stretchy="false">)</mo></math>. This is the normalization used in Formal Conjectures [<a href="#ref-4">4</a>]. Bounds for this inequality inform the study of generalized Sidon sets [<a href="#ref-5">5</a>, <a href="#ref-7">7</a>]. For an upper bound it suffices to substitute one function of positive mass supported on <math display="inline"><mo stretchy="false">[</mo><mo stretchy="false">−</mo><mn>1</mn><mo stretchy="false">∕</mo><mn>4</mn><mo stretchy="false">,</mo><mn>1</mn><mo stretchy="false">∕</mo><mn>4</mn><mo stretchy="false">]</mo></math> and bound its normalized peak.</p>
+        <p>We quantize the <math display="inline"><mn>65</mn><mo stretchy="false">,</mo><mn>536</mn></math> rational heights published by Atris Labs [<a href="#ref-1">1</a>] and verify the resulting integer heights in Lean 4.35.0 [<a href="#ref-3">3</a>]. The exact ratio strictly improves on the two comparison numbers <math display="inline"><mn>1</mn><mo stretchy="false">.</mo><mn>5029</mn></math> and <math display="inline"><mn>1</mn><mo stretchy="false">.</mo><mn>5028628587</mn></math> used by Formal Conjectures for earlier work by Yuksekgonul et al. and Together AI, respectively [<a href="#ref-4">4</a>, <a href="#ref-6">6</a>, <a href="#ref-8">8</a>]. Atris Labs reports a smaller ratio for its unrounded data [<a href="#ref-1">1</a>]. Cumes subsequently reports a construction with ratio <math display="inline"><mn>1</mn><mo stretchy="false">.</mo><mn>50266484</mn><mo>…</mo></math> [<a href="#ref-2">2</a>]. On the lower side, Tomar proves <math display="inline"><msub><mrow><mi>C</mi></mrow><mrow><mn>1</mn><mi>a</mi></mrow></msub><mo stretchy="false">≥</mo><mn>1</mn><mo stretchy="false">.</mo><mn>337</mn></math> [<a href="#ref-7">7</a>]. The lower and upper bounds leave a gap, and the exact value remains open.</p>
+      </section>
+
+      <section class="paper-section" id="x1-20002">
+        <h2>2. Integer step functions</h2>
+        <p>Let <math display="inline"><mi>N</mi><mo stretchy="false">&gt;</mo><mn>0</mn></math> and let <math display="inline"><msub><mrow><mi>a</mi></mrow><mrow><mi>i</mi></mrow></msub><mo stretchy="false">∈</mo><mi>ℕ</mi></math> for <math display="inline"><mn>0</mn><mo stretchy="false">≤</mo><mi>i</mi><mo stretchy="false">&lt;</mo><mi>N</mi></math>, extended by zero beyond that range. Set <math display="inline"><mi>h</mi><mo stretchy="false">=</mo><mn>1</mn><mo stretchy="false">∕</mo><mo stretchy="false">(</mo><mn>2</mn><mi>N</mi><mo stretchy="false">)</mo></math>, <math display="inline"><msub><mrow><mi>L</mi></mrow><mrow><mi>i</mi></mrow></msub><mo stretchy="false">=</mo><mo stretchy="false">−</mo><mn>1</mn><mo stretchy="false">∕</mo><mn>4</mn><mo stretchy="false">+</mo><mi>i</mi><mi>h</mi></math> and <math display="inline"><msub><mrow><mi>I</mi></mrow><mrow><mi>i</mi></mrow></msub><mo stretchy="false">=</mo><mo stretchy="false">[</mo><msub><mrow><mi>L</mi></mrow><mrow><mi>i</mi></mrow></msub><mo stretchy="false">,</mo><msub><mrow><mi>L</mi></mrow><mrow><mi>i</mi></mrow></msub><mo stretchy="false">+</mo><mi>h</mi><mo stretchy="false">)</mo></math>. Take <math display="inline"><mi>f</mi><mo stretchy="false">=</mo><msubsup><mrow><mi>∑</mi><mo>⁡</mo></mrow><mrow><mi>i</mi><mo stretchy="false">=</mo><mn>0</mn></mrow><mrow><mi>N</mi><mo stretchy="false">−</mo><mn>1</mn></mrow></msubsup><msub><mrow><mi>a</mi></mrow><mrow><mi>i</mi></mrow></msub><msub><mrow><mstyle mathvariant="bold"><mn>1</mn></mstyle></mrow><mrow><msub><mrow><mi>I</mi></mrow><mrow><mi>i</mi></mrow></msub></mrow></msub></math>, and put <math display="inline"><mi>S</mi><mo stretchy="false">=</mo><msubsup><mrow><mi>∑</mi><mo>⁡</mo></mrow><mrow><mi>i</mi><mo stretchy="false">=</mo><mn>0</mn></mrow><mrow><mi>N</mi><mo stretchy="false">−</mo><mn>1</mn></mrow></msubsup><msub><mrow><mi>a</mi></mrow><mrow><mi>i</mi></mrow></msub><mo stretchy="false">&gt;</mo><mn>0</mn></math>. Define</p>
+        <div class="math-display">
+          <math display="block"><msub><mrow><mi>c</mi></mrow><mrow><mi>m</mi></mrow></msub><mo stretchy="false">=</mo><munder><mrow><mo>∑</mo></mrow><mrow><mi>i</mi><mo stretchy="false">+</mo><mi>j</mi><mo stretchy="false">=</mo><mi>m</mi></mrow></munder><msub><mrow><mi>a</mi></mrow><mrow><mi>i</mi></mrow></msub><msub><mrow><mi>a</mi></mrow><mrow><mi>j</mi></mrow></msub><mo stretchy="false">,</mo><mspace width="2em" /><msub><mrow><mi>t</mi></mrow><mrow><mi>k</mi></mrow></msub><mo stretchy="false">=</mo><mo stretchy="false">−</mo><mn>1</mn><mo stretchy="false">∕</mo><mn>2</mn><mo stretchy="false">+</mo><mi>k</mi><mi>h</mi><mo stretchy="false">,</mo></math>
+        </div>
+        <p>where the first sum ranges over <math display="inline"><mn>0</mn><mo stretchy="false">≤</mo><mi>i</mi><mo stretchy="false">,</mo><mi>j</mi><mo stretchy="false">&lt;</mo><mi>N</mi></math>. The overlap of <math display="inline"><msub><mrow><mi>I</mi></mrow><mrow><mi>i</mi></mrow></msub></math> with <math display="inline"><mi>t</mi><mo stretchy="false">−</mo><msub><mrow><mi>I</mi></mrow><mrow><mi>j</mi></mrow></msub></math> has length</p>
+        <div class="math-display">
+          <math display="block"><mi>h</mi><mspace width="0.17em" /><mi>λ</mi><mrow><mo fence="true" mathsize="1.19em">(</mo><mrow><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">+</mo><mn>1</mn><mo stretchy="false">∕</mo><mn>2</mn><mo stretchy="false">)</mo><mo stretchy="false">∕</mo><mi>h</mi><mo stretchy="false">−</mo><mi>i</mi><mo stretchy="false">−</mo><mi>j</mi></mrow><mo fence="true" mathsize="1.19em">)</mo></mrow><mo stretchy="false">,</mo><mspace width="2em" /><mi>λ</mi><mo stretchy="false">(</mo><mi>u</mi><mo stretchy="false">)</mo><mo stretchy="false">=</mo><mtext>max</mtext><mo>⁡</mo><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">,</mo><mtext>min</mtext><mo>⁡</mo><mo stretchy="false">(</mo><mi>u</mi><mo stretchy="false">,</mo><mn>2</mn><mo stretchy="false">−</mo><mi>u</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo stretchy="false">.</mo></math>
+        </div>
+        <p>The choice of open or closed interval endpoints does not affect this length. Thus the autoconvolution at a real shift equals the sum of these lengths weighted by <math display="inline"><msub><mrow><mi>a</mi></mrow><mrow><mi>i</mi></mrow></msub><msub><mrow><mi>a</mi></mrow><mrow><mi>j</mi></mrow></msub></math>. At knot <math display="inline"><msub><mrow><mi>t</mi></mrow><mrow><mi>k</mi></mrow></msub></math> for <math display="inline"><mn>1</mn><mo stretchy="false">≤</mo><mi>k</mi><mo stretchy="false">≤</mo><mn>2</mn><mi>N</mi><mo stretchy="false">−</mo><mn>1</mn></math> the sum is <math display="inline"><mi>h</mi><msub><mrow><mi>c</mi></mrow><mrow><mi>k</mi><mo stretchy="false">−</mo><mn>1</mn></mrow></msub></math>. At <math display="inline"><msub><mrow><mi>t</mi></mrow><mrow><mn>0</mn></mrow></msub></math> and <math display="inline"><msub><mrow><mi>t</mi></mrow><mrow><mn>2</mn><mi>N</mi></mrow></msub></math> it is zero. On each knot interval, all terms are affine, so each intermediate value is a convex combination of the two adjacent knot values. Writing <math display="inline"><mi>M</mi><mo stretchy="false">=</mo><munder><mrow><mtext>max</mtext><mo>⁡</mo></mrow><mrow><mi>m</mi></mrow></munder><msub><mrow><mi>c</mi></mrow><mrow><mi>m</mi></mrow></msub></math> gives</p>
+        <div class="math-display">
+          <math display="block"><mstyle id="x1-2001r2" /><mfrac><mrow><munder><mrow><mtext>sup</mtext><mo>⁡</mo></mrow><mrow><mo stretchy="false">|</mo><mi>t</mi><mo stretchy="false">|</mo><mo stretchy="false">≤</mo><mn>1</mn><mo stretchy="false">∕</mo><mn>2</mn></mrow></munder><mo stretchy="false">(</mo><mi>f</mi><mo stretchy="false">∗</mo><mi>f</mi><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow><mrow><msup><mrow><mo stretchy="false">(</mo><msub><mrow><mo>∫</mo></mrow><mrow><mi>ℝ</mi></mrow></msub><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mspace width="0.17em" /><mi>d</mi><mi>x</mi><mo stretchy="false">)</mo></mrow><mrow><mn>2</mn></mrow></msup></mrow></mfrac><mo stretchy="false">=</mo><mfrac><mrow><mi>h</mi><mi>M</mi></mrow><mrow><msup><mrow><mo stretchy="false">(</mo><mi>h</mi><mi>S</mi><mo stretchy="false">)</mo></mrow><mrow><mn>2</mn></mrow></msup></mrow></mfrac><mo stretchy="false">=</mo><mfrac><mrow><mn>2</mn><mi>N</mi><mi>M</mi></mrow><mrow><msup><mrow><mi>S</mi></mrow><mrow><mn>2</mn></mrow></msup></mrow></mfrac><mo stretchy="false">.</mo></math>
+          <span class="eq-number">(2)</span>
+        </div>
+        <p>In <code>OverlapIntegral.lean</code>, we define <code>pairOverlapIntegral</code> as the sum of rational overlap lengths. We regroup the sum by diagonals in <code>pairOverlapIntegral_eq_autoIntegral</code>.</p>
+        <p>In <code>Interpolation.lean</code>, we derive the affine formula in <code>autoIntegral_cell</code>, identify the interior knot coefficients in <code>interior_peak</code>, and prove the rational upper estimate in <code>normalized_le</code>. In <code>Affine.lean</code>, we use the parallel ordered-field calculation <code>knotPeak_affine_le</code> to bound a single interpolated cell from its endpoint bounds.</p>
+      </section>
+
+      <section class="paper-section" id="x1-30003">
+        <h2>3. Packed integer certificate</h2>
+        <p>The source heights have denominator <math display="inline"><msup><mrow><mn>10</mn></mrow><mrow><mn>13</mn></mrow></msup></math>. We round each numerator divided by <math display="inline"><msup><mrow><mn>10</mn></mrow><mrow><mn>9</mn></mrow></msup></math> to the nearest integer, with ties rounded upward, using <code>solver/c1a_search.cpp</code>. The ratio in (<a href="#x1-2001r2">2</a>) is invariant under common positive rescaling. In Table <a href="#x1-30011">1</a>, we list the resulting parameters from <code>Witness.lean</code> and <code>ConcretePacked.lean</code>.</p>
+        <a id="x1-30011"></a>
+        <div class="paper-table-wrap">
+          <table class="paper-table">
+            <caption>Table 1. Parameters of the integer witness.</caption>
+            <thead><tr><th scope="col">Quantity</th> <th scope="col">Value</th></tr></thead>
+            <tbody>
+              <tr><td>Bins <math display="inline"><mi>N</mi></math></td> <td class="num"><math display="inline"><mn>65</mn><mo stretchy="false">,</mo><mn>536</mn></math></td></tr>
+              <tr><td>Largest input height</td> <td class="num"><math display="inline"><mn>666</mn><mo stretchy="false">,</mo><mn>256</mn></math></td></tr>
+              <tr><td>Sum <math display="inline"><mi>S</mi></math></td> <td class="num"><math display="inline"><mn>655</mn><mo stretchy="false">,</mo><mn>360</mn><mo stretchy="false">,</mo><mn>018</mn></math></td></tr>
+              <tr><td>Convolution coefficients checked</td> <td class="num"><math display="inline"><mn>131</mn><mo stretchy="false">,</mo><mn>071</mn></math></td></tr>
+              <tr><td>Maximum coefficient <math display="inline"><mi>M</mi></math></td> <td class="num"><math display="inline"><mn>4</mn><mo stretchy="false">,</mo><mn>924</mn><mo stretchy="false">,</mo><mn>198</mn><mo stretchy="false">,</mo><mn>265</mn><mo stretchy="false">,</mo><mn>894</mn></math></td></tr>
+              <tr><td>Coefficient index attaining <math display="inline"><mi>M</mi></math></td> <td class="num"><math display="inline"><mn>76</mn><mo stretchy="false">,</mo><mn>024</mn></math></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Set <math display="inline"><mi>B</mi><mo stretchy="false">=</mo><msup><mrow><mn>2</mn></mrow><mrow><mn>64</mn></mrow></msup></math> and pack the input as <math display="inline"><mi>P</mi><mo stretchy="false">=</mo><msubsup><mrow><mi>∑</mi><mo>⁡</mo></mrow><mrow><mi>i</mi><mo stretchy="false">=</mo><mn>0</mn></mrow><mrow><mi>N</mi><mo stretchy="false">−</mo><mn>1</mn></mrow></msubsup><msub><mrow><mi>a</mi></mrow><mrow><mi>i</mi></mrow></msub><msup><mrow><mi>B</mi></mrow><mrow><mi>i</mi></mrow></msup></math>. Squaring and collecting equal powers gives <math display="inline"><msup><mrow><mi>P</mi></mrow><mrow><mn>2</mn></mrow></msup><mo stretchy="false">=</mo><msubsup><mrow><mi>∑</mi><mo>⁡</mo></mrow><mrow><mi>m</mi><mo stretchy="false">=</mo><mn>0</mn></mrow><mrow><mn>2</mn><mi>N</mi><mo stretchy="false">−</mo><mn>2</mn></mrow></msubsup><msub><mrow><mi>c</mi></mrow><mrow><mi>m</mi></mrow></msub><msup><mrow><mi>B</mi></mrow><mrow><mi>m</mi></mrow></msup></math>. The checked estimate <math display="inline"><mn>2</mn><mi>N</mi><msup><mrow><mo stretchy="false">(</mo><mn>666</mn><mo stretchy="false">,</mo><mn>256</mn><mo stretchy="false">)</mo></mrow><mrow><mn>2</mn></mrow></msup><mo stretchy="false">&lt;</mo><msup><mrow><mn>2</mn></mrow><mrow><mn>63</mn></mrow></msup></math> puts every <math display="inline"><msub><mrow><mi>c</mi></mrow><mrow><mi>m</mi></mrow></msub></math> below the high bit of its lane. In particular, the base-<math display="inline"><mi>B</mi></math> digits of <math display="inline"><msup><mrow><mi>P</mi></mrow><mrow><mn>2</mn></mrow></msup></math> are the ordinary, carry-free convolution coefficients.</p>
+        <p>Write <math display="inline"><mi>H</mi><mo stretchy="false">=</mo><mi>B</mi><mo stretchy="false">∕</mo><mn>2</mn></math> and <math display="inline"><mi>U</mi><mo stretchy="false">=</mo><msubsup><mrow><mi>∑</mi><mo>⁡</mo></mrow><mrow><mi>m</mi><mo stretchy="false">=</mo><mn>0</mn></mrow><mrow><mn>2</mn><mi>N</mi><mo stretchy="false">−</mo><mn>2</mn></mrow></msubsup><msup><mrow><mi>B</mi></mrow><mrow><mi>m</mi></mrow></msup></math>. Adding <math display="inline"><mo stretchy="false">(</mo><mi>H</mi><mo stretchy="false">−</mo><mn>1</mn><mo stretchy="false">−</mo><mi>M</mi><mo stretchy="false">)</mo><mi>U</mi></math> to <math display="inline"><msup><mrow><mi>P</mi></mrow><mrow><mn>2</mn></mrow></msup></math> sets the high bit of a lane exactly when its coefficient exceeds <math display="inline"><mi>M</mi></math>. The sum within each lane stays below <math display="inline"><mi>B</mi></math>, so the lanes cannot carry into each other. This is a SWAR (SIMD within a register) comparison on a packed natural number. The check is</p>
+        <div class="math-display">
+          <math display="block"><mstyle id="x1-3002r3" /><mrow><mo fence="true" mathsize="1.19em">(</mo><mrow><msup><mrow><mi>P</mi></mrow><mrow><mn>2</mn></mrow></msup><mo stretchy="false">+</mo><mo stretchy="false">(</mo><mi>H</mi><mo stretchy="false">−</mo><mn>1</mn><mo stretchy="false">−</mo><mi>M</mi><mo stretchy="false">)</mo><mi>U</mi></mrow><mo fence="true" mathsize="1.19em">)</mo></mrow><mo stretchy="false">&amp;</mo><mo stretchy="false">(</mo><mi>H</mi><mi>U</mi><mo stretchy="false">)</mo><mo stretchy="false">=</mo><mn>0</mn><mo stretchy="false">,</mo></math>
+          <span class="eq-number">(3)</span>
+        </div>
+        <p>where <math display="inline"><mi>&amp;</mi></math> is bitwise AND. We prove the lane test in <code>swar_bound</code> in <code>BulkBound.lean</code>. In <code>CheckedSquare.lean</code>, we use the digit identity from <code>PackedConvolution.lean</code> to finish the proof of <code>witness_peak</code>. For the concrete witness, we use <code>by decide +kernel</code> to evaluate natural-number arithmetic, including the GMP-backed square, in Lean’s kernel. We assemble the literal data from a balanced tree of packed blocks.</p>
+        <p>We check the input lanes with the same guard-bit method. Since <math display="inline"><mi>B</mi><mo stretchy="false">≡</mo><mn>1</mn><mspace width="0.3em" /><mo stretchy="false">(</mo><mi>m</mi><mi>o</mi><mi>d</mi><mspace width="0.3em" /><mi>B</mi><mo stretchy="false">−</mo><mn>1</mn><mo stretchy="false">)</mo></math> and the height bound implies <math display="inline"><mi>S</mi><mo stretchy="false">&lt;</mo><mi>B</mi><mo stretchy="false">−</mo><mn>1</mn></math>, the residue of <math display="inline"><mi>P</mi></math> modulo <math display="inline"><mi>B</mi><mo stretchy="false">−</mo><mn>1</mn></math> is the exact sum. We prove that the first and last heights differ in <code>input_asymmetric</code>. We prove <math display="inline"><msub><mrow><mi>c</mi></mrow><mrow><mi>m</mi></mrow></msub><mo stretchy="false">≤</mo><mi>M</mi></math> at every index in <code>input_convolution_bound</code> and verify <math display="inline"><msub><mrow><mi>c</mi></mrow><mrow><mn>76024</mn></mrow></msub><mo stretchy="false">=</mo><mi>M</mi></math> by digit extraction in <code>input_convolution_attained</code>.</p>
+      </section>
+
+      <section class="paper-section" id="x1-40004">
+        <h2>4. Lean endpoints and refutations</h2>
+        <div class="math-env env-theorem">
+        <p><a id="x1-4001r1"></a> <strong>Theorem 4.1.</strong>  <em>Let</em> <math display="inline"><mi>C</mi><mo stretchy="false">∈</mo><mi>ℚ</mi></math><em>.</em> <em>Suppose that for every integer input as in Section</em> <em>2 there is a rational shift</em> <math display="inline"><mi>t</mi><mo stretchy="false">∈</mo><mo stretchy="false">[</mo><mo stretchy="false">−</mo><mn>1</mn><mo stretchy="false">∕</mo><mn>2</mn><mo stretchy="false">,</mo><mn>1</mn><mo stretchy="false">∕</mo><mn>2</mn><mo stretchy="false">]</mo></math> <em>at which the rational</em> <em>overlap sum divided by</em> <math display="inline"><msup><mrow><mo stretchy="false">(</mo><mi>h</mi><mi>S</mi><mo stretchy="false">)</mo></mrow><mrow><mn>2</mn></mrow></msup></math> <em>is at least</em> <math display="inline"><mi>C</mi></math><em>.</em> <em>Then</em></p>
+        <div class="math-display">
+          <math display="block"><mi>C</mi><mo stretchy="false">≤</mo><mfrac><mrow><mn>161356128776814592</mn></mrow><mrow><mn>107374188298240081</mn></mrow></mfrac><mo stretchy="false">.</mo></math>
+        </div>
+        </div>
+        <p>Theorem <a href="#x1-4001r1">4.1</a> is <code>universal_step_bound</code> in <code>SidonC1a.lean</code>. We assume <math display="inline"><mi>N</mi><mo stretchy="false">&gt;</mo><mn>0</mn></math>, <math display="inline"><mi>S</mi><mo stretchy="false">&gt;</mo><mn>0</mn></math> and zero extension. For the concrete input, we prove equality at <math display="inline"><msub><mrow><mi>t</mi></mrow><mrow><mn>76025</mn></mrow></msub></math> in <code>witnessRatio_attained</code> and the least-upper-bound property over rational shifts in <code>witness_supremum</code>. The value <code>certifiedBound</code> satisfies</p>
+        <div class="math-display">
+          <math display="block"><mfrac><mrow><mn>161356128776814592</mn></mrow><mrow><mn>107374188298240081</mn></mrow></mfrac><mspace width="0.33em" /><mo stretchy="false">≈</mo><mspace width="0.33em" /><mn>1</mn><mo stretchy="false">.</mo><mn>502745970276</mn><mspace width="0.33em" /><mo stretchy="false">&lt;</mo><mspace width="0.33em" /><mn>1</mn><mo stretchy="false">.</mo><mn>50275</mn><mspace width="0.33em" /><mo stretchy="false">&lt;</mo><mspace width="0.33em" /><mn>1</mn><mo stretchy="false">.</mo><mn>5028628587</mn><mspace width="0.33em" /><mo stretchy="false">&lt;</mo><mspace width="0.33em" /><mn>1</mn><mo stretchy="false">.</mo><mn>5029</mn><mo stretchy="false">.</mo></math>
+        </div>
+        <p>The three strict comparisons with <code>certifiedBound</code> are proved by <code>certified_lt_150275</code>, <code>certified_lt_15028628587</code>, and <code>certified_lt_15029</code>.</p>
+        <p>In <code>Refutations.lean</code>, we prove in <code>zero_has_no_mass</code> that the zero input cannot meet the positive-mass hypothesis. For every positive constant height and positive bin count, we prove in <code>uniform_ratio_two</code> that the central normalized value is <math display="inline"><mn>2</mn></math> and in <code>uniform_fails_target</code> that it exceeds <math display="inline"><mn>1</mn><mo stretchy="false">.</mo><mn>5029</mn></math>. In <code>rejects_peak_eight</code>, we verify that a claimed bound of eight fails the lane test for the single squared height <math display="inline"><msup><mrow><mn>3</mn></mrow><mrow><mn>2</mn></mrow></msup><mo stretchy="false">=</mo><mn>9</mn></math>.</p>
+      </section>
+
+      <section class="paper-section" id="x1-50005">
+        <h2>5. Real formulation and reproduction</h2>
+        <p>Substituting the witness into (<a href="#x1-1001r1">1</a>) and using (<a href="#x1-2001r2">2</a>), we obtain <math display="inline"><msub><mrow><mi>C</mi></mrow><mrow><mn>1</mn><mi>a</mi></mrow></msub><mo stretchy="false">≤</mo><mstyle><mtext mathvariant="monospace">certifiedBound</mtext></mstyle></math> in the real-variable formulation. For a Mathlib proof about <code>Constant1a.C1a</code>, one still needs to embed the step function into <math display="inline"><mi>ℝ</mi></math>, prove square integrability and the Lebesgue integral identities, and compare suprema over all real shifts. For that comparison one can use the piecewise affine identity and the rational knot where the supremum is attained. A single real witness suffices for the upper bound.</p>
+        <p>The archive contains the Lean package, the integer heights in <code>data/c1a_witness.txt</code>, and the Python replay. From <code>lean/sidon-c1a</code>, run <code>lake --wfail clean</code> and <code>lake --wfail build</code> to check the certificate in Lean’s kernel. From the archive root run <code>python3 scripts/audit_c1a.py</code> to enumerate theorem dependencies and <code>python3 solver/verify_c1a.py</code> to compute the coefficients independently by number-theoretic transforms and Chinese remaindering and compare every coefficient with a separate packed integer square.</p>
+        <h3>Author Contributions and AI Disclosure</h3>
+        <p>Mar Allen P. Sugui designed and directed the Lean 4.35.0 formalization (<code>lean/sidon-c1a/</code>), Python verification scripts, and manuscript preparation with assistance from AI coding and auditing models (Gemini, GPT-6.2, and GPT-6.1). Every definition and theorem in <code>SidonC1a</code> is checked from scratch in Lean 4.35.0 without external packages or trust overrides, and readers can reproduce the independent checks with the bundled Python scripts.</p>
+      </section>
+
+      <section class="paper-section" id="x1-6000">
+        <h2>References</h2>
+        <ol class="paper-references" role="list">
+          <li id="ref-1"><span aria-hidden="true">[1]</span> Atris Labs, <em>Atris Labs research records</em>, <a href="https://github.com/atrislabs/records/blob/1fa857a021ddbb4064708daf336758b866f75cb4/1a-sidon-autocorrelation/construction.json">Sidon autoconvolution construction data</a>, revision <code>1fa857a021dd</code>, 2026.</li>
+          <li id="ref-2"><span aria-hidden="true">[2]</span> L. S. Cumes, <em>A new upper bound for the first autocorrelation inequality and 306 circle-packing records via</em> <em>active-set escape from equioscillating and KKT optima</em>, <a href="https://qwntl.com/paper-new-constructions.html">Durable Intelligence</a>, 2026.</li>
+          <li id="ref-3"><span aria-hidden="true">[3]</span> L. de Moura and S. Ullrich, <em>The Lean 4 theorem prover and programming language</em>, in Automated Deduction – CADE 28, Lecture Notes in Comput. Sci. <strong>12699</strong>, Springer, 2021, pp. 625–635. <a href="https://doi.org/10.1007/978-3-030-79876-5_37">DOI</a>.</li>
+          <li id="ref-4"><span aria-hidden="true">[4]</span> Formal Conjectures Contributors (Google DeepMind), <em>Formal Conjectures</em>, <a href="https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/OptimizationConstants/1a.lean">Optimization Constant 1a</a>, accessed November 24, 2026.</li>
+          <li id="ref-5"><span aria-hidden="true">[5]</span> M. Matolcsi and C. Vinuesa, <em>Improved bounds on the supremum of autoconvolutions</em>, J. Math. Anal. Appl. <strong>372 </strong>(2010), no. 2, 439–447.e2. <a href="https://arxiv.org/abs/0907.1379">arXiv:0907.1379</a>.</li>
+          <li id="ref-6"><span aria-hidden="true">[6]</span> Together AI, <em>EinsteinArena-new-SOTA</em>, <a href="https://github.com/togethercomputer/EinsteinArena-new-SOTA">construction data for open math problems</a>, 2026.</li>
+          <li id="ref-7"><span aria-hidden="true">[7]</span> T. S. Tomar, <em>Certified lower bounds for the first and the signed third autocorrelation constants</em>, <a href="https://hexagonmath.org/2611.00395v1">Hexagon Math preprint</a>, version 1, 2026.</li>
+          <li id="ref-8"><span aria-hidden="true">[8]</span> M. Yuksekgonul et al., <em>Learning to discover at test time</em>, <a href="https://arxiv.org/abs/2601.16175v2">arXiv:2601.16175v2</a>, 2026.</li>
+        </ol>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const themeButtons = document.querySelectorAll("[data-set-face]");
+    for (const button of themeButtons) {
+      button.addEventListener("click", () => {
+        document.documentElement.dataset.face = button.dataset.setFace;
+        for (const option of themeButtons) {
+          option.setAttribute("aria-pressed", String(option === button));
+        }
+      });
+    }
+    document.querySelector("#btn-print").addEventListener("click", () => window.print());
+  </script>
+</body>
+</html>

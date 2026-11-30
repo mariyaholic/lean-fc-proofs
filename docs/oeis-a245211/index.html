@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Formal Verification of Parity Obstructions and Fixed-Point Exclusions for Proper-Divisor Moments (OEIS A245211) in Lean 4</title>
   <link rel="stylesheet" href="../../design/uika-math-paper.css">
+  <style>
+    .math-paper a, .math-paper .paper-kicker { color: var(--text); }
+    .math-paper code { overflow-wrap: anywhere; }
+  </style>
 </head>
 <body class="math-paper">
   <div class="paper-shell">
@@ -24,34 +28,32 @@
       <header class="paper-header">
         <p class="paper-kicker">Proper-Divisor Moments &middot; Formal Mathematics Release</p>
         <h1 class="paper-title">Formal Verification of Parity Obstructions and Fixed-Point Exclusions for Proper-Divisor Moments (OEIS A245211) in Lean 4</h1>
-        <p class="paper-subtitle">Fundamental Dominance Inequality, General Parity Obstruction, complete classification for &Omega;(<em>n</em>) &le; 4, and non-squarefree exclusion and <em>p</em> &ge; 17 reduction for &Omega;(<em>n</em>) = 5.</p>
+        <p class="paper-subtitle">Fixed points with at most six prime factors, counted with multiplicity</p>
         <div class="paper-meta">
           <span>Mar Allen P. Sugui</span>
           <span><a href="https://mariyaholic.github.io/">mariyaholic.github.io</a> &middot; <a href="https://github.com/mariyaholic">github.com/mariyaholic</a></span>
-          <span>November 19, 2026</span>
+          <span>November 22, 2026</span>
           <span>MSC 2020 11A25, 68V20 / 11Y70, 11D61</span>
           <span><code>leanprover/lean4:v4.35.0</code></span>
-          <span><a href="./oeis-a245211.pdf"><code>oeis-a245211.pdf</code></a> (<a href="./oeis-a245211.tex"><code>.tex</code></a>)</span>
+          <span><a href="./oeis-a245211.pdf">PDF</a> · <a href="./oeis-a245211.tex">LaTeX source</a></span>
         </div>
       </header>
 
       <section class="paper-abstract" aria-labelledby="abstract-heading">
         <h2 id="abstract-heading" class="paper-abstract-title">Abstract</h2>
-        <p>
-          Let &tau;(<em>d</em>) denote the number of positive divisors of <em>d</em> and let <em>a</em>(<em>n</em>) = &sum;<sub><em>d</em> | <em>n</em>, <em>d</em> &lt; <em>n</em></sub> <em>d</em>&thinsp;&tau;(<em>d</em>) denote the first moment of &tau; restricted to the proper positive divisors of <em>n</em> (sequence <a href="https://oeis.org/A245211">A245211</a> in the On-Line Encyclopedia of Integer Sequences, introduced by Jaroslav Krizek in 2014). Krizek observed that <em>a</em>(21) = 21 and asked whether <em>n</em> = 21 is the unique positive integer satisfying <em>a</em>(<em>n</em>) = <em>n</em>; the problem is recorded in the Google DeepMind Formal Conjectures repository (<code>FormalConjectures/OEIS/245211.lean</code>). Working in Lean 4.35.0, the author formalizes a dependency-free library of OEIS A245211 and its companion sequences (OEIS <a href="https://oeis.org/A038040">A038040</a>, <a href="https://oeis.org/A060640">A060640</a>, <a href="https://oeis.org/A245212">A245212</a>, <a href="https://oeis.org/A245213">A245213</a>, and <a href="https://oeis.org/A245214">A245214</a>) across six modules and proves five groups of results: (1) equivalence between balanced binary-tree divisor summation, duplicate-free divisor lists, and <em>a</em>(<em>n</em>) = <em>S</em>(<em>n</em>) &minus; <em>n</em>&thinsp;&tau;(<em>n</em>); (2) the Fundamental Dominance Theorem (<code>gt_self_of_dvd_le_tau</code>), its sharpened prime-power extension <em>e</em>&thinsp;&tau;(<em>m</em>) &lt; <em>p</em> (<code>sharpened_dominance_bound</code>), and the General Parity Obstruction Theorem (<code>exact_exponent_mod_four_of_isFixedPoint</code>) showing that every exact prime-power exponent <em>e</em> of a non-square fixed point satisfies <em>e</em> &equiv; 0, 1 (mod 4); (3) closed-form formulas and Diophantine exclusions for all primes (<em>a</em>(<em>p</em>) = 1), all prime powers (<em>a</em>(<em>p</em><sup><em>k</em></sup>) &equiv; 1 (mod <em>p</em>)), all semiprimes (<em>a</em>(<em>pq</em>) = 1 + 2<em>p</em> + 2<em>q</em>, including <em>a</em>(2<em>p</em>) = 2<em>p</em> + 5), all odd multiples of 3, and all integers with &Omega;(<em>n</em>) &le; 4 prime factors counted with multiplicity (<code>fixedPoint_eq_21_of_omegaBig_le_four</code>), proving unconditionally that any fixed point <em>n</em> &ne; 21 satisfies gcd(<em>n</em>, 6) = 1 and &Omega;(<em>n</em>) &ge; 5; (4) for &Omega;(<em>n</em>) = 5, unconditional exclusion of all non-squarefree families (<em>p</em><sup>5</sup>, <em>p</em><sup>4</sup><em>q</em>, <em>p</em><sup>3</sup><em>q</em><sup>2</sup>, <em>p</em><sup>3</sup><em>qr</em>, <em>p</em><sup>2</sup><em>q</em><sup>2</sup><em>r</em>, <em>p</em><sup>2</sup><em>qrs</em>) and the lower bound <em>p</em> &ge; 17 on the smallest prime factor of any squarefree five-prime fixed point <em>pqrst</em> (<code>omegaFive_must_be_squarefree_ge_17</code>); and (5) kernel-certified verification of all 66 OEIS table entries, min(A245213) = 72, min(A245214) = 144, the near-miss <em>a</em>(725) = 724, and bounded uniqueness across 1 &le; <em>n</em> &le; 150, complemented by Python sieve verification up to <em>N</em> = 1,000,000 and an exhaustive Python branch-and-bound hyperbolic search over all 43,849 prime triples (<em>p</em><sub>1</sub>, <em>p</em><sub>2</sub>, <em>p</em><sub>3</sub>) finding zero squarefree &Omega;(<em>n</em>) = 5 fixed points. Whether any odd integer <em>n</em> &gt; 1,000,000 coprime to 6 with &Omega;(<em>n</em>) &ge; 5 (and &Omega;(<em>n</em>) &ge; 6 assuming the external Python &Omega;(<em>n</em>) = 5 search) satisfies <em>a</em>(<em>n</em>) = <em>n</em> remains open.
-        </p>
+        <p>Jaroslav Krizek conjectured that 21 is the only positive integer equal to the sum <i>a</i>(<i>n</i>) of <i>d</i> τ(<i>d</i>) over its proper divisors <i>d</i>, where τ(<i>d</i>) counts positive divisors. We prove in Lean 4.35.0 that 21 is the only fixed point with Ω(<i>n</i>)≤ 6, counting prime factors with multiplicity. For a squarefree product of <i>k</i> primes, a fixed point would satisfy ∏<sub><i>p</i>∣ <i>n</i></sub>(2<i>p</i>+1)=(2<sup><i>k</i></sup>+1)<i>n</i>. At <i>k</i>=5 and <i>k</i>=6, dominance and growth bounds leave 14 and 30 candidates for the least prime, respectively. Factoring successive terms 2<i>p</i>+1 excludes every candidate. For repeated primes we use exact-exponent parity, dominance bounds and congruences. Across eight modules we also certify the first 66 terms of OEIS A245211, the minima 72 and 144 of A245213 and A245214, and uniqueness through <i>n</i>=150. A separate Python sieve finds only 21 through 10<sup>6</sup>. Whether a fixed point coprime to 6 with Ω(<i>n</i>)≥ 7 exists remains open.</p>
       </section>
 
       <section class="paper-section" id="sec-scope">
         <h2>1. Problem Statement and Scope of the Formalization</h2>
         <p>
-          For a positive integer <em>n</em>, let &tau;(<em>n</em>) = &sum;<sub><em>d</em> | <em>n</em></sub> 1 (OEIS A000005 [8]) and &sigma;(<em>n</em>) = &sum;<sub><em>d</em> | <em>n</em></sub> <em>d</em> (OEIS A000203 [9]) denote the classical divisor-count and divisor-sum functions [1, 2, 19]. Multiplicative convolutions combining &tau; and &sigma;, including the full first moment
+          For a positive integer <em>n</em>, let &tau;(<em>n</em>) = &sum;<sub><em>d</em> | <em>n</em></sub> 1 (OEIS A000005 [8]) and &sigma;(<em>n</em>) = &sum;<sub><em>d</em> | <em>n</em></sub> <em>d</em> (OEIS A000203 [9]) denote the classical divisor-count and divisor-sum functions [1, 2, 19]. Gabdullin, Iudelevich and Luca study the number of distinct values of <i>n</i> τ(<i>n</i>) [5]. Noppakaew and Pongsriiam study injectivity for products of polynomials and arithmetic functions, including <i>n</i> τ(<i>n</i>) [7]. Summing this weight over all divisors gives the full first moment
         </p>
         <div class="math-display">
           <em>S</em>(<em>n</em>) = &sum;<sub><em>d</em> | <em>n</em></sub> <em>d</em>&thinsp;&tau;(<em>d</em>) = (id &middot; &tau; * 1)(<em>n</em>)
         </div>
         <p>
-          (OEIS A060640 [12]), arise in asymptotic and exact identities for divisor sums [5, 7]. Because <em>d</em> &mapsto; <em>d</em>&thinsp;&tau;(<em>d</em>) is multiplicative, <em>S</em>(<em>n</em>) is multiplicative and takes the prime-power values
+          (OEIS A060640 [12]). Because <em>d</em> &mapsto; <em>d</em>&thinsp;&tau;(<em>d</em>) is multiplicative, <em>S</em>(<em>n</em>) is multiplicative and takes the prime-power values
         </p>
         <div class="math-display">
           <em>S</em>(<em>p</em><sup><em>e</em></sup>) = 1 + &sum;<sub><em>j</em>=1</sub><sup><em>e</em></sup> (<em>j</em> + 1)&thinsp;<em>p</em><sup><em>j</em></sup>, &emsp; <em>S</em>(<em>p</em>) = 2<em>p</em> + 1.
@@ -67,8 +69,8 @@
         </p>
         <div class="math-display">
           A245212(<em>n</em>) = <em>n</em>&thinsp;&tau;(<em>n</em>) &minus; <em>a</em>(<em>n</em>) = 2<em>n</em>&thinsp;&tau;(<em>n</em>) &minus; <em>S</em>(<em>n</em>) [14],<br>
-          A245213 = {<em>n</em> &ge; 1 | A245212(<em>n</em>) &lt; <em>n</em>} = {72, 96, 108, 120, 144, &hellip;} [15],<br>
-          A245214 = {<em>n</em> &ge; 1 | A245212(<em>n</em>) &lt; 0} = {144, 180, 192, 216, 240, &hellip;} [16].
+          A245213 = {<em>n</em> &ge; 1 | A245212(<em>n</em>) &lt; <em>n</em>} = {72, 96, 120, 144, 180, &hellip;} [15],<br>
+          A245214 = {<em>n</em> &ge; 1 | A245212(<em>n</em>) &lt; 0} = {144, 192, 216, 240, 288, &hellip;} [16].
         </div>
         <p>
           At <em>n</em> = 21 = 3 &middot; 7, the proper divisors are 1, 3, 7, giving
@@ -80,87 +82,24 @@
           Krizek observed in [13] that <em>a</em>(<em>p</em>) = 1 for every prime <em>p</em>, that <em>a</em>(2<em>p</em>) = 2<em>p</em> + 5 for every odd prime <em>p</em>, that <em>n</em> = 144 is the smallest integer with <em>n</em>&thinsp;&tau;(<em>n</em>) &lt; <em>a</em>(<em>n</em>), and that <em>n</em> = 21 is the only known solution to <em>a</em>(<em>n</em>) = <em>n</em>. In the Google DeepMind Formal Conjectures repository [4], <code>FormalConjectures/OEIS/245211.lean</code> states the uniqueness of <em>n</em> = 21 as an open target alongside five <code>decide</code> evaluations <em>a</em>(1) through <em>a</em>(5).
         </p>
         <p>
-          In Table 1, we separate the propositions formalized and machine-checked in our Lean 4.35.0 [3] library (<code>OeisA245211</code>) from the regimes verified by external Python computation or remaining open.
+          Table 1 lists the results proved in the eight modules of the Lean 4.35.0 package [3], the independent computations and the remaining question.
         </p>
 
         <div class="paper-table-wrap">
           <table class="paper-table">
-            <caption>Table 1. Scope of the Lean 4.35.0 formalization (<code>OeisA245211</code>) versus external verification and open regimes.</caption>
-            <thead>
-              <tr>
-                <th scope="col">Regime</th>
-                <th scope="col">Mathematical Claim</th>
-                <th scope="col">Lean 4 Status</th>
-                <th scope="col">Module</th>
-              </tr>
-            </thead>
+            <caption>Table 1. Scope of the formalization and the independent computations.</caption>
+            <thead><tr><th scope="col">Regime</th><th scope="col">Result or question</th><th scope="col">Status</th><th scope="col">Source</th></tr></thead>
             <tbody>
-              <tr>
-                <td>Identities</td>
-                <td><em>S</em>(<em>n</em>) = <em>a</em>(<em>n</em>) + <em>n</em>&thinsp;&tau;(<em>n</em>), list equivalences, <em>a</em>(<em>n</em>) = <em>n</em> &hArr; <em>S</em>(<em>n</em>) = <em>n</em>(&tau;(<em>n</em>) + 1)</td>
-                <td><span class="status-tag status-exact">Proved in Lean</span></td>
-                <td><code>Basic.lean</code></td>
-              </tr>
-              <tr>
-                <td>Dominance</td>
-                <td><em>n</em> = <em>k</em>&thinsp;<em>m</em> (1 &lt; <em>k</em>, <em>m</em>, <em>k</em> &le; &tau;(<em>m</em>)) &rArr; <em>a</em>(<em>n</em>) &ge; <em>n</em> + 1</td>
-                <td><span class="status-tag status-exact">Proved in Lean</span></td>
-                <td><code>Dominance.lean</code></td>
-              </tr>
-              <tr>
-                <td>Even <em>n</em> &ge; 1</td>
-                <td><em>a</em>(2<em>m</em>) &ge; 2<em>m</em> + 1 (<em>m</em> &ge; 2) and <em>a</em>(<em>n</em>) &ne; <em>n</em> for all even <em>n</em> &ge; 1</td>
-                <td><span class="status-tag status-exact">Proved in Lean</span></td>
-                <td><code>Dominance.lean</code></td>
-              </tr>
-              <tr>
-                <td>Primes, powers</td>
-                <td><em>a</em>(<em>p</em>) = 1, <em>a</em>(<em>p</em><sup><em>k</em></sup>) &equiv; 1 (mod <em>p</em>), <em>a</em>(<em>pq</em>) = 1 + 2<em>p</em> + 2<em>q</em>, <em>a</em>(<em>n</em>) = <em>n</em> &hArr; <em>n</em> = 21 (3 | <em>n</em> or &Omega;(<em>n</em>) = 2)</td>
-                <td><span class="status-tag status-exact">Proved in Lean</span></td>
-                <td><code>Families.lean</code></td>
-              </tr>
-              <tr>
-                <td>Parity &amp; bound</td>
-                <td>Multiplicativity of &tau;, <em>S</em>, <em>S</em>(<em>p</em><sup><em>e</em></sup>) &equiv; (<em>e</em>+1)(<em>e</em>+2)/2 (mod 2), <em>e</em> &equiv; 0, 1 (mod 4), <em>e</em>&thinsp;&tau;(<em>m</em>) &lt; <em>p</em></td>
-                <td><span class="status-tag status-exact">Proved in Lean</span></td>
-                <td><code>Parity.lean</code></td>
-              </tr>
-              <tr>
-                <td>&Omega;(<em>n</em>) &le; 4</td>
-                <td>Complete exclusion of <em>p</em><sup>3</sup><em>q</em>, <em>p</em><sup>2</sup><em>qr</em>, <em>p</em><sup>2</sup><em>q</em><sup>2</sup>, <em>pqrs</em>: &Omega;(<em>n</em>) &le; 4 &and; <em>a</em>(<em>n</em>) = <em>n</em> &rArr; <em>n</em> = 21</td>
-                <td><span class="status-tag status-exact">Proved in Lean</span></td>
-                <td><code>OmegaFour.lean</code></td>
-              </tr>
-              <tr>
-                <td>&Omega;(<em>n</em>) = 5</td>
-                <td>Non-squarefree (<em>p</em><sup>5</sup>, <em>p</em><sup>4</sup><em>q</em>, <em>p</em><sup>3</sup><em>q</em><sup>2</sup>, <em>p</em><sup>3</sup><em>qr</em>, <em>p</em><sup>2</sup><em>q</em><sup>2</sup><em>r</em>, <em>p</em><sup>2</sup><em>qrs</em>) excluded; <em>pqrst</em> requires <em>p</em> &ge; 17</td>
-                <td><span class="status-tag status-exact">Proved in Lean</span></td>
-                <td><code>OmegaFour.lean</code></td>
-              </tr>
-              <tr>
-                <td>OEIS tables</td>
-                <td>Exact <em>a</em>(1..66) [4, 13], min(A245213) = 72 [15], min(A245214) = 144 [16], <em>a</em>(725) = 724, uniqueness for <em>n</em> &le; 150</td>
-                <td><span class="status-tag status-exact">Proved in Lean</span></td>
-                <td><code>TableCerts.lean</code></td>
-              </tr>
-              <tr>
-                <td>1 &le; <em>n</em> &le; 10<sup>6</sup></td>
-                <td>Verification of <code>b245211.txt</code> (<em>n</em> &le; 10,000) [13], uniqueness to 10<sup>6</sup>, Diophantine census</td>
-                <td><span class="status-tag status-record">Python sieve</span></td>
-                <td><code>a245211_search.py</code></td>
-              </tr>
-              <tr>
-                <td>&Omega;(<em>n</em>) = 5 (<em>pqrst</em>)</td>
-                <td>Exhaustive branch-and-bound hyperbolic search (16 values of <em>p</em><sub>1</sub>, 340 pairs, 43,849 triples; 0 solutions)</td>
-                <td><span class="status-tag status-record">Python search</span></td>
-                <td><code>a245211_search.py</code></td>
-              </tr>
-              <tr>
-                <td>General <em>n</em> &ge; 1</td>
-                <td>Uniqueness of <em>n</em> = 21 among odd <em>n</em> with gcd(<em>n</em>, 6) = 1 and &Omega;(<em>n</em>) &ge; 5</td>
-                <td><span class="status-tag status-open">Open problem</span></td>
-                <td>&mdash;</td>
-              </tr>
+              <tr><td>Divisor sums</td><td>S(<i>n</i>)=<i>a</i>(<i>n</i>)+<i>n</i> τ(<i>n</i>) for <i>n</i>&gt;0, and sums over divisor lists.</td><td>Lean</td><td><code>Basic.lean</code></td></tr>
+              <tr><td>Dominance</td><td>If <i>n</i>=km, <i>k</i>,<i>m</i>&gt;1 and <i>k</i>≤τ(<i>m</i>), then <i>a</i>(<i>n</i>)&gt;<i>n</i>. Every positive fixed point is odd.</td><td>Lean</td><td><code>Dominance.lean</code></td></tr>
+              <tr><td>Prime families</td><td>Prime powers are excluded. Among semiprimes and among multiples of 3, only 21 is fixed.</td><td>Lean</td><td><code>Families.lean</code></td></tr>
+              <tr><td>Exact exponents</td><td>At a fixed point <i>n</i>=<i>p</i><sup><i>e</i></sup> <i>m</i> with <i>p</i> prime, <i>e</i>≥1, <i>p</i>∤ <i>m</i> and <i>m</i>&gt;1, <i>e</i> τ(<i>m</i>)&lt;<i>p</i>. If τ(<i>n</i>) is even, <i>e</i> is 0 or 1 modulo 4.</td><td>Lean</td><td><code>Parity.lean</code></td></tr>
+              <tr><td>Ω(<i>n</i>)≤4</td><td>Only 21 is fixed. At five factors, a fixed point would be squarefree with least prime at least 17.</td><td>Lean</td><td><code>OmegaFour.lean</code></td></tr>
+              <tr><td>Ω(<i>n</i>)=5</td><td>Growth and forced prime divisors exclude every squarefree case. Only 21 is fixed through five factors.</td><td>Lean</td><td><code>OmegaFive.lean</code></td></tr>
+              <tr><td>Ω(<i>n</i>)=6</td><td>All 11 exponent partitions are excluded. Only 21 is fixed through six factors.</td><td>Lean</td><td><code>OmegaSix.lean</code></td></tr>
+              <tr><td>OEIS values</td><td>First 66 terms [13], companion minima 72 and 144 [15, 16], <i>a</i>(725)=724, uniqueness through 150.</td><td>Lean</td><td><code>TableCerts.lean</code></td></tr>
+              <tr><td>Finite checks</td><td>Only 21 is fixed through 10<sup>6</sup>. Forced closure leaves zero least primes for <i>k</i>=5,6.</td><td>Python</td><td><code>a245211_search.py</code></td></tr>
+              <tr><td>Other fixed points</td><td>Does any <i>n</i> with gcd(<i>n</i>,6)=1 and Ω(<i>n</i>)≥7 satisfy <i>a</i>(<i>n</i>)=<i>n</i>?</td><td>Open</td><td>—</td></tr>
             </tbody>
           </table>
         </div>
@@ -242,6 +181,7 @@
             and in particular &not;<code>IsFixedPoint</code> <em>n</em> (<code>not_isFixedPoint_of_dvd_le_tau</code>).
           </p>
         </div>
+        <p class="math-proof"><em>Proof.</em> Both 1 and <i>m</i> are proper divisors of km, and <i>m</i>&gt;1 makes them distinct. Their contributions give <i>a</i>(<i>n</i>)≥1+<i>m</i> τ(<i>m</i>)≥1+mk=<i>n</i>+1.</p>
 
         <div class="theorem-block">
           <p class="theorem-head">Corollary 3.3 (Unconditional Even and Composite-Multiple-of-3 Exclusions; <code>Dominance.lean</code>).</p>
@@ -282,6 +222,7 @@
             <li>(<code>three_dvd_fixedPoint_iff_eq_21</code>) For every <em>n</em> &isin; <strong>N</strong> divisible by 3, <code>IsFixedPoint</code> <em>n</em> &hArr; <em>n</em> = 21.</li>
           </ol>
         </div>
+        <p class="math-proof"><em>Proof.</em> For <i>p</i>=<i>q</i>, the prime-power exclusion applies. For <i>p</i>&lt;<i>q</i>, the equation becomes (<i>p</i>-2)(<i>q</i>-2)=5, whose ordered positive factors are 1 and 5 (<code>semiprime_diophantine_eq</code>). This gives <i>p</i>=3 and <i>q</i>=7. For a multiple <i>n</i>=3<i>m</i>, the case <i>m</i>=0 fails positivity and <i>m</i>=1 gives <i>a</i>(3)=1. If <i>m</i> is composite, <code>exists_proper_divisor_of_not_isPrime</code> gives a divisor strictly between 1 and <i>m</i>, so Corollary 3.3 gives <i>a</i>(3<i>m</i>)&gt;3<i>m</i>. A prime cofactor reduces to the semiprime calculation.</p>
 
         <div class="theorem-block">
           <p class="theorem-head">Theorem 4.3 (Three-Prime-Factor Identities and Exclusions; <code>Families.lean</code>).</p>
@@ -299,6 +240,7 @@
             </li>
           </ol>
         </div>
+        <p class="math-proof"><em>Proof.</em> For <i>p</i>≥11 the ordered primes are at least 11, 13 and 17. The product of the three ratios 2+1/<i>x</i> is at most 21735/2431&lt;9 (<code>three_prime_growth_bound</code>). For <i>p</i>=2 the two sides have opposite parity. For <i>p</i>=3, divisibility forces one of the other primes to be 7, leaving 15(2<i>x</i>+1)=27<i>x</i> for the remaining prime. For <i>p</i>=5, one prime must be 11, leaving 23(2<i>x</i>+1)=45<i>x</i>. Both equations are impossible for positive <i>x</i>. For <i>p</i>=7, the factor 5 would have to divide one of the larger primes.</p>
       </section>
 
       <section class="paper-section" id="sec-parity">
@@ -311,7 +253,7 @@
           <p class="theorem-head">Theorem 5.1 (Multiplicativity and Odd Prime-Power Parity; <code>Parity.lean</code>).</p>
           <p>Let <em>a</em>, <em>b</em>, <em>p</em>, <em>e</em> &isin; <strong>N</strong> with gcd(<em>a</em>, <em>b</em>) = 1, 0 &lt; <em>a</em>, 0 &lt; <em>b</em>, and <em>p</em> prime.</p>
           <ol>
-            <li>(<code>tau_mul_of_coprime</code>, <code>fullMoment_mul_of_coprime</code>) Both &tau; and the Dirichlet convolution moment <em>S</em> = <code>fullMoment</code> [1, Ch. 2; 2, Ch. 6; 5; 7; 12] are multiplicative on coprime arguments: &tau;(<em>ab</em>) = &tau;(<em>a</em>)&thinsp;&tau;(<em>b</em>) and <em>S</em>(<em>ab</em>) = <em>S</em>(<em>a</em>)&thinsp;<em>S</em>(<em>b</em>).</li>
+            <li>(<code>tau_mul_of_coprime</code>, <code>fullMoment_mul_of_coprime</code>) Both &tau; and the Dirichlet convolution moment <em>S</em> = <code>fullMoment</code> [1, Ch. 2; 2, Ch. 6; 12] are multiplicative on coprime arguments: &tau;(<em>ab</em>) = &tau;(<em>a</em>)&thinsp;&tau;(<em>b</em>) and <em>S</em>(<em>ab</em>) = <em>S</em>(<em>a</em>)&thinsp;<em>S</em>(<em>b</em>).</li>
             <li>(<code>tau_prime_pow</code>, <code>fullMoment_prime_pow_succ</code>) On prime powers [2, Ch. 6; 19, Ch. 3], &tau;(<em>p</em><sup><em>e</em></sup>) = <em>e</em> + 1 and <em>S</em>(<em>p</em><sup><em>e</em>+1</sup>) = <em>S</em>(<em>p</em><sup><em>e</em></sup>) + (<em>e</em> + 2)&thinsp;<em>p</em><sup><em>e</em>+1</sup>.</li>
             <li>(<code>fullMoment_prime_pow_mod_two</code>, <code>fullMoment_prime_pow_odd_iff</code>) When <em>p</em> is odd (<em>p</em> mod 2 = 1), <em>S</em>(<em>p</em><sup><em>e</em></sup>) mod 2 = ((<em>e</em> + 1)(<em>e</em> + 2)/2) mod 2, so <em>S</em>(<em>p</em><sup><em>e</em></sup>) is odd if and only if <em>e</em> &equiv; 0 (mod 4) or <em>e</em> &equiv; 1 (mod 4).</li>
           </ol>
@@ -328,9 +270,9 @@
       </section>
 
       <section class="paper-section" id="sec-omega4">
-        <h2>6. Complete Classification for &Omega;(<em>n</em>) &le; 4 and Exclusions for &Omega;(<em>n</em>) = 5</h2>
+        <h2>6. Classification by Prime-Factor Multiplicity</h2>
         <p>
-          In <code>OeisA245211/OmegaFour.lean</code>, we define <code>omegaBig</code> <em>n</em> = &Omega;(<em>n</em>) (OEIS A001222 [10]), prove additivity (<code>omegaBig_mul</code>) and sorted prime-list decomposition (<code>exists_primes_of_omegaBig</code>) [1, Ch. 1; 2, Ch. 3], and close all &Omega;(<em>n</em>) &le; 4 cases.
+          In <code>OeisA245211/OmegaFour.lean</code>, we define <code>omegaBig</code> <em>n</em> = &Omega;(<em>n</em>) (OEIS A001222 [10]), prove Ω(<i>pm</i>) = 1 + Ω(<i>m</i>) for prime <i>p</i> and positive <i>m</i> (<code>omegaBig_prime_mul</code>), additivity on positive factors (<code>omegaBig_mul</code>) and sorted prime-list decomposition (<code>exists_primes_of_omegaBig</code>) [1, Ch. 1; 2, Ch. 3], and close all &Omega;(<em>n</em>) &le; 4 cases.
         </p>
 
         <div class="theorem-block">
@@ -350,9 +292,50 @@
             <li>(<code>omegaFive_must_be_squarefree_ge_17</code>) Every fixed point with &Omega;(<em>n</em>) = 5 is squarefree of the form <em>n</em> = <em>pqrst</em> with primes 17 &le; <em>p</em> &lt; <em>q</em> &lt; <em>r</em> &lt; <em>s</em> &lt; <em>t</em>.</li>
           </ol>
         </div>
-        <p>
-          <strong>External Python check for squarefree &Omega;(<em>n</em>) = 5.</strong> Because (2<em>x</em> + 1)/<em>x</em> decreases with <em>x</em>, any solution to &prod;<sub><em>i</em>=1</sub><sup>5</sup> (2<em>p</em><sub><em>i</em></sub> + 1) = 33 &prod;<sub><em>i</em>=1</sub><sup>5</sup> <em>p</em><sub><em>i</em></sub> with 17 &le; <em>p</em><sub>1</sub> &lt; <em>p</em><sub>2</sub> &lt; <em>p</em><sub>3</sub> &lt; <em>p</em><sub>4</sub> &lt; <em>p</em><sub>5</sub> satisfies (2<em>p</em><sub>1</sub> + 1)<sup>5</sup> &ge; 33<em>p</em><sub>1</sub><sup>5</sup>, forcing <em>p</em><sub>1</sub> &le; 79 (16 primes). At depth <em>k</em> &isin; {1, 2, 3} with prefix products <em>N</em><sub><em>k</em></sub> = &prod;<sub><em>i</em>=1</sub><sup><em>k</em></sup> (2<em>p</em><sub><em>i</em></sub> + 1) and <em>D</em><sub><em>k</em></sub> = &prod;<sub><em>i</em>=1</sub><sup><em>k</em></sup> <em>p</em><sub><em>i</em></sub>, the remaining 5 &minus; <em>k</em> primes bound <em>p</em><sub><em>k</em>+1</sub> via <em>N</em><sub><em>k</em></sub>(2<em>p</em><sub><em>k</em>+1</sub> + 1)<sup>5&minus;<em>k</em></sup> &ge; 33<em>D</em><sub><em>k</em></sub><em>p</em><sub><em>k</em>+1</sub><sup>5&minus;<em>k</em></sup>, and at depth 3 the remaining pair (<em>p</em><sub>4</sub>, <em>p</em><sub>5</sub>) = (<em>s</em>, <em>t</em>) satisfies (<em>As</em> &minus; 2<em>N</em><sub>3</sub>)(<em>At</em> &minus; 2<em>N</em><sub>3</sub>) = 33<em>D</em><sub>3</sub><em>N</em><sub>3</sub> with <em>A</em> = 33<em>D</em><sub>3</sub> &minus; 4<em>N</em><sub>3</sub> &gt; 0. In <code>solver/a245211_search.py</code>, exact integer binary search and prime factorization of 33<em>D</em><sub>3</sub><em>N</em><sub>3</sub> examine all 16 values of <em>p</em><sub>1</sub>, 340 valid pairs (<em>p</em><sub>1</sub>, <em>p</em><sub>2</sub>), and 43,849 valid triples (<em>p</em><sub>1</sub>, <em>p</em><sub>2</sub>, <em>p</em><sub>3</sub>) (reaching <em>p</em><sub>3</sub> &le; 236,460 on the branch (17, 281, <em>p</em><sub>3</sub>)) and verify with deterministic Miller&ndash;Rabin primality testing [6, 17, 18] (using the first 12 prime bases, deterministic below 3.317 &times; 10<sup>24</sup>) that zero solutions exist. This search is external Python computation and is not yet formalized in Lean 4.
-        </p>
+        <p>For a squarefree fixed point with prime set P of size <i>k</i>, multiplicativity gives ∏<sub><i>x</i>∈ P</sub>(2<i>x</i>+1)=(2<sup><i>k</i></sup>+1)<i>n</i>. If <i>x</i>∈ P and a prime <i>f</i> divides 2<i>x</i>+1 but does not divide 2<sup><i>k</i></sup>+1, then <i>f</i> must also belong to P. We call this step Cunningham forced closure. A forced prime below the least member of P contradicts its minimality.</p>
+        <div class="theorem-block">
+          <p class="theorem-head">Theorem 6.3 (Five distinct primes, <code>OmegaFive.lean</code>).</p>
+        <p>A squarefree product of five primes with least prime <i>p</i>≥17 cannot be fixed. Here 2<sup>5</sup>+1=33=3·11. For <i>p</i>≥73, the ordered primes are at least 73,79,83,89,97. Since 2+1/<i>x</i> decreases with <i>x</i>, their product of ratios is strictly less than 33 (<code>five_prime_growth_bound</code>). For the 14 primes 17≤ <i>p</i>&lt;73, <code>prime_dvd_33pqrst_mem</code> forces prime divisors other than 3 and 11 into the product, and <code>prime_dvd_33pqrst_impossible</code> excludes any such divisor below <i>p</i>. For example, <i>p</i>=23 forces 47, and 2·47+1=95 forces 5&lt;23. The resulting inequality <code>five_prime_moment_ne</code> gives <code>not_isFixedPoint_five_distinct_primes</code>.</p>
+        </div>
+
+        <p>Combining this result with the repeated-prime cases gives <code>not_isFixedPoint_of_omegaBig_eq_five</code> and <code>fixedPoint_eq_21_of_omegaBig_le_five</code>. The corollary <code>omegaBig_ge_six_of_isFixedPoint_ne_21</code> gives Ω(<i>n</i>)≥6 for any other fixed point.</p>
+        <div class="theorem-block">
+          <p class="theorem-head">Theorem 6.4 (Six prime factors with repetition, <code>OmegaSix.lean</code>).</p>
+        <p>A fixed point with six prime factors would have six distinct primes. Removing its least prime <i>p</i> would leave a divisor with 32 divisors, so dominance requires <i>p</i>&gt;32 and primality gives <i>p</i>≥37 (<code>omegaSix_must_be_squarefree_ge_37</code>). Table 2 gives the proof for each exponent partition, with distinct letters denoting distinct primes.</p>
+        </div>
+
+        <div class="paper-table-wrap">
+          <table class="paper-table">
+            <caption>Table 2. The 11 exponent partitions of 6 and their exclusions in <code>OmegaSix.lean</code>.</caption>
+            <thead><tr><th scope="col">Partition</th><th scope="col">Factorization</th><th scope="col">Reason for exclusion</th></tr></thead>
+            <tbody>
+              <tr><td>(6)</td><td><i>p</i><sup>6</sup></td><td>The proper-divisor moment is 1 modulo <i>p</i>.</td></tr>
+              <tr><td>(5,1)</td><td><i>p</i><sup>5</sup><i>q</i></td><td>Growth for <i>p</i>≥79 and 17 modular checks for 11≤ <i>p</i>≤73.</td></tr>
+              <tr><td>(4,2)</td><td><i>p</i><sup>4</sup><i>q</i><sup>2</sup></td><td>S(<i>n</i>) is 2 modulo 4, while 16<i>n</i> is 0 modulo 4.</td></tr>
+              <tr><td>(4,1,1)</td><td><i>p</i><sup>4</sup>qr</td><td>Growth for <i>p</i>≥53, <i>q</i>≥29, <i>r</i>≥31, followed by finite cases outside that range.</td></tr>
+              <tr><td>(3,3)</td><td><i>p</i><sup>3</sup><i>q</i><sup>3</sup></td><td>Even τ(<i>n</i>) excludes exponent 3.</td></tr>
+              <tr><td>(3,2,1)</td><td><i>p</i><sup>3</sup><i>q</i><sup>2</sup><i>r</i></td><td>Even τ(<i>n</i>) excludes exponent 3.</td></tr>
+              <tr><td>(3,1,1,1)</td><td><i>p</i><sup>3</sup>qrs</td><td>Even τ(<i>n</i>) excludes exponent 3.</td></tr>
+              <tr><td>(2,2,2)</td><td><i>p</i><sup>2</sup><i>q</i><sup>2</sup><i>r</i><sup>2</sup></td><td>S(<i>n</i>) is 0 modulo 8, while 28<i>n</i> is 4 modulo 8.</td></tr>
+              <tr><td>(2,2,1,1)</td><td><i>p</i><sup>2</sup><i>q</i><sup>2</sup>rs</td><td>Even τ(<i>n</i>) excludes exponent 2.</td></tr>
+              <tr><td>(2,1,1,1,1)</td><td><i>p</i><sup>2</sup>qrst</td><td>Even τ(<i>n</i>) excludes exponent 2.</td></tr>
+              <tr><td>(1,1,1,1,1,1)</td><td>pqrstu</td><td>Growth for <i>p</i>≥181 and closure at the 30 primes 37≤ <i>p</i>&lt;181.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>For <i>p</i><sup>5</sup><i>q</i>, dominance gives <i>p</i>≥11 and <i>q</i>≥7. The formula <code>fullMoment_prime_pow_five</code> reduces the fixed-point equation to (13<i>p</i><sup>5</sup>-2S(<i>p</i><sup>5</sup>))<i>q</i>=S(<i>p</i><sup>5</sup>). Below the cutoff in <code>p5q_growth_bound</code>, the coefficient of <i>q</i> fails to divide the right side at each of the 17 primes. This proves <code>not_isFixedPoint_prime_five_mul_prime</code>. For <i>p</i><sup>4</sup>qr with <i>q</i>&lt;<i>r</i>, dominance gives <i>p</i>≥17, <i>q</i>≥11 and <i>r</i>≥13. The proof of <code>not_isFixedPoint_prime_four_mul_two_primes</code> combines <code>p4qr_growth_bound</code> with divisibility in S(<i>p</i><sup>4</sup>)(2<i>q</i>+1)(2<i>r</i>+1)=21<i>p</i><sup>4</sup>qr. The two congruence arguments in Table 2 give <code>not_isFixedPoint_prime_four_mul_prime_sq</code> and <code>not_isFixedPoint_three_prime_sq</code>.</p>
+        <div class="theorem-block">
+          <p class="theorem-head">Theorem 6.5 (Six distinct primes, <code>OmegaSix.lean</code>).</p>
+        <p>For six ordered primes with least prime <i>p</i>≥37, the moment equation is ∏<sub><i>x</i>∣<i>n</i>, <i>x</i> prime</sub>(2<i>x</i>+1)=65<i>n</i>, with 65=5·13. Once <i>p</i>≥181, the six primes are at least 181,191,193,197,199,211. The product of the six ratios 2+1/<i>x</i> is then strictly less than 65 (<code>six_prime_growth_bound</code>). For each of the 30 remaining least primes, <code>prime_dvd_65pqrstu_mem</code> and <code>prime_dvd_65pqrstu_impossible</code> propagate prime factors outside {5,13} to a contradiction. For example, at <i>p</i>=37, the factor 3 of 2<i>p</i>+1=75 is already smaller than 37. The theorems <code>six_prime_moment_ne</code> and <code>not_isFixedPoint_six_distinct_primes</code> exclude the squarefree case.</p>
+        </div>
+
+        <div class="theorem-block">
+          <p class="theorem-head">Corollary 6.6 (Classification through six prime factors).</p>
+        <p>The theorem <code>not_isFixedPoint_of_omegaBig_eq_six</code> excludes every positive integer with exactly six prime factors. Hence <code>fixedPoint_eq_21_of_omegaBig_le_six</code> proves that every positive fixed point with Ω(<i>n</i>)≤6 equals 21. Since <i>a</i>(21)=21, this is a classification in both directions. For any other fixed point, <code>omegaBig_ge_seven_of_isFixedPoint_ne_21</code> gives Ω(<i>n</i>)≥7 and <code>gcd_six_eq_one_of_isFixedPoint_ne_21</code> gives gcd(<i>n</i>,6)=1.</p>
+        </div>
+
+        <p>The independent Python verifier uses two searches. Its five-prime hyperbolic search bounds the first three primes using the decreasing ratio 2+1/<i>x</i>. For a triple with D=pqr, N=(2<i>p</i>+1)(2<i>q</i>+1)(2<i>r</i>+1) and A=33D-4N&gt;0, it factors 33DN to solve (As-2N)(At-2N)=33DN for the last pair. It examines 16 first primes, 340 pairs and 43,849 triples and finds zero solutions. It tests candidate primes with the first twelve prime bases of the Miller–Rabin test [6, 17, 18].</p>
+        <p>The forced-closure routine tests squarefree products for 3≤ <i>k</i>≤10. Given a candidate least prime, it repeatedly factors 2<i>x</i>+1 for each required prime <i>x</i>. It rejects the candidate if a required prime is smaller than the proposed least prime or if more than <i>k</i> distinct primes are required. For <i>k</i>=5 all 14 candidates fail. For <i>k</i>=6 the integer lower bound is 33, the first candidate prime is 37, and all 30 candidates fail. The script also checks the congruences and finite cases for repeated primes at <i>k</i>=6. The Lean classification uses its own proofs for every partition.</p>
       </section>
 
       <section class="paper-section" id="sec-tables">
@@ -372,12 +355,12 @@
         </div>
 
         <p>
-          Theorem 4.3(1) explains why <em>n</em> = 725 = 5<sup>2</sup> &middot; 29 is the closest odd composite near-miss below 1,000,000: setting <em>p</em> = 5 gives <em>p</em><sup>2</sup> &minus; 4<em>p</em> &minus; 2 = 3 and 7(2<em>p</em> + 1) = 77, so <em>a</em>(5<sup>2</sup><em>q</em>) &minus; 5<sup>2</sup><em>q</em> = 77 &minus; 3(<em>q</em> &minus; 3). Choosing <em>q</em> = 29 makes 3(<em>q</em> &minus; 3) = 78 = 77 + 1, giving <em>a</em>(725) = 724 = 725 &minus; 1 (<code>a_725_eq</code>). Similarly, for <em>n</em> = 5 &middot; 23 &middot; <em>r</em>, (2&middot;5 + 1)(2&middot;23 + 1)(2<em>r</em> + 1) = 517(2<em>r</em> + 1) = 1034<em>r</em> + 517 against 9 &middot; 115<em>r</em> = 1035<em>r</em>, so <em>a</em>(115<em>r</em>) &minus; 115<em>r</em> = 517 &minus; <em>r</em>; the prime closest to 517 is <em>r</em> = 521, yielding <em>n</em> = 59,915 = 5 &middot; 23 &middot; 521 with <em>a</em>(59,915) = 59,911 = <em>n</em> &minus; 4. Extending the Python sieve to <em>N</em> = 1,000,000 adds two odd composite near-misses with |<em>a</em>(<em>n</em>) &minus; <em>n</em>| &le; 15, namely <em>n</em> = 415,207 = 13 &middot; 19 &middot; 41<sup>2</sup> and <em>n</em> = 735,319 = 13<sup>2</sup> &middot; 19 &middot; 229 (both with <em>a</em>(<em>n</em>) &minus; <em>n</em> = &minus;13, and both excluded by Theorem 5.2(1)). Table 2 lists all odd composite integers <em>n</em> &le; 1,000,000 with 0 &lt; |<em>a</em>(<em>n</em>) &minus; <em>n</em>| &le; 15 found by <code>solver/a245211_search.py</code>.
+          Theorem 4.3(1) explains why <em>n</em> = 725 = 5<sup>2</sup> &middot; 29 is the closest odd composite near-miss below 1,000,000: setting <em>p</em> = 5 gives <em>p</em><sup>2</sup> &minus; 4<em>p</em> &minus; 2 = 3 and 7(2<em>p</em> + 1) = 77, so <em>a</em>(5<sup>2</sup><em>q</em>) &minus; 5<sup>2</sup><em>q</em> = 77 &minus; 3(<em>q</em> &minus; 3). Choosing <em>q</em> = 29 makes 3(<em>q</em> &minus; 3) = 78 = 77 + 1, giving <em>a</em>(725) = 724 = 725 &minus; 1 (<code>a_725_eq</code>). Similarly, for <em>n</em> = 5 &middot; 23 &middot; <em>r</em>, (2&middot;5 + 1)(2&middot;23 + 1)(2<em>r</em> + 1) = 517(2<em>r</em> + 1) = 1034<em>r</em> + 517 against 9 &middot; 115<em>r</em> = 1035<em>r</em>, so <em>a</em>(115<em>r</em>) &minus; 115<em>r</em> = 517 &minus; <em>r</em>; the prime closest to 517 is <em>r</em> = 521, yielding <em>n</em> = 59,915 = 5 &middot; 23 &middot; 521 with <em>a</em>(59,915) = 59,911 = <em>n</em> &minus; 4. Extending the Python sieve to <em>N</em> = 1,000,000 adds two odd composite near-misses with |<em>a</em>(<em>n</em>) &minus; <em>n</em>| &le; 15, namely <em>n</em> = 415,207 = 13 &middot; 19 &middot; 41<sup>2</sup> and <em>n</em> = 735,319 = 13<sup>2</sup> &middot; 19 &middot; 229 (both with <em>a</em>(<em>n</em>) &minus; <em>n</em> = &minus;13, and both excluded by Theorem 5.2(1)). Table 3 lists all odd composite integers <em>n</em> &le; 1,000,000 with 0 &lt; |<em>a</em>(<em>n</em>) &minus; <em>n</em>| &le; 15 found by <code>solver/a245211_search.py</code>.
         </p>
 
         <div class="paper-table-wrap">
           <table class="paper-table">
-            <caption>Table 2. All odd composite integers 1 &le; <em>n</em> &le; 1,000,000 satisfying 0 &lt; |<em>a</em>(<em>n</em>) &minus; <em>n</em>| &le; 15.</caption>
+            <caption>Table 3. All odd composite integers 1 &le; <em>n</em> &le; 1,000,000 satisfying 0 &lt; |<em>a</em>(<em>n</em>) &minus; <em>n</em>| &le; 15.</caption>
             <thead>
               <tr>
                 <th scope="col" class="num"><em>n</em></th>
@@ -568,88 +551,51 @@
 
       <section class="paper-section" id="sec-audit">
         <h2>8. Verification Audit and Axiom Footprint</h2>
-        <p>
-          The Lean package in <code>lean/oeis-a245211/</code> uses <code>leanprover/lean4:v4.35.0</code> [3] with zero external dependencies. A clean build from scratch completes in 9 Lake jobs:
-        </p>
+        <p>We ran <code>lake</code> with the toolchain Lean 4.35.0 [3]. The project imports eight modules and has no external Lean dependencies.</p>
         <pre><code>$ lake clean &amp;&amp; lake build
-Build completed successfully (9 jobs).</code></pre>
-        <p>
-          We ran <code>grep --include="*.lean"</code> over <code>lean/</code> and found zero occurrences of <code>sorry</code>, custom <code>axiom</code>, <code>native_decide</code>, <code>Lean.ofReduceBool</code>, <code>Lean.trustCompiler</code>, <code>unsafe</code>, or <code>set_option</code>. We also ran <code>python3 solver/a245211_search.py --limit 1000000</code> (completing in about 8 seconds), independently verifying all 66 OEIS header terms and Andersen's <code>b245211.txt</code> table (1 &le; <em>n</em> &le; 10,000) [13], uniqueness of <em>n</em> = 21 up to 1,000,000, the &Omega;(<em>n</em>) &le; 4 Diophantine exclusions, the general parity congruence, the non-squarefree &Omega;(<em>n</em>) = 5 exclusions, and the exhaustive squarefree &Omega;(<em>n</em>) = 5 branch-and-bound hyperbolic search (43,849 triples, 0 solutions). We list the exact axiom footprint reported by <code>#print axioms</code> across all theorem families in Table 3.
-        </p>
-
+Build completed successfully (11 jobs).</code></pre>
+        <p>A source scan of the A245211 package found zero occurrences of <code>sorry</code>, <code>axiom</code>, <code>native_decide</code>, <code>ofReduceBool</code>, <code>trustCompiler</code>, <code>unsafe</code> or <code>set_option</code>. The independent verifier reproduced the first 66 OEIS terms and found 21 as the only fixed point through one million. Supplying Andersen's <code>b245211.txt</code> from OEIS [13] enables a further comparison of the first 10,000 values.</p>
+        <p>Table 4 counts public theorems by the exact dependency set reported by Lean's <code>#print axioms</code> command. The column symbols P, Q and C denote <code>propext</code>, <code>Quot.sound</code> and <code>Classical.choice</code>, respectively.</p>
         <div class="paper-table-wrap">
           <table class="paper-table">
-            <caption>Table 3. Kernel axiom footprint of exported theorems in <code>OeisA245211</code>.</caption>
-            <thead>
-              <tr>
-                <th scope="col">Theorem Family</th>
-                <th scope="col">Representative Identifiers</th>
-                <th scope="col">Kernel Axioms</th>
-              </tr>
-            </thead>
+            <caption>Table 4. Axiom footprint of public theorems by module and exact dependency set.</caption>
+            <thead><tr><th scope="col">Module</th><th scope="col">None</th><th scope="col">P</th><th scope="col">Q</th><th scope="col">P,Q</th><th scope="col">P,C,Q</th><th scope="col">Total</th></tr></thead>
             <tbody>
-              <tr>
-                <td>Pointwise &amp; table certs</td>
-                <td><code>a_0</code>, <code>a_21</code>, <code>isFixedPoint_21</code>, <code>map_a_range_66</code>, <code>a_725_eq</code>, <code>not_isInA245214_below_144</code></td>
-                <td><em>(none)</em></td>
-              </tr>
-              <tr>
-                <td>List &amp; power mod</td>
-                <td><code>sumList_append</code>, <code>prime_pow_mod_p</code></td>
-                <td><code>propext</code></td>
-              </tr>
-              <tr>
-                <td>Range sums &amp; lists</td>
-                <td><code>sumRangeBin_eq_sumRangeLinear</code>, <code>a_eq_sumList_properDivisors</code>, <code>tau_eq_length_divisors</code></td>
-                <td><code>propext</code>, <code>Quot.sound</code></td>
-              </tr>
-              <tr>
-                <td>Dominance &amp; parity</td>
-                <td><code>gt_self_of_dvd_le_tau</code>, <code>ne_self_of_even</code>, <code>odd_of_isFixedPoint</code></td>
-                <td><code>propext</code>, <code>Quot.sound</code></td>
-              </tr>
-              <tr>
-                <td>Primes, powers, semiprimes</td>
-                <td><code>isPrime_iff_tau_eq_two</code>, <code>a_of_isPrime</code>, <code>ne_self_of_prime_pow</code>, <code>a_semiprime</code>, <code>semiprime_fixedPoint_iff</code></td>
-                <td><code>propext</code>, <code>Quot.sound</code></td>
-              </tr>
-              <tr>
-                <td>Bounded uniqueness</td>
-                <td><code>fixedPoint_iff_eq_21_upto_150</code></td>
-                <td><code>propext</code>, <code>Quot.sound</code></td>
-              </tr>
-              <tr>
-                <td>Multiples of 3 &amp; &Omega;(<em>n</em>) = 3</td>
-                <td><code>three_dvd_fixedPoint_iff_eq_21</code>, <code>p2q_near_miss_identity</code>, <code>odd_p2q_formula_ne_self</code>, <code>three_prime_moment_ne</code></td>
-                <td><code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code></td>
-              </tr>
-              <tr>
-                <td>Parity, &Omega;(<em>n</em>) &le; 4, &Omega;(<em>n</em>) = 5</td>
-                <td><code>exact_exponent_mod_four_of_isFixedPoint</code>, <code>sharpened_dominance_bound</code>, <code>fixedPoint_eq_21_of_omegaBig_le_four</code>, <code>omegaFive_must_be_squarefree_ge_17</code></td>
-                <td><code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code></td>
-              </tr>
+              <tr><td><code>Basic</code></td><td>19</td><td>1</td><td>0</td><td>23</td><td>6</td><td>49</td></tr>
+              <tr><td><code>Dominance</code></td><td>0</td><td>0</td><td>0</td><td>19</td><td>0</td><td>19</td></tr>
+              <tr><td><code>Families</code></td><td>0</td><td>1</td><td>0</td><td>34</td><td>6</td><td>41</td></tr>
+              <tr><td><code>Parity</code></td><td>2</td><td>2</td><td>0</td><td>9</td><td>19</td><td>32</td></tr>
+              <tr><td><code>OmegaFour</code></td><td>0</td><td>0</td><td>0</td><td>10</td><td>25</td><td>35</td></tr>
+              <tr><td><code>OmegaFive</code></td><td>0</td><td>0</td><td>0</td><td>1</td><td>7</td><td>8</td></tr>
+              <tr><td><code>OmegaSix</code></td><td>0</td><td>0</td><td>0</td><td>0</td><td>16</td><td>16</td></tr>
+              <tr><td><code>TableCerts</code></td><td>41</td><td>0</td><td>0</td><td>2</td><td>0</td><td>43</td></tr>
+              <tr><td>Total</td><td>62</td><td>4</td><td>0</td><td>98</td><td>79</td><td>243</td></tr>
             </tbody>
           </table>
         </div>
+        <h3>Author Contributions and AI Disclosure</h3>
+        <p>Mar Allen P. Sugui developed the Lean formalization and Python verifier with assistance from Gemini 4 Argon and Gemini 4 Hydrogen. GPT-6.2 Astra and GPT-6.1 Terra assisted with the v1.1.0 manuscript revision, comparison of the two editions and release verification. The Lean kernel checks the five- and six-factor classifications directly. Readers can reproduce the independent numerical checks with the Python script in the release archive.</p>
+      </section>
 
-        <h3>References</h3>
+      <section class="paper-section" id="references">
+        <h2>References</h2>
         <ol>
           <li>T. M. Apostol, <em>Introduction to Analytic Number Theory</em>, Undergraduate Texts in Mathematics, Springer-Verlag, New York, 1976.</li>
           <li>D. M. Burton, <em>Elementary Number Theory</em>, Allyn and Bacon, Boston, 1976.</li>
           <li>L. de Moura and S. Ullrich, <em>The Lean 4 theorem prover and programming language</em>, in Automated Deduction &ndash; CADE 28 (A. Platzer and G. Sutcliffe, eds.), Lecture Notes in Comput. Sci. <strong>12699</strong>, Springer, Cham, 2021, pp. 625&ndash;635.</li>
-          <li>Formal Conjectures Contributors (Google DeepMind), <em>Formal Conjectures: A collection of formalized open conjectures in Lean 4</em>, file <code>FormalConjectures/OEIS/245211.lean</code>, <a href="https://github.com/google-deepmind/formal-conjectures">https://github.com/google-deepmind/formal-conjectures</a> (checked November 18, 2026).</li>
+          <li>Formal Conjectures Contributors (Google DeepMind), <em>Formal Conjectures: A collection of formalized open conjectures in Lean 4</em>, <a href="https://github.com/google-deepmind/formal-conjectures/blob/2207c54d0dbe960de591d280f997b195bf3f6e28/FormalConjectures/OEIS/245211.lean">OEIS problem 245211 at revision <code>2207c54</code></a> (checked November 22, 2026).</li>
           <li>M. R. Gabdullin, V. V. Iudelevich, and F. Luca, <em>Numbers of the form k f(k)</em>, Int. J. Number Theory <strong>19</strong> (2023), no. 5, 1191&ndash;1204.</li>
           <li>G. L. Miller, <em>Riemann's hypothesis and tests for primality</em>, J. Comput. System Sci. <strong>13</strong> (1976), no. 3, 300&ndash;317.</li>
           <li>P. Noppakaew and P. Pongsriiam, <em>Product of some polynomials and arithmetic functions</em>, J. Integer Seq. <strong>26</strong> (2023), Article 23.9.1.</li>
-          <li>OEIS Foundation Inc., <em>The On-Line Encyclopedia of Integer Sequences</em>, Entry <a href="https://oeis.org/A000005">A000005</a>: <em>d</em>(<em>n</em>) (also called &tau;(<em>n</em>) or &sigma;<sub>0</sub>(<em>n</em>)), the number of divisors of <em>n</em>, authored by N. J. A. Sloane (checked November 19, 2026).</li>
-          <li>OEIS Foundation Inc., <em>The On-Line Encyclopedia of Integer Sequences</em>, Entry <a href="https://oeis.org/A000203">A000203</a>: <em>a</em>(<em>n</em>) = &sigma;(<em>n</em>), the sum of the divisors of <em>n</em>, authored by N. J. A. Sloane (checked November 19, 2026).</li>
-          <li>OEIS Foundation Inc., <em>The On-Line Encyclopedia of Integer Sequences</em>, Entry <a href="https://oeis.org/A001222">A001222</a>: Number of prime divisors of <em>n</em> counted with multiplicity (&Omega;(<em>n</em>)), authored by N. J. A. Sloane (checked November 19, 2026).</li>
-          <li>OEIS Foundation Inc., <em>The On-Line Encyclopedia of Integer Sequences</em>, Entry <a href="https://oeis.org/A038040">A038040</a>: <em>a</em>(<em>n</em>) = <em>n</em> &middot; <em>d</em>(<em>n</em>), where <em>d</em>(<em>n</em>) is the number of divisors of <em>n</em> (checked November 18, 2026).</li>
-          <li>OEIS Foundation Inc., <em>The On-Line Encyclopedia of Integer Sequences</em>, Entry <a href="https://oeis.org/A060640">A060640</a>: <em>a</em>(<em>n</em>) = &sum;<sub><em>d</em> | <em>n</em></sub> <em>d</em> &middot; &tau;(<em>d</em>) (checked November 18, 2026).</li>
-          <li>OEIS Foundation Inc., <em>The On-Line Encyclopedia of Integer Sequences</em>, Entry <a href="https://oeis.org/A245211">A245211</a>: <em>a</em>(<em>n</em>) = &sum;<sub><em>d</em> &lt; <em>n</em>, <em>d</em> | <em>n</em></sub> <em>d</em> &middot; &tau;(<em>d</em>), authored by J. Krizek (July 23, 2014), including <a href="https://oeis.org/A245211/b245211.txt">b245211.txt</a> (J. K. Andersen, August 13, 2014) (checked November 18, 2026).</li>
-          <li>OEIS Foundation Inc., <em>The On-Line Encyclopedia of Integer Sequences</em>, Entry <a href="https://oeis.org/A245212">A245212</a>: <em>a</em>(<em>n</em>) = <em>n</em> &middot; &tau;(<em>n</em>) &minus; &sum;<sub><em>d</em> &lt; <em>n</em>, <em>d</em> | <em>n</em></sub> <em>d</em> &middot; &tau;(<em>d</em>), authored by J. Krizek (July 23, 2014) (checked November 18, 2026).</li>
-          <li>OEIS Foundation Inc., <em>The On-Line Encyclopedia of Integer Sequences</em>, Entry <a href="https://oeis.org/A245213">A245213</a>: Numbers <em>n</em> such that A245212(<em>n</em>) &lt; <em>n</em>, authored by J. Krizek (July 23, 2014) (checked November 18, 2026).</li>
-          <li>OEIS Foundation Inc., <em>The On-Line Encyclopedia of Integer Sequences</em>, Entry <a href="https://oeis.org/A245214">A245214</a>: Numbers <em>n</em> such that A245212(<em>n</em>) &lt; 0, authored by J. Krizek (July 23, 2014) (checked November 18, 2026).</li>
+          <li>OEIS Foundation Inc., <em>The On-Line Encyclopedia of Integer Sequences</em>, Entry <a href="https://oeis.org/A000005">A000005</a>: <em>d</em>(<em>n</em>) (also called &tau;(<em>n</em>) or &sigma;<sub>0</sub>(<em>n</em>)), the number of divisors of <em>n</em>, authored by N. J. A. Sloane (checked November 22, 2026).</li>
+          <li>OEIS Foundation Inc., <em>The On-Line Encyclopedia of Integer Sequences</em>, Entry <a href="https://oeis.org/A000203">A000203</a>: <em>a</em>(<em>n</em>) = &sigma;(<em>n</em>), the sum of the divisors of <em>n</em>, authored by N. J. A. Sloane (checked November 22, 2026).</li>
+          <li>OEIS Foundation Inc., <em>The On-Line Encyclopedia of Integer Sequences</em>, Entry <a href="https://oeis.org/A001222">A001222</a>: Number of prime divisors of <em>n</em> counted with multiplicity (&Omega;(<em>n</em>)), authored by N. J. A. Sloane (checked November 22, 2026).</li>
+          <li>OEIS Foundation Inc., <em>The On-Line Encyclopedia of Integer Sequences</em>, Entry <a href="https://oeis.org/A038040">A038040</a>: <em>a</em>(<em>n</em>) = <em>n</em> &middot; <em>d</em>(<em>n</em>), where <em>d</em>(<em>n</em>) is the number of divisors of <em>n</em> (checked November 22, 2026).</li>
+          <li>OEIS Foundation Inc., <em>The On-Line Encyclopedia of Integer Sequences</em>, Entry <a href="https://oeis.org/A060640">A060640</a>: <em>a</em>(<em>n</em>) = &sum;<sub><em>d</em> | <em>n</em></sub> <em>d</em> &middot; &tau;(<em>d</em>) (checked November 22, 2026).</li>
+          <li>OEIS Foundation Inc., <em>The On-Line Encyclopedia of Integer Sequences</em>, Entry <a href="https://oeis.org/A245211">A245211</a>: <em>a</em>(<em>n</em>) = &sum;<sub><em>d</em> &lt; <em>n</em>, <em>d</em> | <em>n</em></sub> <em>d</em> &middot; &tau;(<em>d</em>), authored by J. Krizek (July 23, 2014), including <a href="https://oeis.org/A245211/b245211.txt">b245211.txt</a> (J. K. Andersen) (checked November 22, 2026).</li>
+          <li>OEIS Foundation Inc., <em>The On-Line Encyclopedia of Integer Sequences</em>, Entry <a href="https://oeis.org/A245212">A245212</a>: <em>a</em>(<em>n</em>) = <em>n</em> &middot; &tau;(<em>n</em>) &minus; &sum;<sub><em>d</em> &lt; <em>n</em>, <em>d</em> | <em>n</em></sub> <em>d</em> &middot; &tau;(<em>d</em>), authored by J. Krizek (July 23, 2014) (checked November 22, 2026).</li>
+          <li>OEIS Foundation Inc., <em>The On-Line Encyclopedia of Integer Sequences</em>, Entry <a href="https://oeis.org/A245213">A245213</a>: Numbers <em>n</em> such that A245212(<em>n</em>) &lt; <em>n</em>, authored by J. Krizek (July 23, 2014) (checked November 22, 2026).</li>
+          <li>OEIS Foundation Inc., <em>The On-Line Encyclopedia of Integer Sequences</em>, Entry <a href="https://oeis.org/A245214">A245214</a>: Numbers <em>n</em> such that A245212(<em>n</em>) &lt; 0, authored by J. Krizek (July 23, 2014) (checked November 22, 2026).</li>
           <li>M. O. Rabin, <em>Probabilistic algorithm for testing primality</em>, J. Number Theory <strong>12</strong> (1980), no. 1, 128&ndash;138.</li>
           <li>J. P. Sorenson and J. Webster, <em>Strong pseudoprimes to twelve prime bases</em>, Math. Comp. <strong>86</strong> (2017), no. 304, 985&ndash;1003.</li>
           <li>J. J. Tattersall, <em>Elementary Number Theory in Nine Chapters</em>, Cambridge Univ. Press, Cambridge, 1999.</li>
@@ -657,11 +603,6 @@ Build completed successfully (9 jobs).</code></pre>
       </section>
     </main>
 
-    <footer class="paper-footer">
-      <p>
-        Mar Allen P. Sugui developed the Lean 4.35.0 formalization in <code>lean/oeis-a245211/</code> and the Python verification and Diophantine analysis script in <code>solver/a245211_search.py</code> with the assistance of the AI models Gemini 4 Argon and Gemini 4 Hydrogen (<a href="https://mariyaholic.github.io/">https://mariyaholic.github.io/</a> &middot; <a href="https://github.com/mariyaholic">https://github.com/mariyaholic</a>). The accompanying source archive bundles the Lean 4.35.0 project, verifier script, and paper sources for standalone kernel verification. The HTML edition uses system serif/sans/mono stacks styled with a dedicated print and screen CSS stylesheet featuring semantic heading hierarchy, <code>scope="col"</code> table headers, tabular numerals, and WCAG 2.2 AA contrast (&ge; 4.5:1) across its print, warm, and night display modes. The companion PDF (<code>oeis-a245211.pdf</code>) is compiled with <code>pdflatex</code> (<code>amsart.cls</code>) using Latin Modern and AMS Type 1 fonts subset-embedded in the file; we checked <code>oeis-a245211.pdf</code> with <code>pdfinfo</code>, which outputs <code>Tagged: no</code>, because standard <code>pdflatex</code> output is untagged and has not been validated for PDF/UA.
-      </p>
-    </footer>
   </div>
 
   <script>

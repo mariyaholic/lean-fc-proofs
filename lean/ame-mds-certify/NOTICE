@@ -1,0 +1,12 @@
+Formal Certification of Five 2026 Absolutely Maximally Entangled Stabilizer Tableaux in Lean 4
+Copyright 2026 Mar Allen P. Sugui
+https://mariyaholic.github.io/
+
+The Lean formalization and accompanying original verification and packaging
+code are available under the Apache License, Version 2.0. The manuscript
+is available under the Creative Commons Attribution 4.0 International License.
+https://creativecommons.org/licenses/by/4.0/
+
+The three systematic generators and the two one-party projections are
+from Samuel Bevins and Yunus Bidav, arXiv:2608.05781v2.
+https://arxiv.org/abs/2608.05781v2

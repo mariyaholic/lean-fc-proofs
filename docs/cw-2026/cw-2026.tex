@@ -1,0 +1,234 @@
+\documentclass[11pt,reqno]{amsart}
+
+\IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
+\usepackage[utf8]{inputenc}
+\usepackage[expansion=false]{microtype}
+\usepackage[a4paper,margin=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{placeins}
+\raggedbottom
+\setlength{\emergencystretch}{2em}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks,pdftitle={Formal Certification of 2026 Circulant Weighing Matrix Existence and Nonexistence Claims in Lean 4},pdfauthor={Mar Allen P. Sugui}]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newcommand{\leanid}[1]{\texttt{\upshape\def\_{\char95\relax}#1}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\CW}{\operatorname{CW}}
+
+\title[2026 Circulant Weighing Matrix Certificates in Lean 4]{Formal Certification of 2026 Circulant Weighing Matrix Existence and Nonexistence Claims in Lean 4}
+\author[M.~A.~P.~Sugui]{Mar Allen P. Sugui}
+\urladdr{https://mariyaholic.github.io/}
+\date{November 24, 2026}
+\subjclass[2020]{Primary 05B20, 68V20; Secondary 05B10}
+\keywords{Circulant weighing matrices, numerical multipliers, cyclic autocorrelation, Kronecker substitution, formal verification, Lean 4}
+
+\begin{document}
+
+\begin{abstract}
+We certify 2026 circulant weighing matrix claims from the La Jolla repository in Lean 4.35.0. For existence, we verify all 39 stored proper matrices across 36 order--weight pairs using Kronecker-packed cyclic autocorrelation with GMP integer arithmetic. For nonexistence, we prove the prime-power multiplier theorem by Frobenius divisibility lifting in the integral cyclic group ring. We certify 118 August cases by multiplier-orbit counts and exclude order 858 at weight 361 by parity contraction, for a total of 119 of the 124 claims in the nonexistence inventory. We independently check the contractions to the two- and six-element quotients for order 858 in Python. Five September claims await Lean certification, including a claim about proper matrices at order 969 and weight 49.
+\end{abstract}
+
+\maketitle
+
+\section{Circulant Weighing Matrices and Source Data}\label{sec:source}
+
+A circulant weighing matrix of order $n>0$ and weight $k$, denoted $\CW(n,k)$, has entries in $\{-1,0,1\}$ and satisfies $WW^{\mathsf T}=kI_n$. Its first row $a\colon C_n\to\{-1,0,1\}$, where $C_n=\Z/n\Z$, determines all entries by $W_{ij}=a(j-i)$. Thus its periodic autocorrelation satisfies
+\begin{equation}\label{eq:corr}
+ R_a(d)=\sum_{i\in C_n}a(i)a(i+d)=
+ \begin{cases}
+ k & d=0,\\
+ 0 & d\ne0.
+ \end{cases}
+\end{equation}
+We call a row proper if its nonzero support lies in no coset of a proper subgroup of $C_n$. Equivalently, for each divisor $d>1$ of $n$, its support meets more than one residue class modulo $d$. A row fails this condition exactly when it is a translate of a row inflated from a smaller order \cite{ArasuGordonZhang,Gordon}.
+
+Strassler tabulated known results for orders through 200 and weights through 100 \cite{Strassler}. Gordon records subsequent constructions and exclusions in the La Jolla repository \cite{Gordon}. We use the pinned revision \leanid{a0b0e52}, where a key $\CW(n,s)$ corresponds to weight $k=s^2$. We use $\CW(n,k)$ throughout the paper. We verify the stored supports for all 36 selected existence pairs. The nonexistence inventory contains 118 August and six September entries marked \texttt{No}. We use Lean to certify the arguments for 119 of those entries.
+
+\section{Existence Certificates}
+
+We define \leanid{CwCertify.IsCW} on lists of positive and negative positions by requiring valid bounds, disjointness, no repetitions, the correct total size and the periodic correlations in \eqref{eq:corr}. We prove the corresponding row Gram identity in \leanid{rowDot\_identity} and define \leanid{ProperSupport} by the residue-class condition from Section~\ref{sec:source}.
+
+For the correlation check, put $w=\lfloor\log_2(n+k+2)\rfloor+1$, $B=2^w$ and $M=B^n-1$. Evaluate the signed row polynomial $A(X)=\sum_{i=0}^{n-1}a(i)X^i$ and its reversal at $B$, representing the reversed monomial at $i$ by $B^{n-i}$. We evaluate all cyclic correlations together with one GMP-backed integer multiplication and a modular reduction. In \leanid{correlation\_product}, we prove
+\[
+ A(B)\sum_{i=0}^{n-1} a(i)B^{n-i}
+   \equiv \sum_{d=0}^{n-1} R_a(d) B^d \pmod{M}.
+\]
+For the error coefficients $e_d=R_a(d)-k\mathbf{1}_{d=0}$, we have $|e_d|\le n+k<B-1$. Hence $|\sum_d e_d B^d|<B^n-1$. If the packed error is zero modulo $M$, the integer sum is zero. By reducing modulo $B$ and inducting on the coefficient list, we show that every $e_d$ is zero. We formalize this decoding in \leanid{evalCoeffs\_mod\_zero} and \leanid{checkCorrelation\_sound}, then combine it with the support check in \leanid{checkCW\_sound}.
+
+\begin{theorem}
+At each of the 36 pairs in Table~\ref{tab:exist}, there exists a proper circulant weighing matrix (\leanid{CwCertify.all2026}). We certify all 39 stored representatives in individual witness modules, four for $\CW(182,81)$ and one for each other pair.
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\caption{Existence pairs and stored representatives certified in Lean.}
+\label{tab:exist}
+\small
+\begin{tabular}{@{}r>{\raggedright\arraybackslash}p{9.7cm}rr@{}}
+\toprule
+Weight & Orders & Pairs & Rows\\
+\midrule
+16  & 98, 196, 294, 392, 490, 588, 686, 784, 882, 980 & 10 & 10\\
+36  & 338, 676 & 2 & 2\\
+64  & 146, 294, 378, 588, 756, 882 & 6 & 6\\
+81  & 182 & 1 & 4\\
+100 & 396, 594, 726, 792, 990 & 5 & 5\\
+121 & 133, 665 & 2 & 2\\
+144 & 672 & 1 & 1\\
+169 & 183, 549 & 2 & 2\\
+196 & 342, 522 & 2 & 2\\
+256 & 341, 682, 819 & 3 & 3\\
+289 & 307 & 1 & 1\\
+361 & 381 & 1 & 1\\
+\midrule
+Total & & 36 & 39\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{The Prime-Power Multiplier Theorem}
+
+The signed first row defines an element $A\in\Z[C_n]$. Let $A^*$ reverse the indices. By \eqref{eq:corr}, we have $AA^*=k\cdot1$. Applying augmentation, we obtain $(\sum_i a(i))^2=k$. If $k=s^2$, then up to a global sign the numbers of positive and negative entries are $(s^2+s)/2$ and $(s^2-s)/2$.
+
+Multiplier results for circulant weighing matrices appear in Arasu and Seberry \cite{ArasuSeberry} and in the form used here in Arasu, Gordon and Zhang \cite[Theorem~2.4]{ArasuGordonZhang}. Lander and McFarland--Rice give related results for difference sets \cite{Lander,McFarlandRice}.
+
+\begin{theorem}
+Let $p$ be prime with $\gcd(p,n)=1$. For any row of a $\CW(n,p^e)$ there is a $u\in C_n$ such that $a(pi+u)=a(i)$ for all $i\in C_n$. If the weight is $p^{2r}$, there is a $w\in C_n$ such that $a(pi+w)=a(i+w)$ for all $i\in C_n$. The Lean theorems are \leanid{prime\_power\_multiplier} and \leanid{prime\_power\_multiplier\_fixed\_translate}.
+\end{theorem}
+
+In Lean, the automorphism $F$ of the group ring induced by multiplication by $p$ has finite order and satisfies $F(A)\equiv A^p\pmod p$. Let $h$ be a period of $F$. The product over the $h$ iterates of $F(A)A^*$ telescopes to $p^{eh}$. If $F(A)A^*=p^m C$ for $m<e$, the product over the iterates of $C$ is therefore divisible by $p$. Modulo $p$, this product equals $C^{1+p+\cdots+p^{h-1}}$. Since $F$ is bijective and agrees with the $p$-power map modulo $p$, this quotient ring has no nonzero nilpotents. Thus $p$ divides $C$. In \leanid{frobenius\_divisibility\_lift}, we iterate this step to obtain $p^e\mid F(A)A^*$. The integral quotient $D=F(A)A^*/p^e$ satisfies $DD^*=1$. Its identity coefficient is the sum of the squares of the coefficients of $D$, so $D$ is a signed monomial. From $p^e DA=F(A)A^*A=p^eF(A)$, cancellation gives the shift relation $F(A)=DA$. The nonzero augmentation of $A$ forces the monomial sign to be positive.
+
+For square weight $p^{2r}$, write $S=\sum_i a(i)$ and $H=\sum_i i\,a(i)$ in $C_n$. Reindexing the first moment gives $pH+uS=H$. Since $S=\pm p^r$ is a unit modulo $n$, the choice $w=HS^{-1}$ satisfies $pw+u=w$. Translating by $w$ gives the asserted multiplier invariance.
+
+\section{Nonexistence Certificates}
+
+\subsection{August multiplier-orbit cases}
+A multiplier-invariant row is constant on each orbit of $i\mapsto pi$. For an orbit of length $\ell$, assigning its sign contributes $(\ell,0)$, $(0,\ell)$ or $(0,0)$ to the positive and negative counts. In Lean we verify that the supplied closed walks partition the indices. In \leanid{signedTable\_complete}, we prove that for each attainable pair $(u,v)$, the bit at $uL+v$ is set in the dynamic-programming table of stride $L$. We start with the bit for $(0,0)$ and take the bitwise union of the existing table and its shifts by $\ell L$ and $\ell$. If the target bit is zero, the requisite disjoint orbit selections are impossible. We certify all 118 August exclusions this way, including weight 256 with $p=2$ and $e=8$.
+
+\subsection{Order 858 and weight 361}
+Multiplication by 19 preserves parity in $C_{858}$. Each parity class carries the multiplier permutation on $C_{429}$ via $x\mapsto 2x$ or $x\mapsto 2x+429$. Twisting the normalized row by $(-1)^i$ preserves the weighing identity. If $E$ and $O$ are the sums in the two parity classes, then $(E+O)^2=(E-O)^2=361$, so one class has sum zero. After a global sign choice, the total positive and negative counts are 190 and 171. A class with equal counts $(t,t)$ leaves $(190-t,171-t)$ for the other class. In Lean we check all $0\le t\le171$ and exclude each pair of assignments.
+
+We use this $C_2$ parity contraction in \leanid{noCW\_858\_361}. Gordon's September database entry describes a $C_6$ contraction \cite{Gordon}. We independently check both quotients in Python.
+
+\begin{table}[htbp]
+\centering
+\caption{Nonexistence claims certified in Lean, grouped by weight.}
+\label{tab:nonexist}
+\begin{tabular}{@{}rrr@{}}
+\toprule
+Weight & August orbit cases & September contraction cases\\
+\midrule
+121 & 2 & 0\\
+169 & 27 & 0\\
+256 & 3 & 0\\
+289 & 41 & 0\\
+361 & 45 & 1\\
+\midrule
+Total & 118 & 1\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}
+For each $(n,s,p)$ in \leanid{certified2026}, no row $a$ satisfies $\operatorname{IsCW}(n,s^2,a)$. We prove this in \leanid{all\_certified\_2026}. In \leanid{certified2026\_count} and \leanid{certified2026\_distinct}, we verify that this list contains 119 distinct order--weight pairs (Table~\ref{tab:nonexist}).
+\end{theorem}
+
+\FloatBarrier
+\subsection{September claims awaiting Lean certification}
+The five remaining exhaustive-search claims concern
+\[
+ (969,49),\quad (595,121),\quad (805,121),\quad (594,169),\quad (783,361).
+\]
+The claim at $(969,49)$ is the nonexistence of a proper matrix. In Python we check an imprimitive witness inflated from $\CW(57,49)$ and reproduce quotient exclusions for $(805,121)$ via $C_5$ and $(783,361)$ via $C_3$. After the selected quotient checks, candidates remain at $(595,121)$ and $(594,169)$. All five claims remain open for Lean certification.
+
+\section{Refutations and Reproduction}
+
+In the existence package we give 25 public declarations in \leanid{Refutations.lean} for zero order, out-of-range or repeated positions, overlapping supports, incorrect weight, failed diagonal or off-diagonal correlation and support in one residue class. In four of the seven theorems in the nonexistence package's \leanid{Refutations.lean}, we verify valid partitions with attainable signed counts at $(7,4)$, $(13,9)$, $(21,16)$ and $(31,25)$. In the other three, we reject a repeated walk, exhibit a collision for multiplication by $2$ modulo $6$, and reject overlapping walks for that noncoprime multiplier.
+
+\begin{table}[htbp]
+\centering
+\caption{Lean module and public theorem inventories.}
+\label{tab:modules}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Library & Modules & Generated witness or orbit modules & Public theorems\\
+\midrule
+\leanid{CwCertify} & 47 & 39 & 200\\
+\leanid{CwNonexistCertify} & 35 & 20 & 310\\
+\bottomrule
+\end{tabular}
+\end{table}
+\FloatBarrier
+
+We use Lean 4.35.0 and its bundled libraries \cite{Lean4}. In Table~\ref{tab:modules}, we count root modules and their imports within each package. The existence package also contains \leanid{bench/Compare.lean}, a benchmark outside the library with no public theorems. With the audit scripts, we run \leanid{\#print axioms} for every public theorem and lemma. The observed dependency set in each library is contained in \leanid{propext}, \leanid{Classical.choice} and \leanid{Quot.sound}. We use \leanid{decide +kernel} for closed certificate computations.
+
+The release archive includes both Lean libraries, the pinned dataset and case inventory, the paper, the audits and the independent Python verifiers. Run \leanid{lake clean} and \leanid{lake build -{}-wfail} in each package. From the archive root, run the independent checks and audits.
+
+\begin{verbatim}
+python3 solver/verify_cw_2026.py --cwm-json data/cwm.json --check
+python3 solver/verify_cw_nonexist.py
+python3 scripts/audit_cw_2026.py
+python3 scripts/audit_cw_nonexist.py
+\end{verbatim}
+
+In the Python existence check, we verify the pinned input hashes \cite{Gordon}, compute dense dot products and test properness by the gcd of support differences with the order. We also compare the regenerated modules with the release sources. In the Python nonexistence check, we recompute the 118 orbit partitions and check all 316 affine shift classes in the August inventory, as well as the September calculations described above.
+
+\subsection*{Data and Licensing}
+Daniel M. Gordon's dataset and the data derived from it are available under CC BY 4.0 \cite{Gordon}. The paper is available under the same license and the Lean code and Python tools under Apache 2.0.
+
+\subsection*{Author Contributions and AI Disclosure}
+Mar Allen P. Sugui designed and directed the Lean 4.35.0 formalizations (\leanid{lean/cw-2026-certify/} and \leanid{lean/cw-2026-nonexist/}), Python verification scripts, and manuscript preparation with assistance from AI coding and auditing models (Gemini, GPT-6.2, and GPT-6.1). Every definition and theorem in \leanid{CwCertify} and \leanid{CwNonexistCertify} is checked from scratch in Lean 4.35.0 without external packages or trust overrides, and readers can reproduce the independent checks with the bundled Python scripts.
+
+\FloatBarrier
+\begin{thebibliography}{9}
+\bibitem{ArasuGordonZhang}
+K.~T. Arasu, D.~M. Gordon, and Y. Zhang,
+\emph{New nonexistence results on circulant weighing matrices},
+Cryptogr. Commun. \textbf{13} (2021), no.~5, 775--789.
+\href{https://doi.org/10.1007/s12095-021-00492-0}{doi:10.1007/s12095-021-00492-0}
+
+\bibitem{ArasuSeberry}
+K.~T. Arasu and J. Seberry,
+\emph{On circulant weighing matrices},
+Australas. J. Combin. \textbf{17} (1998), 21--37.
+\href{https://corescholar.libraries.wright.edu/math/569/}{Institutional repository}.
+
+\bibitem{Lean4}
+L. de Moura and S. Ullrich,
+\emph{The Lean 4 theorem prover and programming language},
+in Automated Deduction -- CADE 28 (A. Platzer and G. Sutcliffe, eds.),
+Lecture Notes in Comput. Sci. \textbf{12699}, Springer, Cham, 2021, pp. 625--635.
+\href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}
+
+\bibitem{Gordon}
+D.~M. Gordon,
+\emph{La Jolla Circulant Weighing Matrices Repository},
+\href{https://github.com/dmgordo/circulant-weighing-matrices}{GitHub repository},
+\href{https://raw.githubusercontent.com/dmgordo/circulant-weighing-matrices/a0b0e52c720bf9719941e4ab129728f067107cf8/cwm.json}{\leanid{cwm.json} at revision \leanid{a0b0e52}}.
+
+\bibitem{Lander}
+E.~S. Lander,
+\emph{Multiplier theorems},
+in Symmetric Designs: An Algebraic Approach,
+Cambridge University Press, Cambridge, 1983, pp. 188--222.
+\href{https://doi.org/10.1017/CBO9780511662164.006}{doi:10.1017/CBO9780511662164.006}
+
+\bibitem{McFarlandRice}
+R.~L. McFarland and B.~F. Rice,
+\emph{Translates and multipliers of abelian difference sets},
+Proc. Amer. Math. Soc. \textbf{68} (1978), no.~3, 375--379.
+\href{https://doi.org/10.1090/S0002-9939-1978-0462976-4}{doi:10.1090/S0002-9939-1978-0462976-4}
+
+\bibitem{Strassler}
+Y. Strassler,
+\emph{The Classification of Circulant Weighing Matrices of Weight 9},
+Ph.D. thesis, Bar-Ilan University, Ramat-Gan, 1997.
+\href{https://u.cs.biu.ac.il/~radin/students.htm}{Advisor's thesis list}.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,30 @@
+{
+  "title": "Formal Certification of Rational-Matrix Reductions and Uniform Certificate Blocks for Three Copies of the Werner State in Lean 4",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-11-24",
+  "creators": [
+    {
+      "name": "Sugui, Mar Allen P."
+    }
+  ],
+  "description": "This Lean 4.35.0 package proves conditional threshold and sharp-curve reductions for the rational three-copy Werner form, checks explicit witnesses in dimensions three and four, and derives the dimension-uniform 37/80 bound from dyad diagonal inequalities and evaluated frame certificates. Lean verifies 243 rational Gram decompositions and a coefficient identity outside the orthogonality ideal using 2,600 packed orbit rows. Python replays the exact positive-definiteness test for all 343 leading blocks of the upstream certificate. The all-copy NPT bound-entanglement question remains open.",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "keywords": [
+    "Werner states",
+    "quantum distillation",
+    "negative partial transpose",
+    "Gram certificates",
+    "Lean 4"
+  ],
+  "notes": "The manuscript uses CC BY 4.0. The Lean package and local verification scripts use Apache 2.0. The archive includes attribution and license terms for the MIT upstream verification code and CC BY 4.0 certificate data.",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/physical-superintelligence/oqp-batch-2026/tree/7049357c42a8fe85262da08fdc10d57b4d9e67a0/oqp02-three-copy-werner",
+      "relation": "references",
+      "scheme": "url"
+    }
+  ],
+  "version": "0.1.0"
+}

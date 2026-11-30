@@ -1,0 +1,163 @@
+\documentclass[11pt,reqno]{amsart}
+
+\IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
+% Map the enlarged math parentheses to their ordinary Unicode characters.
+\pdfglyphtounicode{parenleftbig}{0028}
+\pdfglyphtounicode{parenrightbig}{0029}
+\usepackage[utf8]{inputenc}
+\usepackage[expansion=false]{microtype}
+\usepackage[a4paper,margin=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{placeins}
+\raggedbottom
+\setlength{\emergencystretch}{2em}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks,
+  pdftitle={A Kernel-Verified Rational Step-Function Upper Bound for the Sidon Autoconvolution Constant C1a in Lean 4},
+  pdfauthor={Mar Allen P. Sugui}]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newcommand{\leanid}[1]{\texttt{\upshape\def\_{\char95\relax\allowbreak}#1}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+
+\title[The Sidon Autoconvolution Constant in Lean 4]{A Kernel-Verified Rational Step-Function Upper Bound for the Sidon Autoconvolution Constant $C_{1a}$ in Lean 4}
+\author[M.~A.~P.~Sugui]{Mar Allen P. Sugui}
+\urladdr{https://mariyaholic.github.io/}
+\date{November 24, 2026}
+\subjclass[2020]{Primary 42A85, 68V20; Secondary 11B83}
+\keywords{Autoconvolution, Sidon sets, integer packing, Lean 4, formal verification}
+
+\begin{document}
+
+\begin{abstract}\raggedright
+We verify an asymmetric nonnegative integer step function with $65{,}536$ bins on $[-1/4,1/4]$ in Lean 4.35.0. The normalized autoconvolution has exact supremum $\frac{161356128776814592}{107374188298240081}$. This is approximately $1.502745970276$, below $1.50275$ and the comparison numbers $1.5028628587$ and $1.5029$. We compute the discrete coefficients by Kronecker substitution and check them in parallel within a packed integer using lane guard bits. We verify the coefficients using a GMP-backed natural-number square evaluated by \leanid{decide +kernel} and prove the piecewise affine formula over rational shifts from interval lengths. In \leanid{universal\_step\_bound}, we prove an upper bound for every rational constant valid for the specified class of integer step functions. We give the real-variable implication and identify the integration and supremum lemmas needed to connect the certificate to the Mathlib statement.
+\end{abstract}
+
+\maketitle
+
+\section{The autoconvolution inequality}
+
+The Sidon autoconvolution constant $C_{1a}$ is the largest constant $C$ for which
+\begin{equation}\label{eq:real}
+  C\left(\int_{-1/4}^{1/4} f(x)\,dx\right)^2
+  \ \le\ \sup_{|t|\le 1/2}\int_{\R} f(x) f(t-x)\,dx
+\end{equation}
+for every nonnegative $f\in L^2(\R)$. This is the normalization used in Formal Conjectures \cite{FC}. Bounds for this inequality inform the study of generalized Sidon sets \cite{MV,Tomar}. For an upper bound it suffices to substitute one function of positive mass supported on $[-1/4,1/4]$ and bound its normalized peak.
+
+We quantize the $65{,}536$ rational heights published by Atris Labs \cite{Atris} and verify the resulting integer heights in Lean 4.35.0 \cite{Lean}. The exact ratio strictly improves on the two comparison numbers $1.5029$ and $1.5028628587$ used by Formal Conjectures for earlier work by Yuksekgonul et al.\ and Together AI, respectively \cite{FC,Together,TTT}. Atris Labs reports a smaller ratio for its unrounded data \cite{Atris}. Cumes subsequently reports a construction with ratio $1.50266484\ldots$ \cite{Cumes}. On the lower side, Tomar proves $C_{1a}\ge 1.337$ \cite{Tomar}. The lower and upper bounds leave a gap, and the exact value remains open.
+
+\section{Integer step functions}
+
+Let $N>0$ and let $a_i\in\N$ for $0\le i<N$, extended by zero beyond that range. Set $h=1/(2N)$, $L_i=-1/4+ih$ and $I_i=[L_i,L_i+h)$. Take $f=\sum_{i=0}^{N-1}a_i\mathbf{1}_{I_i}$, and put $S=\sum_{i=0}^{N-1}a_i>0$. Define
+\[
+  c_m=\sum_{i+j=m}a_i a_j,\qquad t_k=-1/2+kh,
+\]
+where the first sum ranges over $0\le i,j<N$. The overlap of $I_i$ with $t-I_j$ has length
+\[
+  h\,\lambda\bigl((t+1/2)/h-i-j\bigr),
+  \qquad \lambda(u)=\max(0,\min(u,2-u)).
+\]
+The choice of open or closed interval endpoints does not affect this length. Thus the autoconvolution at a real shift equals the sum of these lengths weighted by $a_i a_j$. At knot $t_k$ for $1\le k\le 2N-1$ the sum is $h c_{k-1}$. At $t_0$ and $t_{2N}$ it is zero. On each knot interval, all terms are affine, so each intermediate value is a convex combination of the two adjacent knot values. Writing $M=\max_m c_m$ gives
+\begin{equation}\label{eq:ratio}
+  \frac{\sup_{|t|\le 1/2} (f*f)(t)}
+       {(\int_{\R} f(x)\,dx)^2}
+  =\frac{hM}{(hS)^2}=\frac{2NM}{S^2}.
+\end{equation}
+
+In \leanid{OverlapIntegral.lean}, we define \leanid{pairOverlapIntegral} as the sum of rational overlap lengths. We regroup the sum by diagonals in \leanid{pairOverlapIntegral\_eq\_autoIntegral}.
+
+In \leanid{Interpolation.lean}, we derive the affine formula in \leanid{autoIntegral\_cell}, identify the interior knot coefficients in \leanid{interior\_peak}, and prove the rational upper estimate in \leanid{normalized\_le}. In \leanid{Affine.lean}, we use the parallel ordered-field calculation \leanid{knotPeak\_affine\_le} to bound a single interpolated cell from its endpoint bounds.
+
+\section{Packed integer certificate}
+
+The source heights have denominator $10^{13}$. We round each numerator divided by $10^9$ to the nearest integer, with ties rounded upward, using \leanid{solver/c1a\_search.cpp}. The ratio in \eqref{eq:ratio} is invariant under common positive rescaling. In Table~\ref{tab:witness}, we list the resulting parameters from \leanid{Witness.lean} and \leanid{ConcretePacked.lean}.
+
+\begin{table}[htbp]
+\centering
+\caption{Parameters of the integer witness.}
+\label{tab:witness}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Quantity & Value \\
+\midrule
+Bins $N$ & $65{,}536$ \\
+Largest input height & $666{,}256$ \\
+Sum $S$ & $655{,}360{,}018$ \\
+Convolution coefficients checked & $131{,}071$ \\
+Maximum coefficient $M$ & $4{,}924{,}198{,}265{,}894$ \\
+Coefficient index attaining $M$ & $76{,}024$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Set $B=2^{64}$ and pack the input as $P=\sum_{i=0}^{N-1} a_i B^i$. Squaring and collecting equal powers gives $P^2=\sum_{m=0}^{2N-2} c_m B^m$. The checked estimate $2N(666{,}256)^2<2^{63}$ puts every $c_m$ below the high bit of its lane. In particular, the base-$B$ digits of $P^2$ are the ordinary, carry-free convolution coefficients.
+
+Write $H=B/2$ and $U=\sum_{m=0}^{2N-2}B^m$. Adding $(H-1-M)U$ to $P^2$ sets the high bit of a lane exactly when its coefficient exceeds $M$. The sum within each lane stays below $B$, so the lanes cannot carry into each other. This is a SWAR (SIMD within a register) comparison on a packed natural number. The check is
+\begin{equation}\label{eq:mask}
+  \bigl(P^2+(H-1-M)U\bigr)\mathbin{\&}(HU)=0,
+\end{equation}
+where $\&$ is bitwise AND. We prove the lane test in \leanid{swar\_bound} in \leanid{BulkBound.lean}. In \leanid{CheckedSquare.lean}, we use the digit identity from \leanid{PackedConvolution.lean} to finish the proof of \leanid{witness\_peak}. For the concrete witness, we use \leanid{by decide +kernel} to evaluate natural-number arithmetic, including the GMP-backed square, in Lean's kernel. We assemble the literal data from a balanced tree of packed blocks.
+
+We check the input lanes with the same guard-bit method. Since $B\equiv1\pmod{B-1}$ and the height bound implies $S<B-1$, the residue of $P$ modulo $B-1$ is the exact sum. We prove that the first and last heights differ in \leanid{input\_asymmetric}. We prove $c_m\le M$ at every index in \leanid{input\_convolution\_bound} and verify $c_{76024}=M$ by digit extraction in \leanid{input\_convolution\_attained}.
+
+\section{Lean endpoints and refutations}
+
+\begin{theorem}\label{thm:step}
+Let $C\in\Q$. Suppose that for every integer input as in Section~2 there is a rational shift $t\in[-1/2,1/2]$ at which the rational overlap sum divided by $(hS)^2$ is at least $C$. Then
+\[
+  C\le \frac{161356128776814592}{107374188298240081}.
+\]
+\end{theorem}
+
+Theorem~\ref{thm:step} is \leanid{universal\_step\_bound} in \leanid{SidonC1a.lean}. We assume $N>0$, $S>0$ and zero extension. For the concrete input, we prove equality at $t_{76025}$ in \leanid{witnessRatio\_attained} and the least-upper-bound property over rational shifts in \leanid{witness\_supremum}. The value \leanid{certifiedBound} satisfies
+\[
+  \frac{161356128776814592}{107374188298240081}
+  \ \approx\ 1.502745970276
+  \ <\ 1.50275\ <\ 1.5028628587\ <\ 1.5029.
+\]
+The three strict comparisons with \leanid{certifiedBound} are proved by \leanid{certified\_lt\_150275}, \leanid{certified\_lt\_15028628587}, and \leanid{certified\_lt\_15029}.
+
+In \leanid{Refutations.lean}, we prove in \leanid{zero\_has\_no\_mass} that the zero input cannot meet the positive-mass hypothesis. For every positive constant height and positive bin count, we prove in \leanid{uniform\_ratio\_two} that the central normalized value is $2$ and in \leanid{uniform\_fails\_target} that it exceeds $1.5029$. In \leanid{rejects\_peak\_eight}, we verify that a claimed bound of eight fails the lane test for the single squared height $3^2=9$.
+
+\section{Real formulation and reproduction}
+
+Substituting the witness into \eqref{eq:real} and using \eqref{eq:ratio}, we obtain $C_{1a}\le\leanid{certifiedBound}$ in the real-variable formulation. For a Mathlib proof about \leanid{Constant1a.C1a}, one still needs to embed the step function into $\R$, prove square integrability and the Lebesgue integral identities, and compare suprema over all real shifts. For that comparison one can use the piecewise affine identity and the rational knot where the supremum is attained. A single real witness suffices for the upper bound.
+
+The archive contains the Lean package, the integer heights in \leanid{data/c1a\_witness.txt}, and the Python replay. From \leanid{lean/sidon-c1a}, run \leanid{lake -{}-wfail clean} and \leanid{lake -{}-wfail build} to check the certificate in Lean's kernel. From the archive root run \leanid{python3 scripts/audit\_c1a.py} to enumerate theorem dependencies and \leanid{python3 solver/verify\_c1a.py} to compute the coefficients independently by number-theoretic transforms and Chinese remaindering and compare every coefficient with a separate packed integer square.
+
+\subsection*{Author Contributions and AI Disclosure}
+Mar Allen P. Sugui designed and directed the Lean 4.35.0 formalization (\leanid{lean/sidon-c1a/}), Python verification scripts, and manuscript preparation with assistance from AI coding and auditing models (Gemini, GPT-6.2, and GPT-6.1). Every definition and theorem in \leanid{SidonC1a} is checked from scratch in Lean 4.35.0 without external packages or trust overrides, and readers can reproduce the independent checks with the bundled Python scripts.
+
+\FloatBarrier
+\begin{thebibliography}{9}
+
+\bibitem{Atris}
+Atris Labs, \emph{Atris Labs research records}, \href{https://github.com/atrislabs/records/blob/1fa857a021ddbb4064708daf336758b866f75cb4/1a-sidon-autocorrelation/construction.json}{Sidon autoconvolution construction data}, revision \texttt{1fa857a021dd}, 2026.
+
+\bibitem{Cumes}
+L.~S. Cumes, \emph{A new upper bound for the first autocorrelation inequality and 306 circle-packing records via active-set escape from equioscillating and KKT optima}, \href{https://qwntl.com/paper-new-constructions.html}{Durable Intelligence}, 2026.
+
+\bibitem{Lean}
+L. de Moura and S. Ullrich, \emph{The Lean 4 theorem prover and programming language}, in Automated Deduction -- CADE 28, Lecture Notes in Comput. Sci. \textbf{12699}, Springer, 2021, pp.~625--635. \href{https://doi.org/10.1007/978-3-030-79876-5_37}{DOI}.
+
+\bibitem{FC}
+Formal Conjectures Contributors (Google DeepMind), \emph{Formal Conjectures}, \href{https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/OptimizationConstants/1a.lean}{Optimization Constant 1a}, accessed November 24, 2026.
+
+\bibitem{MV}
+M. Matolcsi and C. Vinuesa, \emph{Improved bounds on the supremum of autoconvolutions}, J. Math. Anal. Appl. \textbf{372} (2010), no.~2, 439--447.e2. \href{https://arxiv.org/abs/0907.1379}{arXiv:0907.1379}.
+
+\bibitem{Together}
+Together AI, \emph{EinsteinArena-new-SOTA}, \href{https://github.com/togethercomputer/EinsteinArena-new-SOTA}{construction data for open math problems}, 2026.
+
+\bibitem{Tomar}
+T.~S. Tomar, \emph{Certified lower bounds for the first and the signed third autocorrelation constants}, \href{https://hexagonmath.org/2611.00395v1}{Hexagon Math preprint}, version 1, 2026.
+
+\bibitem{TTT}
+M. Yuksekgonul et al., \emph{Learning to discover at test time}, \href{https://arxiv.org/abs/2601.16175v2}{arXiv:2601.16175v2}, 2026.
+
+\end{thebibliography}
+\end{document}

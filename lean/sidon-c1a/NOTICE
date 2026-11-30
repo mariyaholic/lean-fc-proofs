@@ -1,0 +1,15 @@
+A Kernel-Verified Rational Step-Function Upper Bound for the Sidon Autoconvolution Constant C1a in Lean 4
+Copyright 2026 Mar Allen P. Sugui
+https://mariyaholic.github.io/
+
+The Lean formalization and accompanying original verification and packaging
+code are available under the Apache License, Version 2.0. The manuscript
+is available under the Creative Commons Attribution 4.0 International License.
+https://creativecommons.org/licenses/by/4.0/
+
+The integer witness uses heights quantized from the Atris Labs construction
+at revision 1fa857a021ddbb4064708daf336758b866f75cb4.
+https://github.com/atrislabs/records/tree/1fa857a021ddbb4064708daf336758b866f75cb4/1a-sidon-autocorrelation
+
+solver/c1a_search.cpp retains its MIT license and the copyright notice
+of Atris Labs, Inc. (2026).

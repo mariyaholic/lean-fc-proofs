@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+title: "Lean 4 Certificates for 2026 Circulant Weighing Matrix Nonexistence Claims"
+message: "Please cite this release if you use the Lean certificates or the independent verifier."
+type: software
+authors:
+  - family-names: "Sugui"
+    given-names: "Mar Allen P."
+    website: "https://mariyaholic.github.io/"
+url: "https://mariyaholic.github.io/"
+license: "Apache-2.0"
+date-released: "2026-11-24"
+version: "0.1.0"
+keywords:
+  - circulant weighing matrices
+  - numerical multipliers
+  - cyclic group rings
+  - Lean 4
+  - formal verification
+abstract: >-
+  This Lean 4.35.0 library proves the prime-power multiplier theorem and
+  certifies 119 of 124 nonexistence claims from the 2026 La Jolla dataset.
+  It proves all 118 August exclusions with multiplier orbits and the
+  September exclusion at order 858 and weight 361 with parity contraction.
+  The theorem all_certified_2026 collects these results. The library includes
+  four positive controls and three negative refutations, along with an
+  independent Python verifier. Five September claims await Lean certification.

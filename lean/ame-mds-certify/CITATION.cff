@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+title: "Formal Certification of Five 2026 Absolutely Maximally Entangled Stabilizer Tableaux in Lean 4"
+message: "Please cite this release if you use its Lean formalization or verifier."
+type: software
+authors:
+  - family-names: "Sugui"
+    given-names: "Mar Allen P."
+    website: "https://mariyaholic.github.io/"
+url: "https://mariyaholic.github.io/"
+license: "Apache-2.0"
+date-released: "2026-11-24"
+version: "0.1.0"
+keywords:
+  - "absolutely maximally entangled states"
+  - "stabilizer codes"
+  - "Hermitian self-duality"
+  - "MDS codes"
+  - "Lean 4"
+abstract: >-
+  Lean 4.35.0 certifies five finite Pauli label tableaux from three
+  Hermitian self-dual MDS generators of Bevins and Bidav,
+  arXiv:2608.05781v2. The theorem all_five_ame_2026 proves joint existence
+  of the tableaux for AME(12,5), AME(18,11), AME(17,11), AME(18,13), and
+  AME(17,13). The length-18 certificates use Hermitian recovery, translation
+  orbits, and determinant checks of orders one through four. The paper
+  describes the remaining formalization in complex Hilbert space.

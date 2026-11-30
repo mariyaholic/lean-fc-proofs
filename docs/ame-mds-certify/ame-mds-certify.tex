@@ -1,0 +1,133 @@
+\documentclass[11pt,reqno]{amsart}
+
+\IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
+% Map the enlarged math parentheses to their ordinary Unicode characters.
+\pdfglyphtounicode{parenleftbig}{0028}
+\pdfglyphtounicode{parenrightbig}{0029}
+\usepackage[utf8]{inputenc}
+\usepackage[expansion=false]{microtype}
+\usepackage[a4paper,margin=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{placeins}
+\raggedbottom
+\setlength{\emergencystretch}{2em}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks,
+  pdftitle={Formal Certification of Five 2026 Absolutely Maximally Entangled Stabilizer Tableaux in Lean 4},
+  pdfauthor={Mar Allen P. Sugui}]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newcommand{\leanid}[1]{\texttt{\upshape\def\_{\char95\relax\allowbreak}#1}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\AME}{\operatorname{AME}}
+\newcommand{\wt}{\operatorname{wt}}
+
+\title[Five AME Stabilizer Tableaux in Lean 4]{Formal Certification of Five 2026 Absolutely Maximally Entangled Stabilizer Tableaux in Lean 4}
+\author[M.~A.~P.~Sugui]{Mar Allen P. Sugui}
+\urladdr{https://mariyaholic.github.io/}
+\date{November 24, 2026}
+\subjclass[2020]{Primary 81P45, 68V20; Secondary 94B05, 81P40}
+\keywords{Absolutely maximally entangled states, stabilizer codes, Hermitian self-duality, maximum distance separable codes, Lean 4}
+
+\begin{document}
+
+\begin{abstract}
+We certify the finite Pauli label tableaux associated with the five absolutely maximally entangled state constructions of Bevins and Bidav in arXiv:2608.05781v2. In the Lean 4.35.0 package, we prove the Hermitian identity and MDS distance for three systematic generators over $\F_{25}$, $\F_{121}$ and $\F_{169}$. For the two length-$18$ codes, Hermitian recovery reduces the check to minors of order at most four. Simultaneous translations by $(\mathbb{Z}/3\mathbb{Z})^2$ leave $14$ row representatives at order four, each with $126$ column selections. We use Cramer's rule \cite{Cramer} to prove that minors with nonzero determinants have trivial left and right kernels. In \leanid{all\_five\_ame\_2026}, we prove joint existence of the three even tableaux and their two specified one-party projections, including commutation, label cardinality, distance and full half-party projections. We describe the remaining formalization from the tableaux to complex state vectors and their reduced density matrices.
+\end{abstract}
+
+\maketitle
+
+\section{AME states and the certified data}
+
+An $\AME(n,p)$ state is a unit vector $\psi$ in $(\C^p)^{\otimes n}$ whose reduced density matrix on every subset of at most $\lfloor n/2\rfloor$ parties is the identity divided by its dimension. For a pure state it suffices to check subsets of size exactly $\lfloor n/2\rfloor$, since further partial traces preserve maximal mixing. Formal Conjectures, Open Quantum Problem 35, asks for the classification of the pairs $(n,p)$ \cite{FC}.
+
+Bevins and Bidav give three systematic generators of Hermitian self-dual maximum distance separable (MDS) codes, with parameters $[12,6,7]_{25}$, $[18,9,10]_{121}$ and $[18,9,10]_{169}$ \cite{Bevins}. They construct the even AME states from these codes and obtain each length-$17$ state by projecting one party of its length-$18$ parent \cite{Ashikhmin,Bevins}. We verify the finite tableaux for these constructions in Lean 4.35.0 \cite{Lean}. For odd prime powers $q\ge3$, Hontarenko and \.{Z}yczkowski construct stabilizer $\AME(2q,q)$, $\AME(2q-1,q)$, $\AME(q+3,q)$, and families at intermediate party counts \cite{Hontarenko}. For the five tableaux here, we use the generators and projections of Bevins and Bidav.
+
+\begin{table}[htbp]
+\centering
+\caption{The five certified tableaux. The distance column is a lower bound on the weight of every nonzero label.}
+\label{tab:tableaux}
+\begin{tabular}{@{}lclll@{}}
+\toprule
+$(n,p)$ & Projected parties & Distance & Tableau & Certificate module \\
+\midrule
+$(12,5)$  & $6$ & $7$  & \leanid{ame\_12\_5}  & \leanid{Cert12\_5.lean} \\
+$(18,11)$ & $9$ & $10$ & \leanid{ame\_18\_11} & \leanid{Cert18\_11.lean} \\
+$(17,11)$ & $8$ & $9$  & \leanid{ame\_17\_11} & \leanid{Cert18\_11.lean} \\
+$(18,13)$ & $9$ & $10$ & \leanid{ame\_18\_13} & \leanid{Cert18\_13.lean} \\
+$(17,13)$ & $8$ & $9$  & \leanid{ame\_17\_13} & \leanid{Cert18\_13.lean} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Finite fields and systematic generators}
+
+In \leanid{FieldExt.lean}, a field element is a pair of residues representing $a+b\tau$ with $\tau^2=\delta$. The pairs $(p,\delta)$ are $(5,3)$, $(11,10)$ and $(13,6)$. In Lean's kernel we verify that each $\delta$ is a nonsquare, that conjugation $(a,b)\mapsto (a,-b)$ agrees with the $p$th-power map, and that the inverse formula holds for each nonzero element. For the printed bases at $p=5,13$, the generator $\alpha$ satisfies $\alpha^2+\alpha+2=0$. Taking $\tau=2\alpha+1$ yields $\tau^2=-7$ and maps a printed element $a+b\alpha$ to $(a-b/2)+(b/2)\tau$. The $p=11$ basis already uses a square root of $-1$.
+
+For a $k\times k$ parity block $A$, let $G=[I_k\mid A]$. The Hermitian row Gram matrix of $G$ is $I_k+AA^\dagger$, where the dagger denotes conjugate transpose. We verify $AA^\dagger=-I_k$ in \leanid{A5\_hermitian}, \leanid{A11\_hermitian} and \leanid{A13\_hermitian}. By the identity block, the code has dimension $k$ in length $2k$. Hermitian orthogonality and this dimension imply self-duality.
+
+For $p=5$ we check each of the $\sum_{s=1}^6 \binom{6}{s}^2=923$ nonempty square minors of $A$ in Lean's kernel. We also check the cofactor product identities in \leanid{Adjugate.lean}. In \leanid{A5\_minorKernels}, we use these results to rule out a nonzero linear combination of selected rows that vanishes on an equal-size column selection. To prove \leanid{A5\_mds}, we apply the full-minor criterion from \leanid{MinorMDS.lean}.
+
+\section{Half-size minors and translation orbits}
+
+For length $18$, we use the identity $AA^\dagger=-I_k$ to reduce the minor orders. Write a codeword as $(u,v)$ with $v=uA$. Then $vA^\dagger=-u$. If $\wt(u)+\wt(v)\le k$, at least one of the two blocks has weight at most $\lfloor k/2\rfloor$. If $u$ has such weight, its support and an equally large subset of the zero coordinates of $v$ give a square minor of $A$ with a left kernel vector. Triviality of that kernel forces $u=0$. If $v$ has small weight, conjugating the recovery equation gives $\bar v A^\top=-\bar u$. The same support argument for the transpose forces $v=0$, and recovery then forces $u=0$. This proves \leanid{halfSize\_mds} in \leanid{HalfMinorMDS.lean}. With $k=9$, orders one through four suffice.
+
+Each length-$18$ block has entries $A_{ij}=K(j-i)$ for a nine-entry kernel $K$ on $(\mathbb{Z}/3\mathbb{Z})^2$. Simultaneous translation preserves the matrix entries. In \leanid{OrbitRows.lean}, we verify a lookup table of row representatives and prove that kernel triviality is preserved by the corresponding row and column translations. For the order-four checks, every nonidentity translation has only cycles of length three, so it fixes no four-element set. There are $\binom{9}{4}/9=14$ row orbits. Testing every $\binom{9}{4}=126$ column selection for each representative gives $1{,}764$ order-four checks per parity block.
+
+In \leanid{SmallDet.lean}, we use Cramer's identities \cite{Cramer} to prove transpose invariance and triviality of the left and right kernels when the determinant is nonzero, for orders one through four. In \leanid{DetBridge.lean}, we verify the specialized order-four test against these determinant formulas. In the two certificate modules, we check the representative rows by \leanid{decide +kernel}, combine the results through \leanid{checked\_halfKernels}, and apply \leanid{halfSize\_mds} to obtain \leanid{A11\_mds} and \leanid{A13\_mds}.
+
+\section{Pauli tableaux and first-party projection}
+
+A phase-free Pauli label assigns one pair of shift and clock exponents to each party. Its symplectic pairing with a second label is the second coordinate of the Hermitian product in the chosen basis. In \leanid{QuantumAME.lean}, we use this identity to prove commutation. The MDS distance implies injectivity of projection onto any $k$ of the $2k$ coordinates, since the difference of two words agreeing there has weight at most $k$. The domain and codomain have the same finite size, so the projections are also surjective. For each even tableau we prove these properties and give an injective parametrization of its additive labels by $k$ field elements, for a total of $p^{2k}$ labels.
+
+In \leanid{EvenTableau.measureFirst}, we keep labels with zero first shift exponent and delete the first site. The first term of the pairing of two surviving labels vanishes. Deletion reduces the weight by at most one. To extend any prescribed labels on $k-1$ remaining sites, use the parent projection on those sites and the first site with zero prescribed first shift. We parametrize the $p^{2k-1}$ labels by the free first clock exponent and $k-1$ selected pairs. We use this construction for the two odd tableaux in Table~\ref{tab:tableaux}.
+
+\begin{theorem}\label{thm:five}
+There exist jointly three even tableaux of types $(p,k)=(5,6),(11,9),(13,9)$ and two odd tableaux of types $(p,k)=(11,8),(13,8)$. Each has additive, commuting labels, the distance and projection guarantees in Table~\ref{tab:tableaux}, and $p^n$ labels for its party count $n$.
+\end{theorem}
+
+In \leanid{AmeMdsCertify.lean}, we prove in \leanid{all\_five\_ame\_2026} that the product of the five tableau types is inhabited.
+
+\section{Refutations and independent verification}
+
+In \leanid{Refutations.lean}, we use the parity block $2I_2$ over $\F_{25}$ in \leanid{hermitian\_does\_not\_imply\_all\_minors} to refute the implication from the Hermitian identity $AA^\dagger=-I_2$ to nonzero minors. The block has zero off-diagonal entries. In \leanid{orthogonal\_does\_not\_imply\_mds}, we verify that its first systematic generator row has weight two, below three. In \leanid{all\_minors\_do\_not\_imply\_hermitian}, we check that the block $[1]$ has a nonzero minor and fails the Hermitian identity. In \leanid{reducible\_extension\_has\_zero\_divisors}, we exhibit two nonzero factors with zero product when the quadratic parameter is $3$ modulo $11$.
+
+The archive contains the Lean package and \leanid{solver/verify\_ame\_mds.py}. For the independent check in Python, we read the pinned v2 TeX source of Bevins and Bidav \cite{Bevins}, compare all matrix entries with the Lean data after basis conversion, and check the row Gram matrices in the printed bases. We use exact Gaussian elimination on every maximal minor of each systematic generator. Including the identity minor, we check $\binom{12}{6}=924$ minors for the length-$12$ generator and $\binom{18}{9}=48{,}620$ for each length-$18$ generator.
+
+From \leanid{lean/ame-mds-certify}, run \leanid{lake -{}-wfail clean} and \leanid{lake -{}-wfail build}. From the archive root, run \leanid{python3 scripts/audit\_ame\_mds.py} to audit the public theorem dependencies and all five tableau definitions. Run \leanid{python3 solver/verify\_ame\_mds.py -{}-tex} with the local path to the v2 \leanid{main.tex}, or omit the flag to fetch the source from arXiv.
+
+\section{Hilbert-space formulation and remaining pairs}
+
+For odd prime local dimension, one can lift each isotropic label space to commuting Pauli operators with consistent phases \cite{Ashikhmin,Hontarenko}. Averaging the $p^n$ operators gives a rank-one projector because the identity is the only term of nonzero trace. When we take the partial trace onto at most $\lfloor n/2\rfloor$ sites, every nonidentity term vanishes because its weight exceeds $\lfloor n/2\rfloor$. The reduced state is therefore maximally mixed.
+
+A formal proof of this argument in the complex state-vector definitions of Formal Conjectures \cite{FC} remains to be supplied. We prove in Lean the label properties required by this construction. The general classification also remains open. For example, Formal Conjectures lists $(12,6)$ and $(12,10)$ as open existence questions \cite{FC}.
+
+\subsection*{Author Contributions and AI Disclosure}
+Mar Allen P. Sugui designed and directed the Lean 4.35.0 formalization (\leanid{lean/ame-mds-certify/}), Python verification scripts, and manuscript preparation with assistance from AI coding and auditing models (Gemini, GPT-6.2, and GPT-6.1). Every definition and theorem in \leanid{AmeMdsCertify} is checked from scratch in Lean 4.35.0 without external packages or trust overrides, and readers can reproduce the independent checks with the bundled Python scripts.
+
+\FloatBarrier
+\begin{thebibliography}{9}
+
+\bibitem{Ashikhmin}
+A. Ashikhmin and E. Knill, \emph{Nonbinary quantum stabilizer codes}, IEEE Trans. Inform. Theory \textbf{47} (2001), no.~7, 3065--3072. \href{https://arxiv.org/abs/quant-ph/0005008}{arXiv:quant-ph/0005008}.
+
+\bibitem{Bevins}
+S. Bevins and Y. Bidav, \emph{Symmetry-guided constructions of absolutely maximally entangled states in five open cases}, \href{https://arxiv.org/abs/2608.05781v2}{arXiv:2608.05781v2}, 2026.
+
+\bibitem{Cramer}
+Gabriel Cramer, \emph{Introduction à l'analyse des lignes courbes algébriques}, Geneva, 1750. \href{https://doi.org/10.3931/e-rara-4048}{DOI}.
+
+\bibitem{Lean}
+L. de Moura and S. Ullrich, \emph{The Lean 4 theorem prover and programming language}, in Automated Deduction -- CADE 28, Lecture Notes in Comput. Sci. \textbf{12699}, Springer, 2021, pp.~625--635. \href{https://doi.org/10.1007/978-3-030-79876-5_37}{DOI}.
+
+\bibitem{FC}
+Formal Conjectures Contributors (Google DeepMind), \emph{Formal Conjectures}, \href{https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/OpenQuantumProblems/35.lean}{Open Quantum Problem 35}, accessed November 24, 2026.
+
+\bibitem{Hontarenko}
+M. Hontarenko and K. \.{Z}yczkowski, \emph{Absolutely Maximally Entangled States of $2q$ Parties in Every Odd Prime-Power Dimension $q$}, \href{https://arxiv.org/abs/2609.11796v1}{arXiv:2609.11796v1}, 2026.
+
+\end{thebibliography}
+\end{document}

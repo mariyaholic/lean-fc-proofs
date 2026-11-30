@@ -1,0 +1,6 @@
+name = "kissing-codes-certify"
+version = "0.1.0"
+defaultTargets = ["KissingCodesCertify"]
+
+[[lean_lib]]
+name = "KissingCodesCertify"

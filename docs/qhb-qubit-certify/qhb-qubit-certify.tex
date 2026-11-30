@@ -1,0 +1,231 @@
+\documentclass[11pt,reqno]{amsart}
+
+\IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
+\usepackage[utf8]{inputenc}
+\usepackage[expansion=false]{microtype}
+\usepackage[a4paper,margin=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{placeins}
+\raggedbottom
+\setlength{\emergencystretch}{2em}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks,pdftitle={Formal Verification of the All-Radius Binary Quantum Hamming Bound from Weight Enumerators under Rains\textquoteright{} Length Bound in Lean 4},pdfauthor={Mar Allen P. Sugui}]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newcommand{\leanid}[1]{\texttt{\upshape\def\_{\char95\relax}#1}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbb{F}}
+
+\title[The Binary Quantum Hamming Bound in Lean 4]{Formal Verification of the All-Radius Binary Quantum Hamming Bound from Weight Enumerators under Rains' Length Bound in Lean 4}
+\author[M.~A.~P.~Sugui]{Mar Allen P. Sugui}
+\urladdr{https://mariyaholic.github.io/}
+\date{November 24, 2026}
+\subjclass[2020]{Primary 94B65, 81P70; Secondary 68V20}
+\keywords{Quantum error correction, quantum Hamming bound, Krawtchouk polynomials, weight enumerators, Lean 4}
+
+\begin{document}
+
+\begin{abstract}
+We formalize the weight-enumerator proof of the binary quantum Hamming bound in Lean 4.35.0. We express the Li--Xing linear-programming polynomial as a scaled intersection count for two quaternary Hamming balls. We verify the overlap inequality at length $6t-1$ by classifying coordinate types, bounding their contributions with positive polynomial certificates, and inducting on center separation. A second induction extends the inequality to all lengths $n$ with $6t\le n+1$. The resulting dimension bound assumes normalized weight-enumerator conditions, $K>1$, $2t<d$, and the length consequence of Rains' shadow bound. For $t\le4$, separate short-length certificates prove the dimension bound from the ordinary enumerator conditions and the same dimension and distance hypotheses. An explicit feasible pair of ordinary enumerators at $(n,K,d)=(10,2,5)$ violates the Rains length threshold and has an unscaled shadow coefficient of $-2880$.
+\end{abstract}
+
+\maketitle
+
+\section{Formal statements}
+
+For an exact binary quantum subspace code of length $n$, dimension $K$, and distance $d$, a correction radius $t$ satisfies $2t<d$. The quantum Hamming bound is
+\begin{equation}\label{eq:hamming}
+  K V(n,t)\le 2^n,\qquad V(n,t)=\sum_{j=0}^t 3^j\binom{n}{j}.
+\end{equation}
+For nondegenerate codes, the correctable errors give mutually orthogonal images of the code space. Degeneracy allows these images to overlap. Shor and Laflamme introduced the quantum weight enumerators and their MacWilliams relation~\cite{ShorLaflamme1997}. Ashikhmin and Litsyn used linear programming to obtain upper bounds on code size~\cite{AshikhminLitsyn1999}. Li and Xing proved the Hamming bound at each fixed distance for sufficiently large length~\cite{LiXing2009}. Zhang and Chen gave the all-radius binary proof that we formalize here~\cite{ZhangChen2026Binary}.
+
+Let $I(n,s,t)$ count the words in the intersection of two radius-$t$ balls in $(\F_2^2)^n$ whose centers differ in $s$ coordinates. We set $I(n,s,t)=0$ when $s>n$, as in \leanid{BallIntersection}. Write $P_j(s;n)$ for the quaternary Krawtchouk polynomial, the coefficient of $z^j$ in $(1+3z)^{n-s}(1-z)^s$ for $s\le n$. The Lloyd value is $L_t(n,s)=\sum_{j=0}^t P_j(s;n)$, with the binomial-sum convention of \leanid{Basic} for all natural separations.
+
+\begin{theorem}[\leanid{all\_t\_overlap}]\label{thm:overlap}
+For all $n,s,t\in\N$ with $6t\le n+1$,
+\[
+  V(n,t)I(n,s,t)\le L_t(n,s)^2.
+\]
+\end{theorem}
+
+The Lean structure \leanid{WeightEnumerators} in \leanid{LinearProgramming} fixes $A_0=1$ and requires $0\le A_i\le B_i$ for $0\le i\le n$, with $A_i=B_i$ for $i<d$. Its inverse MacWilliams relation is
+\[
+  K2^n A_j=\sum_{i=0}^n P_j(i;n)B_i \qquad (0\le j\le n).
+\]
+The dimension theorems quantify over the package's linearly ordered commutative-ring interface. They take the enumerator fields as hypotheses. Rains' Theorem 15 gives $t\le\lfloor(n+1)/6\rfloor$ for a nontrivial binary code~\cite{Rains1999}. The package represents this length conclusion by \leanid{RainsLengthBound}, the implication $K>1$ and $2t<d\Rightarrow 6t\le n+1$ for every $t$.
+
+\begin{theorem}[All correction radii]\label{thm:all}
+The theorem \leanid{qubit\_quantum\_hamming\_bound} proves \eqref{eq:hamming} from \leanid{WeightEnumerators}, $K>1$, $2t<d$, and \leanid{RainsLengthBound}.
+\end{theorem}
+
+\begin{theorem}[Correction radii at most four]\label{thm:small}
+Assume \leanid{WeightEnumerators}, $K>1$, $2t<d$, and $t\le4$. Then \eqref{eq:hamming} holds for every $n$.
+\end{theorem}
+
+Lean proves Theorem~\ref{thm:small} as \leanid{qubit\_quantum\_hamming\_bound\_t\_le\_4}.
+
+For $t\ge5$ the certification uses the explicit Rains length hypothesis. We assume the enumerator conditions for physical code subspaces, using the Shor--Laflamme relations with the stated normalization~\cite{AshikhminLitsyn1999,ShorLaflamme1997}. A Lean certification for degenerate qudit codes with local dimension $q\ge3$ remains open here. Zhang and Chen claim the nonbinary bound in a separate preprint~\cite{ZhangChen2026Qudit}.
+
+\section{Fourier identity and linear programming}
+
+In \leanid{Fourier}, the additive group $\F_2^2$ gives a four-symbol alphabet and characters with values in $\{1,-1\}$. The unnormalized transform $\mathcal F$ on $n$ coordinates satisfies $\mathcal F^2=4^n\operatorname{id}$. The transform of the autocorrelation of a ball indicator $b_t$ is $(\mathcal F b_t)^2$. In \leanid{Radial}, the transform of a sphere indicator at an argument of weight $s$ is $P_j(s;n)$ for a sphere of radius $j$. Summing the sphere indicators gives $\mathcal F b_t=L_t$ on each weight class. The theorem \leanid{correlation\_eq\_intersection} in \leanid{CoordinateTypes} evaluates the autocorrelation by the distance-pair type count. Applying Fourier inversion gives \leanid{lpValue\_eq\_intersection} in \leanid{Hamming},
+\begin{equation}\label{eq:fourier}
+  f(s):=\sum_{j=0}^n L_t(n,j)^2 P_j(s;n)=4^n I(n,s,t)\qquad (0\le s\le n).
+\end{equation}
+
+The theorem \leanid{liXing\_bound} formalizes the linear-programming step of Li and Xing~\cite{LiXing2009} as an ordered-ring argument. Let $a_j\ge0$ be the Krawtchouk coefficients of an LP test with $a_0>0$. The inverse MacWilliams relation rewrites its weighted sum as
+\[
+  K2^n\sum_j a_j A_j=\sum_i f(i)B_i.
+\]
+For a natural number $V$ and integer coefficients $a_j$, the test checks $Vf(i)\le4^n a_i$ at $i<d$ and $f(i)\le0$ at $i\ge d$, with indices through $n$. Below $d$, equality of the two enumerators gives the comparison term by term. At and beyond $d$, the sign test and $B_i\ge0$ give the same comparison. Cancelling the positive factors $2^n$ and $\sum_j a_j A_j$ yields $KV\le2^n$ without division.
+
+For $a_j=L_t(n,j)^2$, the coefficient at zero is $V(n,t)^2>0$. At $s=0$, the overlap equals the volume when $t\le n$, so the comparison holds with equality. The balls are disjoint at $s>2t$, and $2t<d$ places every potentially nonzero overlap below $d$. Equation~\eqref{eq:fourier} then reduces the remaining test to Theorem~\ref{thm:overlap} on $0<s\le\min(n,2t)$. The theorem \leanid{hamming\_of\_overlap} packages this reduction with hypotheses $2t<d$ and $t\le n$.
+
+\section{Charging at the shortest length}
+
+Fix $t\ge5$ and set $n_0=6t-1$. For centers at separation $s$, classify words by three counts. On the $s$ differing coordinates, $c$ positions match neither center and $b$ match the second center. On the remaining positions, $k$ differ from the common symbol. The distances are $b+c+k$ and $s-b+k$. Each type has multiplicity
+\[
+  \binom{s}{c}2^c\binom{s-c}{b}\binom{n-s}{k}3^k .
+\]
+Summing over the types whose two distances are at most $t$ gives $I$. Requiring both distances to equal $t$ gives the simultaneous shell count $J(n,s,t)$, represented by \leanid{shellIntersection}. The charge needed for the separation step is
+\begin{equation}\label{eq:charge}
+  8t(16t-5s-1)I(n_0,s,t)
+  \le (18t-5s-1)^2 J(n_0-1,s,t), \qquad 2\le s<2t.
+\end{equation}
+
+Group the types into rows of fixed $c$, as in \leanid{Classification}. In the shell sum, a type contributing at $c$ has $b=(s-c)/2$, so a shell row has the same parity as $s$. The overlap rows with that parity are nodes of a chain. The intervening rows are edges, and the odd-$s$ chain has one additional edge at an endpoint. In \leanid{Charging}, we assign half of each ordinary edge's contribution to each adjacent node. In \leanid{ChargingBound}, we apply the arithmetic--geometric mean inequality to turn a squared estimate for an ordinary edge into a linear charge. For the odd chain, we assign the additional edge's full contribution to its sole adjacent node.
+
+Put $r=2t-s$. In \leanid{LoadCertificates}, substitute $r=x+2$, $s=y+4$ for ordinary edges and $r=x+3$, $s=y+7$ for the one-sided endpoint. We verify the denominator-cleared estimates in the supplement of Zhang and Chen using the Lean identities in Table~\ref{tab:polynomials}~\cite{ZhangChen2026Binary}. All four polynomials have positive coefficients and positive constant terms. We use $P_1$ for the node slack and $P_2$ for the squared ordinary-edge charge. At the odd endpoint, $P_3$ is the slack after accounting for the node and the one-sided edge. We use $P_4$ to bound the remaining half of an ordinary edge there.
+
+\begin{table}[htbp]
+\centering
+\caption{Positive polynomials in the Zhang--Chen supplement and their Lean identities.}
+\label{tab:polynomials}
+\begin{tabular}{@{}lrlp{0.34\linewidth}@{}}
+\toprule
+Polynomial & Terms & Lean identity & Estimate \\
+\midrule
+$P_1$ & 15 & \leanid{p1\_identity} & Ordinary-node slack \\
+$P_2$ & 105 & \leanid{p2\_identity} & Squared ordinary-edge charge \\
+$P_3$ & 35 & \leanid{p3\_identity} & Slack at the odd endpoint \\
+$P_4$ & 207 & \leanid{p4\_identity} & Squared charge at the odd endpoint \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In \leanid{BoundaryChains}, we combine the even and odd cases. To prove \leanid{boundary\_charge}, we treat $s=2,3,5$ in \leanid{SmallRadiusLoads} and $s=2t-1$ in \leanid{BoundaryTerminal}. In \leanid{LowSupportBound}, we prove equality at $s=0$, the overlapping-ball estimates at $s=1$ and $s=2$, and the overlap inequality in the disjoint range $s>2t$.
+
+\section{Induction on separation and length}
+
+For fixed $n_0,t$, put $C_s=I(n_0,s,t)$ and $L_s=L_t(n_0,s)$. Changing one common coordinate to a differing coordinate subtracts $J(n_0-1,s,t)$ from $C_s$. The corresponding Lloyd value decreases by $4L_{t-1}(n_0-1,s)$. The charge \eqref{eq:charge} and the bound on the Lloyd decrement give the comparison
+\[
+ C_{s+1}L_s^2\le C_s L_{s+1}^2 .
+\]
+In \leanid{SeparationInduction}, we combine this comparison with the overlap inequality at $s$ and cancel $L_s^2>0$ to prove \leanid{boundary\_overlap\_step}. We prove \leanid{boundary\_overlap} for $t\ge5$ by starting at $s=0,1,2$ and iterating the step through $s=2t-1$.
+
+At fixed $s$, adjoining a common coordinate gives three recurrences. If $X$ denotes $V$, $I$, or $L$ with $s$ fixed where applicable, its recurrence is $X(n+1,t)=X(n,t)+3X(n,t-1)$ in the range of the length step. For $0<s\le2t$ and $6t\le n+1$, the proof compares the increments by
+\[
+  \frac{I(n,s,t-1)}{I(n,s,t)}
+  \le\frac{V(n,t-1)}{V(n,t)}
+  \le\frac{L_{t-1}(n,s)}{L_t(n,s)}
+\]
+when the quotients are defined. Lean uses the cross-product forms, which also handle a zero overlap. The first comparison follows from the shell-to-ball estimates in \leanid{Monotonicity}. The second combines the adjacent-radius volume bound with the Krawtchouk growth estimate from \leanid{LloydBounds}. The theorem \leanid{overlap\_extend} in \leanid{LengthInduction} multiplies the increment comparisons to preserve the overlap inequality at length $n+1$. The theorem \leanid{overlap\_of\_boundary} iterates this step.
+
+In the root module, we combine both inductions for $t\ge5$, use finite boundary checks in \leanid{SmallRadius} for $t=2,3,4$ at lengths $11,17,23$, and use direct estimates for $t=1$. At $t=0$ only coincident centers intersect. This proves Theorem~\ref{thm:overlap}. From Rains' length hypothesis we have $6t\le n+1$ and therefore $t\le n$, so we apply \leanid{hamming\_of\_overlap} to obtain Theorem~\ref{thm:all}.
+
+\section{Short lengths and refutations}
+
+For $t\le4$, the length induction and the small-radius estimates apply at and above the respective boundaries. Below them, the LP tests summarized in Table~\ref{tab:short} either force $K\le1$ or verify the Hamming bound directly. The shortest lengths use self-dual radial tests supported in degrees at most $2t$. Their Krawtchouk transform is $2^n$ times the coefficient vector. At lengths 13 for $t=3$ and 17 through 19 for $t=4$, separate LP polynomials give $K(2^{n-1}+1)\le2^n$. At the other listed short lengths, Lean checks the squared Lloyd test at every index. At $t=0$, the LP reduction gives $K\le2^n$ directly.
+
+\begin{table}[htbp]
+\centering
+\caption{Short-length LP tests used in Theorem~\ref{thm:small}.}
+\label{tab:short}
+\begin{tabular}{@{}clll@{}}
+\toprule
+$t$ & Self-dual tests & Other tests forcing $K\le1$ & Squared Lloyd tests \\
+\midrule
+1 & $0\le n\le4$ & \textemdash & \textemdash \\
+2 & $0\le n\le8$ & \textemdash & $9\le n\le10$ \\
+3 & $0\le n\le12$ & $n=13$ & $14\le n\le16$ \\
+4 & $0\le n\le16$ & $17\le n\le19$ & $20\le n\le22$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In \leanid{Refutations}, \leanid{rank\_one\_refutation} gives ordinary enumerators at $(n,K,d,t)=(3,1,3,1)$ with $KV(n,t)=10>8$. The theorem \leanid{distance\_threshold\_refutation} gives a violation when $2t<d$ is dropped, using the full one-qubit space with $(K,d,t)=(2,1,1)$. The theorem \leanid{short\_length\_overlap\_refutation} shows that $(n,s,t)=(3,2,1)$ violates the overlap inequality itself.
+
+The ordinary enumerators \leanid{shortLPEnumerators} at $(n,K,d)=(10,2,5)$ satisfy $2t<d$ at $t=2$ and violate $6t\le n+1$, as shown by \leanid{rains\_length\_refutation}. The same data satisfy the numerical quantum Singleton bound $K\le2^{n-2d+2}$~\cite{AshikhminLitsyn1999} in \leanid{singleton\_does\_not\_imply\_rains}. In \leanid{ShortLength}, the signed transform is
+\[
+  S_j=\sum_{i=0}^n(-1)^i P_j(i;n)A_i .
+\]
+Lean computes $S_2=-2880$ in \leanid{shortLP\_shadow\_negative}.
+
+The theorem \leanid{shadow\_nonnegativity\_refutation} exhibits an ordinary enumerator with a negative shadow coefficient. Rains' shadow enumerator for a quantum code has nonnegative coefficients~\cite{Rains1999}. In \leanid{Shadow}, \leanid{shortLP\_has\_no\_shadow\_extension} applies that sign condition to exclude an extension of this pair to \leanid{ShadowWeightEnumerators}. The pair witnesses the failure of the ordinary enumerator conditions to imply the Rains threshold. It satisfies the radius-two Hamming bound, with $2V(10,2)=872\le1024$.
+
+\section{Reproducing the verification}
+
+The package uses Lean 4.35.0 and its standard library~\cite{deMouraUllrich2021}. A clean Lake build completes 37 jobs for 35 Lean files, including the root module \leanid{QhbQubitCertify}. The supplied audit reports the dependencies of 241 public theorem declarations, including generated declarations, using \leanid{\#print axioms}. Across those declarations it reports only \leanid{propext}, \leanid{Classical.choice}, and \leanid{Quot.sound}. Run these commands from the root of the unpacked release.
+\begin{verbatim}
+(set -e
+ cd lean/qhb-qubit-certify
+ export LEAN_NUM_THREADS=1
+ lake --wfail clean
+ lake --wfail build
+ lake env leanchecker QhbQubitCertify)
+python3 scripts/audit_qhb_qubit.py
+python3 solver/verify_qhb_qubit.py --tex-dir /path/to/arxiv-source
+\end{verbatim}
+The Python verifier reads the supplementary coefficient tables from the unpacked arXiv v1 source~\cite{ZhangChen2026Binary}. It compares their coefficients with Lean, reconstructs the polynomial and low-support rational identities in exact arithmetic, and checks the supplement's finite overlap and charging cases. The Lean proof of the all-radius result is checked independently of that script.
+
+\subsection*{Author Contributions and AI Disclosure}
+
+Mar Allen P. Sugui designed and directed the Lean 4.35.0 formalization (\leanid{lean/qhb-qubit-certify/}), Python verification scripts, and manuscript preparation with assistance from AI coding and auditing models (Gemini, GPT-6.2, and GPT-6.1). Every definition and theorem in \leanid{QhbQubitCertify} is checked from scratch in Lean 4.35.0 without external packages or trust overrides, and readers can reproduce the independent checks with the bundled Python scripts.
+
+\FloatBarrier
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{AshikhminLitsyn1999}
+A.~Ashikhmin and S.~Litsyn,
+\emph{Upper bounds on the size of quantum codes},
+IEEE Trans. Inform. Theory \textbf{45} (1999), no.~4, 1206--1215.
+\href{https://arxiv.org/abs/quant-ph/9709049}{arXiv:quant-ph/9709049}.
+
+\bibitem{deMouraUllrich2021}
+L.~de Moura and S.~Ullrich,
+\emph{The Lean 4 theorem prover and programming language},
+in Automated Deduction -- CADE 28 (A.~Platzer and G.~Sutcliffe, eds.),
+Lecture Notes in Comput. Sci. \textbf{12699}, Springer, Cham, 2021, pp.~625--635.
+\href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
+
+\bibitem{LiXing2009}
+Z.~Li and L.~Xing,
+\emph{Progress on problem about quantum Hamming bound for impure quantum codes},
+2009. \href{https://arxiv.org/abs/0907.3802}{arXiv:0907.3802}.
+
+\bibitem{Rains1999}
+E.~M. Rains,
+\emph{Quantum shadow enumerators},
+IEEE Trans. Inform. Theory \textbf{45} (1999), no.~7, 2361--2366.
+\href{https://arxiv.org/abs/quant-ph/9611001}{arXiv:quant-ph/9611001}.
+
+\bibitem{ShorLaflamme1997}
+P.~Shor and R.~Laflamme,
+\emph{Quantum analog of the MacWilliams identities for classical coding theory},
+Phys. Rev. Lett. \textbf{78} (1997), no.~8, 1600--1602.
+\href{https://doi.org/10.1103/PhysRevLett.78.1600}{doi:10.1103/PhysRevLett.78.1600}.
+
+\bibitem{ZhangChen2026Binary}
+Y.-X. Zhang and J.-L. Chen,
+\emph{Degeneracy cannot violate the quantum Hamming bound},
+2026. \href{https://arxiv.org/abs/2606.15558v1}{arXiv:2606.15558v1}.
+
+\bibitem{ZhangChen2026Qudit}
+Y.-X. Zhang and J.-L. Chen,
+\emph{The quantum Hamming bound in arbitrary local dimension},
+2026. \href{https://arxiv.org/abs/2606.22538v2}{arXiv:2606.22538v2}.
+\end{thebibliography}
+
+\end{document}
