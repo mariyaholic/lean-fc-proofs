@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en" data-face="paper">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Formal Certification of 2026 Circulant Weighing Matrix Existence and Nonexistence Claims in Lean 4</title>
+  <link rel="stylesheet" href="../../design/uika-math-paper.css">
+  <style>
+    .math-paper a { color: var(--text); }
+    .math-paper code { overflow-wrap: anywhere; }
+    #references li::marker { content: "[" counter(list-item) "] "; }
+  </style>
+</head>
+<body class="math-paper">
+  <div class="paper-shell">
+    <nav class="paper-toolbar" aria-label="Document display controls">
+      <span><a href="./cw-2026.pdf">Download PDF</a> · <a href="./cw-2026.tex">LaTeX source</a></span>
+      <div class="paper-toolbar-actions" role="group" aria-label="Color theme selection">
+        <button type="button" class="paper-btn" data-set-face="paper" aria-pressed="true">Paper (Print)</button>
+        <button type="button" class="paper-btn" data-set-face="sumimi" aria-pressed="false">Warm</button>
+        <button type="button" class="paper-btn" data-set-face="doloris" aria-pressed="false">Night</button>
+        <button type="button" class="paper-btn" id="btn-print">Print / PDF</button>
+      </div>
+    </nav>
+
+    <main>
+      <header class="paper-header">
+        <h1 class="paper-title">Formal Certification of 2026 Circulant Weighing Matrix Existence and Nonexistence Claims in Lean 4</h1>
+        <div class="paper-meta">
+          <a href="https://mariyaholic.github.io/">Mar Allen P. Sugui</a>
+          <time datetime="2026-11-24">November 24, 2026</time>
+        </div>
+      </header>
+
+      <section class="paper-section" id="abstract">
+        <h2>Abstract</h2>
+        <p>We certify 2026 circulant weighing matrix claims from the La Jolla repository in Lean 4.35.0. For existence, we verify all 39 stored proper matrices across 36 order–weight pairs using Kronecker-packed cyclic autocorrelation with GMP integer arithmetic. For nonexistence, we prove the prime-power multiplier theorem by Frobenius divisibility lifting in the integral cyclic group ring. We certify 118 August cases by multiplier-orbit counts and exclude order 858 at weight 361 by parity contraction, for a total of 119 of the 124 claims in the nonexistence inventory. We independently check the contractions to the two- and six-element quotients for order 858 in Python. Five September claims await Lean certification, including a claim about proper matrices at order 969 and weight 49.</p>
+      </section>
+
+      <section class="paper-section" id="source-data">
+        <h2 id="sec:source">Circulant weighing matrices and source data</h2>
+        <p>A circulant weighing matrix CW(<var>n</var>, <var>k</var>) has entries in {−1, 0, 1} and satisfies <var>W</var><var>W</var><sup>T</sup> = <var>kI</var><sub><var>n</var></sub>. Its first row <var>a</var> is indexed by the cyclic group <var>C</var><sub><var>n</var></sub>, and <var>W</var><sub><var>ij</var></sub> = <var>a</var>(<var>j</var> − <var>i</var>).</p>
+        <p id="eq:corr"><var>R</var><sub><var>a</var></sub>(<var>d</var>) = ∑<sub><var>i</var> ∈ <var>C</var><sub><var>n</var></sub></sub> <var>a</var>(<var>i</var>)<var>a</var>(<var>i</var> + <var>d</var>) equals <var>k</var> at <var>d</var> = 0 and zero at every other shift. (1)</p>
+        <p>A row is proper if its nonzero support meets more than one residue class modulo every divisor of <var>n</var> greater than one. This is equivalent to the support lying in no coset of a proper subgroup. <a href="#ref-1">[1]</a> <a href="#ref-4">[4]</a></p>
+        <p>Strassler tabulated results for orders through 200 and weights through 100. <a href="#ref-7">[7]</a></p>
+        <p>We use revision <code>a0b0e52</code> of Gordon’s La Jolla repository. <a href="#ref-4">[4]</a> The dataset key CW(<var>n</var>, <var>s</var>) corresponds to weight <var>k</var> = <var>s</var><sup>2</sup>. We verify the stored supports for all 36 selected existence pairs. The nonexistence inventory contains 118 August and six September entries marked <code>No</code>. We use Lean to certify the arguments for 119 of those entries.</p>
+      </section>
+
+      <section class="paper-section" id="existence">
+        <h2>Existence certificates</h2>
+        <p>We define <code>CwCertify.IsCW</code> on lists of positive and negative positions by requiring valid bounds, disjointness, no repetitions, the correct total size and the periodic correlations in <a href="#eq:corr">(1)</a>. We prove the corresponding row Gram identity in <code>rowDot_identity</code> and define <code>ProperSupport</code> by the <a href="#sec:source">residue-class condition</a>.</p>
+        <p>Let <var>A</var>(<var>X</var>) be the signed row polynomial. We evaluate <var>A</var> and its reversal at a power of two <var>B</var> &gt; <var>n</var> + <var>k</var> + 2 and reduce their product modulo <var>B</var><sup><var>n</var></sup> − 1. In <code>correlation_product</code>, we prove that the result is congruent to the packed cyclic autocorrelation. Each coefficient error is bounded by <var>n</var> + <var>k</var>, so the packed error has absolute value strictly below the modulus. If its residue is zero, we reduce modulo <var>B</var> and use induction to show that every coefficient error vanishes. We combine this argument with the support check in <code>checkCW_sound</code>.</p>
+        <p>At each of the 36 pairs in <a href="#tab:exist">Table 1</a>, there exists a proper circulant weighing matrix (<code>CwCertify.all2026</code>). We certify all 39 stored representatives in individual witness modules, four for CW(182, 81) and one for each other pair.</p>
+        <div class="paper-table-wrap">
+          <table class="paper-table" id="tab:exist">
+            <caption>Table 1. Existence pairs and stored representatives certified in Lean.</caption>
+            <thead><tr><th scope="col" class="num">Weight</th><th scope="col">Orders</th><th scope="col" class="num">Pairs</th><th scope="col" class="num">Rows</th></tr></thead>
+            <tbody>
+              <tr><td class="num">16</td><td>98, 196, 294, 392, 490, 588, 686, 784, 882, 980</td><td class="num">10</td><td class="num">10</td></tr>
+              <tr><td class="num">36</td><td>338, 676</td><td class="num">2</td><td class="num">2</td></tr>
+              <tr><td class="num">64</td><td>146, 294, 378, 588, 756, 882</td><td class="num">6</td><td class="num">6</td></tr>
+              <tr><td class="num">81</td><td>182</td><td class="num">1</td><td class="num">4</td></tr>
+              <tr><td class="num">100</td><td>396, 594, 726, 792, 990</td><td class="num">5</td><td class="num">5</td></tr>
+              <tr><td class="num">121</td><td>133, 665</td><td class="num">2</td><td class="num">2</td></tr>
+              <tr><td class="num">144</td><td class="num">672</td><td class="num">1</td><td class="num">1</td></tr>
+              <tr><td class="num">169</td><td>183, 549</td><td class="num">2</td><td class="num">2</td></tr>
+              <tr><td class="num">196</td><td>342, 522</td><td class="num">2</td><td class="num">2</td></tr>
+              <tr><td class="num">256</td><td>341, 682, 819</td><td class="num">3</td><td class="num">3</td></tr>
+              <tr><td class="num">289</td><td class="num">307</td><td class="num">1</td><td class="num">1</td></tr>
+              <tr><td class="num">361</td><td class="num">381</td><td class="num">1</td><td class="num">1</td></tr>
+            </tbody>
+            <tfoot><tr><th scope="row" colspan="2">Total</th><td class="num">36</td><td class="num">39</td></tr></tfoot>
+          </table>
+        </div>
+      </section>
+
+      <section class="paper-section" id="multiplier">
+        <h2>The prime-power multiplier theorem</h2>
+        <p>In the integral group ring ℤ[<var>C</var><sub><var>n</var></sub>], write the row as <var>A</var> and its index reversal as <var>A</var><sup>*</sup>. By <a href="#eq:corr">(1)</a>, we have <var>AA</var><sup>*</sup> = <var>k</var>. The coefficient sum squared is then equal to <var>k</var>. At weight <var>s</var><sup>2</sup>, the positive and negative support sizes are (<var>s</var><sup>2</sup> + <var>s</var>)/2 and (<var>s</var><sup>2</sup> − <var>s</var>)/2, up to a swap.</p>
+        <p>Arasu and Seberry give multiplier results for circulant weighing matrices <a href="#ref-2">[2]</a>. Arasu, Gordon and Zhang state the form used here <a href="#ref-1">[1, Theorem 2.4]</a>.</p>
+        <p>Lander and McFarland–Rice give related results for difference sets. <a href="#ref-5">[5]</a> <a href="#ref-6">[6]</a></p>
+        <p>In <code>prime_power_multiplier</code>, for a prime <var>p</var> coprime to <var>n</var>, we prove there is a shift <var>u</var> such that <var>a</var>(<var>pi</var> + <var>u</var>) = <var>a</var>(<var>i</var>) for any CW row of weight <var>p</var><sup><var>e</var></sup>. At weight <var>p</var><sup>2<var>r</var></sup>, we prove in <code>prime_power_multiplier_fixed_translate</code> that there is a shift <var>w</var> such that <var>a</var>(<var>pi</var> + <var>w</var>) = <var>a</var>(<var>i</var> + <var>w</var>).</p>
+        <p>The automorphism <var>F</var> induced by multiplication by <var>p</var> has finite order and agrees with the Frobenius map modulo <var>p</var>. The product of the iterates of <var>F</var>(<var>A</var>)<var>A</var><sup>*</sup> over one period telescopes to a power of <var>p</var>. Modulo <var>p</var>, the product of the iterates of any element is a power of that element. Frobenius is bijective there, so a zero power forces the element to vanish. In <code>frobenius_divisibility_lift</code>, we iterate this argument to divide <var>F</var>(<var>A</var>)<var>A</var><sup>*</sup> by the weight. The integral quotient has squared norm one and is a signed monomial. The nonzero coefficient sum of <var>A</var> forces the sign to be positive. A further shift by the first moment divided by the coefficient sum removes the affine term at square prime-power weight.</p>
+      </section>
+
+      <section class="paper-section" id="nonexistence">
+        <h2>Nonexistence certificates</h2>
+        <h3>August multiplier-orbit cases</h3>
+        <p>A normalized row is constant on each multiplier orbit. An orbit can contribute its length to the positive support, to the negative support, or to neither. In Lean we check the orbit partitions. In <code>signedTable_complete</code>, we prove that the bit for every attainable pair of support sizes is set in a packed dynamic-programming table. If the target bit is zero, the required pair is unattainable. The 118 August cases include three of weight 256, with prime multiplier 2 and exponent 8.</p>
+        <h3>Order 858 and weight 361</h3>
+        <p>Under multiplication by 19, each parity class carries the permutation on <var>C</var><sub>429</sub>. Let <var>E</var> and <var>O</var> be the sums on the even and odd classes. Changing every odd entry’s sign gives another CW row, so (<var>E</var> + <var>O</var>)<sup>2</sup> = (<var>E</var> − <var>O</var>)<sup>2</sup> = 361. One class therefore has equal positive and negative counts (<var>t</var>, <var>t</var>). Up to swapping signs, the other class needs (190 − <var>t</var>, 171 − <var>t</var>). In Lean we check all 172 possible values of <var>t</var> and exclude every assignment.</p>
+        <p>We use the <var>C</var><sub>2</sub> parity contraction in <code>noCW_858_361</code>. Gordon’s September database entry describes a <var>C</var><sub>6</sub> contraction <a href="#ref-4">[4]</a>. We independently check both quotients in Python.</p>
+        <div class="paper-table-wrap">
+          <table class="paper-table" id="tab:nonexist">
+            <caption>Table 2. Nonexistence claims certified in Lean, grouped by weight.</caption>
+            <thead><tr><th scope="col" class="num">Weight</th><th scope="col" class="num">August orbit cases</th><th scope="col" class="num">September contraction cases</th></tr></thead>
+            <tbody>
+              <tr><td class="num">121</td><td class="num">2</td><td class="num">0</td></tr>
+              <tr><td class="num">169</td><td class="num">27</td><td class="num">0</td></tr>
+              <tr><td class="num">256</td><td class="num">3</td><td class="num">0</td></tr>
+              <tr><td class="num">289</td><td class="num">41</td><td class="num">0</td></tr>
+              <tr><td class="num">361</td><td class="num">45</td><td class="num">1</td></tr>
+            </tbody>
+            <tfoot><tr><th scope="row">Total</th><td class="num">118</td><td class="num">1</td></tr></tfoot>
+          </table>
+        </div>
+        <p>In <code>all_certified_2026</code>, we prove that at each listed pair no row satisfies the nonexistence package’s <code>IsCW</code> predicate. In <code>certified2026_count</code> and <code>certified2026_distinct</code>, we verify that the list has 119 distinct order–weight pairs (<a href="#tab:nonexist">Table 2</a>).</p>
+        <h3>September claims awaiting Lean certification</h3>
+        <p>Five exhaustive-search claims await Lean certification. Their pairs are (969, 49), (595, 121), (805, 121), (594, 169) and (783, 361). The claim at (969, 49) is the nonexistence of a proper matrix. In Python we check an imprimitive witness inflated from CW(57, 49) and reproduce quotient exclusions at (805, 121) via <var>C</var><sub>5</sub> and (783, 361) via <var>C</var><sub>3</sub>. After the selected quotient checks, candidates remain at (595, 121) and (594, 169).</p>
+      </section>
+
+      <section class="paper-section" id="verification">
+        <h2>Refutations and reproduction</h2>
+        <p>In the existence package we give 25 public declarations in <code>Refutations.lean</code> for invalid support lists, weights, correlations and properness. In four of the seven theorems in the nonexistence package’s <code>Refutations.lean</code>, we verify valid partitions with attainable signed counts at (7, 4), (13, 9), (21, 16) and (31, 25). In the other three, we reject a repeated walk, exhibit a collision for multiplication by 2 modulo 6, and reject overlapping walks for that multiplier.</p>
+        <div class="paper-table-wrap">
+          <table class="paper-table" id="tab:modules">
+            <caption>Table 3. Lean module and public theorem inventories.</caption>
+            <thead><tr><th scope="col">Library</th><th scope="col" class="num">Modules</th><th scope="col" class="num">Generated witness or orbit modules</th><th scope="col" class="num">Public theorems</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>CwCertify</code></th><td class="num">47</td><td class="num">39</td><td class="num">200</td></tr>
+              <tr><th scope="row"><code>CwNonexistCertify</code></th><td class="num">35</td><td class="num">20</td><td class="num">310</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>We use Lean 4.35.0 and its bundled libraries <a href="#ref-3">[3]</a>. In <a href="#tab:modules">Table 3</a>, we count root modules and their imports within each package. The existence package also contains the separate <code>bench/Compare.lean</code> benchmark. With the audit scripts, we run <code>#print axioms</code> for every public theorem and lemma. The observed dependencies are drawn from <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>. We use <code>decide +kernel</code> for closed certificate computations.</p>
+        <p>The archive includes both Lean libraries, the pinned dataset and case inventory, the paper, the audits and the independent Python verifiers. Run <code>lake clean</code> and <code>lake build --wfail</code> in each Lean package. From the archive root, run the independent checks and audits.</p>
+        <pre><code>python3 solver/verify_cw_2026.py --cwm-json data/cwm.json --check
+python3 solver/verify_cw_nonexist.py
+python3 scripts/audit_cw_2026.py
+python3 scripts/audit_cw_nonexist.py</code></pre>
+        <p>In the Python existence check, we verify the pinned input hashes <a href="#ref-4">[4]</a>, compute dense dot products and test properness by the gcd of support differences with the order. We also compare the regenerated modules with the release sources. In the Python nonexistence check, we recompute the 118 orbit partitions and check all 316 affine shift classes in the August inventory, as well as the September calculations described above.</p>
+        <h3>Data and licensing</h3>
+        <p>Daniel M. Gordon’s dataset and the data derived from it are available under CC BY 4.0 <a href="#ref-4">[4]</a>. The paper is available under the same license and the Lean code and Python tools under Apache 2.0.</p>
+        <h3>Author Contributions and AI Disclosure</h3>
+        <p>Mar Allen P. Sugui designed and directed the Lean 4.35.0 formalizations (<code>lean/cw-2026-certify/</code> and <code>lean/cw-2026-nonexist/</code>), Python verification scripts, and manuscript preparation with assistance from AI coding and auditing models (Gemini, GPT-6.2, and GPT-6.1). Every definition and theorem in <code>CwCertify</code> and <code>CwNonexistCertify</code> is checked from scratch in Lean 4.35.0 without external packages or trust overrides, and readers can reproduce the independent checks with the bundled Python scripts.</p>
+      </section>
+
+      <section class="paper-section" id="references">
+        <h2>References</h2>
+        <ol>
+          <li id="ref-1">K. T. Arasu, D. M. Gordon, and Y. Zhang, <em>New nonexistence results on circulant weighing matrices</em>, Cryptogr. Commun. <strong>13</strong> (2021), no. 5, 775–789. <a href="https://doi.org/10.1007/s12095-021-00492-0">doi:10.1007/s12095-021-00492-0</a></li>
+          <li id="ref-2">K. T. Arasu and J. Seberry, <em>On circulant weighing matrices</em>, Australas. J. Combin. <strong>17</strong> (1998), 21–37. <a href="https://corescholar.libraries.wright.edu/math/569/">Institutional repository</a>.</li>
+          <li id="ref-3">L. de Moura and S. Ullrich, <em>The Lean 4 theorem prover and programming language</em>, in Automated Deduction – CADE 28 (A. Platzer and G. Sutcliffe, eds.), Lecture Notes in Comput. Sci. <strong>12699</strong>, Springer, Cham, 2021, pp. 625–635. <a href="https://doi.org/10.1007/978-3-030-79876-5_37">doi:10.1007/978-3-030-79876-5_37</a></li>
+          <li id="ref-4">D. M. Gordon, <em>La Jolla Circulant Weighing Matrices Repository</em>, <a href="https://github.com/dmgordo/circulant-weighing-matrices">GitHub repository</a>, <a href="https://raw.githubusercontent.com/dmgordo/circulant-weighing-matrices/a0b0e52c720bf9719941e4ab129728f067107cf8/cwm.json"><code>cwm.json</code> at revision <code>a0b0e52</code></a>.</li>
+          <li id="ref-5">E. S. Lander, <em>Multiplier theorems</em>, in Symmetric Designs: An Algebraic Approach, Cambridge University Press, Cambridge, 1983, pp. 188–222. <a href="https://doi.org/10.1017/CBO9780511662164.006">doi:10.1017/CBO9780511662164.006</a></li>
+          <li id="ref-6">R. L. McFarland and B. F. Rice, <em>Translates and multipliers of abelian difference sets</em>, Proc. Amer. Math. Soc. <strong>68</strong> (1978), no. 3, 375–379. <a href="https://doi.org/10.1090/S0002-9939-1978-0462976-4">doi:10.1090/S0002-9939-1978-0462976-4</a></li>
+          <li id="ref-7">Y. Strassler, <em>The Classification of Circulant Weighing Matrices of Weight 9</em>, Ph.D. thesis, Bar-Ilan University, Ramat-Gan, 1997. <a href="https://u.cs.biu.ac.il/~radin/students.htm">Advisor’s thesis list</a>.</li>
+        </ol>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var buttons = document.querySelectorAll('[data-set-face]');
+      buttons.forEach(function (button) {
+        button.addEventListener('click', function () {
+          document.documentElement.setAttribute('data-face', button.getAttribute('data-set-face'));
+          buttons.forEach(function (item) {
+            item.setAttribute('aria-pressed', item === button ? 'true' : 'false');
+          });
+        });
+      });
+      document.getElementById('btn-print').addEventListener('click', function () {
+        window.print();
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+title: "Formal Certification of Rational-Matrix Reductions and Uniform Certificate Blocks for Three Copies of the Werner State in Lean 4"
+message: "Please cite this release when using the Lean formalization or Python verifier."
+type: software
+authors:
+  - family-names: "Sugui"
+    given-names: "Mar Allen P."
+    website: "https://mariyaholic.github.io/"
+url: "https://mariyaholic.github.io/"
+license: "Apache-2.0"
+date-released: "2026-11-24"
+version: "0.1.0"
+keywords:
+  - "Werner states"
+  - "quantum distillation"
+  - "negative partial transpose"
+  - "Gram certificates"
+  - "Lean 4"
+abstract: >-
+  This Lean 4.35.0 package proves conditional threshold and sharp-curve
+  reductions for the rational three-copy Werner form, checks explicit witnesses
+  in dimensions three and four, and derives the dimension-uniform 37/80 bound
+  from dyad diagonal inequalities and evaluated frame certificates. Lean
+  verifies 243 rational Gram decompositions and a coefficient identity outside
+  the orthogonality ideal using 2,600 packed orbit rows. Python replays the exact
+  positive-definiteness test for all 343 leading blocks of the upstream
+  certificate. The all-copy NPT bound-entanglement question remains open.

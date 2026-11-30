@@ -1,0 +1,27 @@
+{
+  "title": "Lean 4 Certificates for 2026 Circulant Weighing Matrix Existence Claims",
+  "upload_type": "software",
+  "publication_date": "2026-11-24",
+  "creators": [
+    { "name": "Sugui, Mar Allen P." }
+  ],
+  "description": "This Lean 4.35.0 library certifies 39 stored proper circulant weighing matrices across 36 order–weight pairs by Kronecker-packed cyclic autocorrelation with GMP integer arithmetic. The theorem all2026 collects the proper existence statements. The independent Python verifier checks the supports and all periodic dot products.",
+  "access_right": "open",
+  "license": "Apache-2.0",
+  "keywords": [
+    "circulant weighing matrices",
+    "cyclic autocorrelation",
+    "Kronecker substitution",
+    "Lean 4",
+    "formal verification"
+  ],
+  "notes": "The source code uses Apache 2.0. The manuscript and data use CC BY 4.0. The joint release is documented in Formal Certification of 2026 Circulant Weighing Matrix Existence and Nonexistence Claims in Lean 4.",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/dmgordo/circulant-weighing-matrices",
+      "relation": "isDerivedFrom",
+      "scheme": "url"
+    }
+  ],
+  "version": "0.1.0"
+}

@@ -1,0 +1,246 @@
+\documentclass[11pt,reqno]{amsart}
+
+\IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
+\usepackage[utf8]{inputenc}
+\usepackage[expansion=false]{microtype}
+\usepackage[a4paper,margin=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{placeins}
+\raggedbottom
+\setlength{\emergencystretch}{2em}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks,unicode,pdftitle={Formal Certification of Kissing Codes in Dimensions 11 and 13 and Leech-Lift Components for Dimensions 25\textendash31 in Lean 4},pdfauthor={Mar Allen P. Sugui}]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\newcommand{\leanid}[1]{\texttt{\upshape\def\_{\char95\relax}#1}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+
+\title[Kissing Codes and Leech Lifts in Lean 4]{Formal Certification of Kissing Codes in Dimensions 11 and 13 and Leech-Lift Components for Dimensions 25--31 in Lean 4}
+\author[M.~A.~P.~Sugui]{Mar Allen P. Sugui}
+\urladdr{https://mariyaholic.github.io/}
+\date{November 24, 2026}
+\subjclass[2020]{Primary 52C17, 68V20; Secondary 11H31}
+\keywords{Kissing numbers, spherical codes, Leech lattice, Gram matrices, Lean 4, formal verification}
+
+\begin{document}
+
+\begin{abstract}
+We certify explicit codes of size $604$ in dimension $11$ and $1146$ in dimension $13$ in Lean 4. The first uses exact arithmetic in $\Z[\sqrt{2}]$ and exceeds the earlier bound $593$. The second has a rational normalized Gram matrix and exceeds the earlier rational construction of size $1130$. For the constructions in dimensions $25$--$31$, Lean proves the squared-norm lower bound $32$ for nonzero Leech residue vectors and the shell separation bound. It also verifies the Gram bounds for a $496$-point set, the $D_5$ and $E_7$ partitions, a conditional assembly theorem, and seven count identities. A separate Python verifier replays the full configurations in dimensions $25$--$31$, including the shell membership and placement of the groups of $496$.
+\end{abstract}
+
+\maketitle
+
+\section{Kissing codes and certificate scope}
+
+Let $K(d)$ denote the largest number of unit spheres with disjoint interiors that touch a fixed unit sphere in $\R^d$. The outer centers lie at distance $2$ from the central center and must be at least $2$ apart. Rescaling reduces the problem to finding vectors of common positive squared norm $R$ whose pairwise inner products are at most $R/2$. A code is rational in the sense used here if its normalized Gram matrix, with entries $\ip{p_i}{p_j}/R$, is rational.
+
+Bianchi, Kwon, Pappu, and Zou give an explicit $604$-point construction in dimension $11$, succeeding the bound $593$ that they attribute to AlphaEvolve~\cite{Bianchi,Novikov}. Ma et al.\ give a $1146$-point rational code in dimension $13$, improving the $1130$-point construction of Leech and Sloane, and give higher-dimensional constructions based on the Leech lattice~\cite{LeechSloane,Ma,PackingStar}. We use Lean 4.35.0 and its standard library for the certificates~\cite{Lean}.
+
+\begin{definition}[{\leanid{IsKissingCode}}]
+In \leanid{Basic.lean}, an indexed family $p\colon \operatorname{Fin}(N)\to\operatorname{Fin}(d)\to\alpha$ is a kissing code of squared radius $R$ if
+\[
+    0<R,\qquad \ip{p_i}{p_i}=R\quad(\text{all }i),
+    \qquad \ip{p_i}{p_j}+\ip{p_i}{p_j}\le R\quad(i\ne j).
+\]
+The function \leanid{dot} sums the coordinate products. The hypotheses on $\alpha$ supply zero, addition, multiplication, and the two comparisons used by the predicate.
+\end{definition}
+
+Over $\R$, the norm and separation conditions give $\|p_i-p_j\|^2\ge R$ for distinct indices. Since $R>0$, the family is injective and rescaling gives $K(d)\ge N$. The doubled inner product lets the package express the same inequality over integers and algebraic integers.
+
+\section{Bit-packed Gram comparisons}
+
+In \leanid{PackedGram.lean}, the $k$th natural-number mask in a list stores the bit of weight $2^k$ for every column entry. Reading all masks at position $j$ recovers entry $j$. A signed column is the difference of two such lists. The proofs of \leanid{read\_add}, \leanid{greater\_bit}, and \leanid{value\_linear} identify the bitwise carry, comparison and linear-combination operations with scalar arithmetic at each position. To compare an entire signed column with a nonnegative limit, the checker adds that limit to the negative part and compares the result with the positive part.
+
+A mask equal to $2^i$ means that only position $i$ exceeded the limit. The theorem \leanid{offDiagonal} therefore bounds every entry in the row indexed by $i$ except its diagonal. The dimension-$11$, dimension-$13$, and $496$-point checks each use this argument with their respective Gram matrices.
+
+\section{The dimension-11 certificate}
+
+\begin{theorem}
+\leanid{IsKissingCode 11 dim11Radius 604 dim11Point} holds over \leanid{QSqrt2}, with squared radius $36$.
+\end{theorem}
+
+We prove this statement in Lean as \leanid{kissing\_11}, and interpreting the coordinates in $\R$ gives $K(11)\ge604>593$.
+
+\begin{proof}
+The coordinates in \leanid{Dim11.lean} are three times the coordinates of the construction in~\cite{Bianchi}. The code consists of $16$ signed coordinate vectors, $480$ signed vectors on $30$ four-element supports, $96$ vectors from the coordinate pairs and frame, and $12$ vectors from pairs of frame directions. The theorem \leanid{dim11\_norm} checks every squared norm.
+
+In \leanid{QSqrt2.lean}, a pair $(a,b)$ represents $a+b\sqrt{2}$. Multiplication sends $(a,b),(c,e)$ to $(ac+2be,ae+bc)$. The comparison test \leanid{nonneg} examines the coefficient signs before comparing $a^2$ with $2b^2$ in the mixed-sign cases. The theorems \leanid{nonneg\_sound} and \leanid{le\_sound} justify the resulting comparisons in ordered rings that contain a nonnegative square root of $2$.
+
+For a Gram entry $a+b\sqrt{2}$, \leanid{formPlus\_value} and \leanid{formMinus\_value} in \leanid{Dim11Packed.lean} identify the two packed rows with $2a+3b$ and $2a-3b$. The files \leanid{Dim11Rows00.lean} through \leanid{Dim11Rows30.lean} certify the comparison with $36$. The first $30$ files cover $20$ rows each, and the final file covers four. For distinct indices, the two inequalities imply
+\[
+       2(a+b\sqrt{2}) \le 2a+3|b|\le 36.
+\]
+In \leanid{kissing\_11}, we combine the exact inequality in $\Z[\sqrt{2}]$ with the norm and positivity checks.
+\end{proof}
+
+\section{The rational dimension-13 certificate}
+
+\begin{theorem}
+There is a $1146$-point kissing code in dimension $13$ whose normalized Gram matrix is rational.
+\end{theorem}
+
+\begin{proof}
+Write $x_i\in\Z^{13}$ for the rows stored in packed form in \leanid{Dim13Data.lean}. The positive diagonal form in \leanid{Dim13Geometry.lean} is
+\[
+   B(x,y)=18\sum_{k=0}^{10}x_k y_k+6x_{11}y_{11}+x_{12}y_{12}.
+\]
+The row check in \leanid{Dim13Checks.lean} tests $B(x_i,x_i)=288$ and checks the packed comparison mask against the limit $144$. The $23$ modules \leanid{Dim13Part00.lean} through \leanid{Dim13Part22.lean} cover $22$ blocks of $50$ rows and a final block of $46$. In \leanid{Dim13Sound.lean}, \leanid{dim13\_row\_sound} turns a successful check into the diagonal identity and the bound $B(x_i,x_j)\le144$ for $j\ne i$. In \leanid{Dim13.lean}, \leanid{dim13\_rows} combines the blocks.
+
+The theorem \leanid{rational\_kissing\_13} certifies the integer-coordinate witness for $B$ and the inequality $1130<1146$. The theorem \leanid{dim13\_kissing\_code} realizes the witness by multiplying coordinates $0$ through $10$ by a square root of $18$ and coordinate $11$ by a square root of $6$. The real realization has normalized Gram entries $B(x_i,x_j)/288$. These entries are rational, yielding the rational-code improvement over~\cite{LeechSloane}.
+\end{proof}
+
+The Python verifier reads the PackingStar Gram matrix~\cite{Ma,PackingStar}, converts each quarter-integer entry to an integer by multiplying by $4$, and reconstructs integer coordinates from $11$ selected Gram columns and two residual coordinates. It compares every weighted product with the supplied Gram entry using integer arithmetic.
+
+\section{Leech lattice and auxiliary partitions}
+
+\subsection{Leech residues and the 496-point set}
+
+We use integer coordinates before dividing the Leech lattice by $\sqrt{8}$, so its usual minimum squared norm $4$ becomes $32$~\cite{CohnKumar,ConwaySloane}. In \leanid{LeechLattice.lean}, \leanid{InLeech} means that there are a parity $p\in\{0,1\}$ and a binary codeword $c$ from the given $12$-generator binary Golay code such that
+\[
+          v_i\equiv p+2c_i\pmod 4\quad(0\le i<24),
+          \qquad \sum_i v_i\equiv4p\pmod 8.
+\]
+The theorem \leanid{inLeech\_sub} proves subtraction closure. A finite check gives nonzero codeword weight at least $8$ and all weights divisible by $4$. For even vectors with nonzero codeword, at least eight coordinates have absolute value at least $2$. For the zero codeword, a nonzero vector has either two nonzero multiples of $4$ or one nonzero multiple of $8$. For odd vectors, a vector consisting entirely of $\pm1$ has sum $24-2\operatorname{wt}(c)\equiv0\pmod 8$, which violates the odd sum condition. At least one coordinate thus has absolute value at least $3$, and the remaining $23$ contribute at least one each to the squared norm. These cases give \leanid{leech\_minimum}, the lower bound $32$ for nonzero members of \leanid{InLeech}. The vector $(4,4,0,\ldots,0)$ attains $32$ in this model.
+
+For distinct members $v,w$ of squared norm $32$, the squared norm of $v-w$ is $64-2\ip{v}{w}$. Applying the minimum bound gives $\ip{v}{w}\le16$ in \leanid{leech\_shell\_separated}. In \leanid{LeechSubset.lean}, \leanid{si\_norm} and \leanid{si\_quarter\_bound} check squared norm $32$ and $\ip{v}{w}\le8$ off the diagonal for the $496$ vectors of $S_i$. They imply \leanid{si\_kissing} and give normalized off-diagonal inner products at most $1/4$. The Python replay checks that the supplied $S_i$ lies in its reference shell and verifies the $196\,560$ shell entries and their residue conditions~\cite{ConwaySloane,Ma,PackingStar}.
+
+\subsection{The \texorpdfstring{$D_5$ and $E_7$}{D5 and E7} partitions}
+
+In \leanid{LeechPartitionD5.lean}, the $40$ rows have squared norm $2$ and distinct rows have inner product at most $1$. The theorem \leanid{d5\_triangles} checks $12$ consecutive triples with pairwise dot product $-1$. The theorem \leanid{d5\_antipodal\_pairs} checks the two remaining pairs, each with dot product $-2$. The theorem \leanid{d5\_kissing} gives the unweighted code in five coordinates.
+
+In \leanid{LeechPartitionE7.lean}, the $126$ rows use the seven-coordinate form with weights $(1,1,1,1,2,2,2)$. Theorems \leanid{e7\_norm}, \leanid{e7\_separated}, and \leanid{e7\_triangles} prove squared norm $8$, off-diagonal bound $4$, and pairwise product $-4$ within each of the $42$ consecutive triples. In \leanid{LeechE7Integral.lean}, \leanid{e7Integral\_dot} proves that repeating the final three coordinates realizes this Gram matrix with ordinary integral coordinates in dimension $10$. The resulting code satisfies \leanid{e7\_integral\_kissing}. The seven-dimensional geometry uses the weighted form.
+
+Replacing each base point by $m$ lifts adds $m-1$ points per base point. In \leanid{Dim25to31.lean}, we check $12(3-1)+2(2-1)=26$ for $D_5$ and $42(3-1)=84$ for $E_7$ in \leanid{partition\_multiplicities}. These are the multiplicities in dimensions $29$ and $31$~\cite{Ma,PackingStar}.
+
+\section{Orthogonal assembly in dimensions 25 through 31}
+
+Cohn, Jiao, Kumar, and Torquato construct higher-dimensional codes by lifting subsets of the Leech shell into orthogonal coordinates~\cite{CohnJiaoKumarTorquato}. Kallal, Kan, and Wang give improved choices of subsets, including sets of size $488$~\cite{Kallal}. The PackingStar constructions use sets of size $496$ and include the partitions above~\cite{Ma,PackingStar}.
+
+\subsection{Gram conditions for the lift}
+
+In \leanid{LeechAssembly.lean}, we record points, base indices, group assignments, and base and auxiliary Gram data in \leanid{LiftData}. Normalize each base or auxiliary vector to squared norm $4$. For base vector $x$ retained on the original layer, use $(\sqrt{3}\,x,0)$. For a base vector $y$ with auxiliary direction $u$, use $(\sqrt{2}\,y,u)$. Both placements have squared norm $12$. If $B$ is the base Gram and $F$ is the auxiliary Gram, the retained--retained and lifted--lifted products have forms $3B$ and $2B+F$, respectively.
+
+In \leanid{leech\_lift}, we derive the separation cap $6$ from the placement identities and the Gram hypotheses. Retained pairs use $B\le2$. Lifted pairs on the same base use $B=4$ and $F\le-2$. Distinct bases in the same group use $B\le1$ and $F\le4$, and distinct groups use $B\le2$ and $F\le2$. For mixed retained--lifted pairs, we use the bound supplied in \leanid{LiftData}. We then apply \leanid{join\_codes} to combine two indexed codes of the same squared radius when both cross-product bounds hold. In the geometric construction this second code supplies the pure auxiliary directions.
+
+\subsection{Counts and replay of the placements}
+
+For each lifted base group $G_g$, let $m_g$ be its number of lift directions. The lift adds $(m_g-1)|G_g|$ points from that group, for a total of $M=\sum_g (m_g-1)|G_g|$ added points. With $P$ pure auxiliary points, the code has $196\,560+M+P$ points. Since each lifted base group has size $496$, Table~\ref{tab:counts} lists the multiplicity $M/496$. In \leanid{leech\_table\_counts}, we verify the table arithmetic.
+
+\begin{table}[htbp]
+\centering
+\caption{Counts from the Lean identities and the full Python replay.}
+\label{tab:counts}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Dimension $d$ & Multiplicity $M/496$ & Pure points $P$ & Code size \\
+\midrule
+25 & 1  & 0   & $197\,056$ \\
+26 & 4  & 6   & $198\,550$ \\
+27 & 7  & 12  & $200\,044$ \\
+28 & 16 & 24  & $204\,520$ \\
+29 & 26 & 40  & $209\,496$ \\
+30 & 48 & 72  & $220\,440$ \\
+31 & 84 & 126 & $238\,350$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+\FloatBarrier
+
+In Lean, we prove the general assembly implication, the finite component bounds, and the count identities. To verify the full placements, run \leanid{verify\_kissing\_codes.py} on the PackingStar data. For each dimension, the script decodes the retained base layer, the lifted groups, and the pure directions. It checks that the retained indices and the base groups partition the reference shell, that each group has $496$ points and satisfies the quarter-inner-product bound, and that distinct directions at a common base have the required negative inner products.
+
+In the Python verifier, we use the supplied floating-point coordinates to identify candidate exact integers and radicals. We then factor the auxiliary Gram matrix using positive rational pivots and check the reconstructed products and their bounds using integer arithmetic and rational enclosures of the radicals. With unit-normalized vectors, distinct retained and lifted bases have mixed product at most $16/\sqrt{32\cdot48}=1/\sqrt{6}<1/2$. Products of a pure direction with a retained point are zero. We use the auxiliary Gram matrix to check its products with other pure directions and with the lifts. By replaying the placements, we verify the seven lower bounds in the table.
+
+\section{Refutations and reproduction}
+
+In \leanid{Refutations.lean}, \leanid{wrong\_norm\_refutes} rejects a vector whose squared norm differs from the specified radius, and \leanid{excessive\_inner\_product\_refutes} rejects a distinct index pair that violates the doubled inner-product bound. The theorem \leanid{duplicate\_refutes\_of\_double} rejects equal vectors at distinct indices under the hypothesis that $R+R\le R$ is impossible for $R>0$. Theorems \leanid{duplicate\_int\_refutes} and \leanid{duplicate\_rat\_refutes} discharge that hypothesis for integers and rationals.
+
+The package entry point is \leanid{KissingCodesCertify.lean}. The recorded clean Lake build ran $75$ jobs. The theorem audit counted $73$ package modules and $165$ public theorems in the elaborated environment. The allowed axiom set is \{\leanid{propext}, \leanid{Classical.choice}, \leanid{Quot.sound}\}. With Lean 4.35.0 and Python 3.11 or later, readers can run the following from the extracted release root.
+\begin{verbatim}
+(cd lean/kissing-codes-certify && lake build)
+python3 scripts/audit_kissing_codes.py
+python3 solver/verify_kissing_codes.py --paper /path/to/main.tex \
+  --packingstar /path/to/PackingStar
+\end{verbatim}
+Use \leanid{main.tex} from the version-2 arXiv source~\cite{Bianchi} and the PackingStar data snapshot in~\cite{PackingStar}. The release archive includes the Lean package, both scripts, the paper files, and license and citation metadata.
+
+\subsection*{Author Contributions and AI Disclosure}
+
+Mar Allen P. Sugui designed and directed the Lean 4.35.0 formalization (\leanid{lean/kissing-codes-certify/}), Python verification scripts, and manuscript preparation with assistance from AI coding and auditing models (Gemini, GPT-6.2, and GPT-6.1). Every definition and theorem in \leanid{KissingCodesCertify} is checked from scratch in Lean 4.35.0 without external packages or trust overrides, and readers can reproduce the independent checks with the bundled Python scripts.
+
+\FloatBarrier
+\begin{thebibliography}{10}
+
+
+\bibitem{Bianchi}
+Federico Bianchi, Yongchan Kwon, Aneesh Pappu, and James Zou,
+\emph{Harnessing the Collective Intelligence of AI Agents in the Wild for New Discoveries},
+\href{https://arxiv.org/abs/2606.10402v2}{arXiv:2606.10402v2}, 2026.
+
+\bibitem{CohnJiaoKumarTorquato}
+Henry Cohn, Yang Jiao, Abhinav Kumar, and Salvatore Torquato,
+\emph{Rigidity of spherical codes},
+Geom. Topol. \textbf{15} (2011), no.~4, 2235--2273.
+\href{https://doi.org/10.2140/gt.2011.15.2235}{doi:10.2140/gt.2011.15.2235}.
+
+\bibitem{CohnKumar}
+Henry Cohn and Abhinav Kumar,
+\emph{Optimality and uniqueness of the Leech lattice among lattices},
+Ann. of Math. (2) \textbf{170} (2009), no.~3, 1003--1050.
+\href{https://doi.org/10.4007/annals.2009.170.1003}{doi:10.4007/annals.2009.170.1003}.
+
+\bibitem{ConwaySloane}
+J. H. Conway and N. J. A. Sloane,
+\emph{Sphere Packings, Lattices and Groups}, 3rd ed.,
+Grundlehren Math. Wiss. \textbf{290}, Springer, New York, 1999.
+\href{https://doi.org/10.1007/978-1-4757-6568-7}{doi:10.1007/978-1-4757-6568-7}.
+
+\bibitem{Lean}
+Leonardo de Moura and Sebastian Ullrich,
+\emph{The Lean 4 Theorem Prover and Programming Language},
+in \emph{Automated Deduction -- CADE 28} (A. Platzer and G. Sutcliffe, eds.),
+Lecture Notes in Comput. Sci. \textbf{12699}, Springer, Cham, 2021, pp.~625--635.
+\href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
+
+\bibitem{Kallal}
+Kenz Kallal, Tomoka Kan, and Eric Wang,
+\emph{Improved lower bounds for kissing numbers in dimensions 25 through 31},
+SIAM J. Discrete Math. \textbf{31} (2017), no.~3, 1895--1908.
+\href{https://doi.org/10.1137/16M1095810}{doi:10.1137/16M1095810}.
+
+\bibitem{LeechSloane}
+John Leech and N. J. A. Sloane,
+\emph{Sphere packings and error-correcting codes},
+Canad. J. Math. \textbf{23} (1971), no.~4, 718--745.
+\href{https://doi.org/10.4153/CJM-1971-081-3}{doi:10.4153/CJM-1971-081-3}.
+
+\bibitem{Ma}
+Chengdong Ma, Th\'eo Tao Zhaowei, Pengyu Li, Minghao Liu, Haojun Chen,
+Zihao Mao, Yuan Cheng, Yuan Qi, and Yaodong Yang,
+\emph{Finding Kissing Numbers with Game-theoretic Reinforcement Learning},
+\href{https://arxiv.org/abs/2511.13391v5}{arXiv:2511.13391v5}, 2026.
+
+\bibitem{Novikov}
+A. Novikov, N. V\~u, M. Eisenberger, E. Dupont, P.-S. Huang, A. Z. Wagner,
+S. Shirobokov, B. Kozlovskii, F. J. R. Ruiz, A. Mehrabian, M. P. Kumar,
+A. See, S. Chaudhuri, G. Holland, A. Davies, S. Nowozin, P. Kohli, and M. Balog,
+\emph{AlphaEvolve: A coding agent for scientific and algorithmic discovery},
+\href{https://arxiv.org/abs/2506.13131}{arXiv:2506.13131}, 2025.
+
+\bibitem{PackingStar}
+\raggedright
+PackingStar contributors,
+\emph{PackingStar configuration data},
+\href{https://github.com/CDM1619/PackingStar}{public data repository}.
+Git revision \texttt{2f3453b79268d55ff7cac3e2f3a3b9d14ef590c6}.
+
+\end{thebibliography}
+
+\end{document}

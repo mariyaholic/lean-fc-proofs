@@ -1,0 +1,18 @@
+Formal Certification of Explicit Kissing-Number Lower Bounds
+Copyright 2026 Mar Allen P. Sugui
+https://mariyaholic.github.io/
+
+The Lean package, Python verification and audit scripts, and packaging
+script are distributed under the Apache License, Version 2.0. The paper
+is distributed under the Creative Commons Attribution 4.0 International
+license (https://creativecommons.org/licenses/by/4.0/).
+
+The formalization uses constructions from Federico Bianchi, Yongchan Kwon,
+Aneesh Pappu, and James Zou (arXiv:2606.10402v2), and from Chengdong Ma,
+Théo TAO Zhaowei, Pengyu Li, Minghao Liu, Haojun Chen, Zihao Mao, Yuan Cheng,
+Yuan Qi, and Yaodong Yang (arXiv:2511.13391v5 and the PackingStar data).
+Obtain the upstream data for the Python replay from the sources cited in
+the paper.
+
+Retain this attribution notice when redistributing under Apache 2.0
+Section 4(d). Cite the release using CITATION.cff.

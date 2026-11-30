@@ -1,0 +1,27 @@
+{
+  "title": "Lean 4 Certificates for 2026 Circulant Weighing Matrix Nonexistence Claims",
+  "upload_type": "software",
+  "publication_date": "2026-11-24",
+  "creators": [
+    { "name": "Sugui, Mar Allen P." }
+  ],
+  "description": "This Lean 4.35.0 library proves the prime-power multiplier theorem by Frobenius divisibility lifting and certifies 119 of 124 nonexistence claims. It excludes 118 August cases by multiplier orbits and the September case of order 858 and weight 361 by parity contraction. The theorem all_certified_2026 collects the exclusions. The library includes four positive controls and three negative refutations. Five September claims await Lean certification.",
+  "access_right": "open",
+  "license": "Apache-2.0",
+  "keywords": [
+    "circulant weighing matrices",
+    "numerical multipliers",
+    "cyclic group rings",
+    "Lean 4",
+    "formal verification"
+  ],
+  "notes": "The source code uses Apache 2.0. The manuscript and data use CC BY 4.0. The joint release is documented in Formal Certification of 2026 Circulant Weighing Matrix Existence and Nonexistence Claims in Lean 4.",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/dmgordo/circulant-weighing-matrices",
+      "relation": "isDerivedFrom",
+      "scheme": "url"
+    }
+  ],
+  "version": "0.1.0"
+}

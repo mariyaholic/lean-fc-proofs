@@ -1,0 +1,6 @@
+name = "mub-phase-certify"
+version = "0.1.0"
+defaultTargets = ["MubPhaseCertify"]
+
+[[lean_lib]]
+name = "MubPhaseCertify"

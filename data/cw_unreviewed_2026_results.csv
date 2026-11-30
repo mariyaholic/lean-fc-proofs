@@ -1,0 +1,164 @@
+n,s,k,status,explicit_matrix_in_dataset,comment
+182,9,81,All,yes,Orbit Exhaust; improper inflated representatives removed Sep 2026
+969,7,49,No,no,"ChatGPT Sep 2026: exhaustive multiplier-7 orbit search; 84786480 normalized signed orbit unions, 1800 survive C3/C17/C19 contractions, 72 are CW(969,49), all imprimitive."
+215,11,121,No,no,ChatGPT Aug 2026: prime-power multiplier p=11; no orbit signing of support size 121 has augmentation +/-11.
+595,11,121,No,no,"ChatGPT Sep 2026: exhaustive multiplier-11 orbit search; 19686000 normalized signed orbit unions, none survives correlations through shift 5."
+805,11,121,No,no,"ChatGPT Sep 2026: exhaustive multiplier-11 orbit search; 245650 normalized signed orbit unions, none survives correlations through shift 7."
+870,11,121,No,no,ChatGPT Aug 2026: prime-power multiplier p=11; no orbit signing of support size 121 has augmentation +/-11.
+419,13,169,No,no,ChatGPT Aug 2026: prime-power multiplier p=13; multiplier-orbit sizes cannot sum to weight 169.
+516,13,169,No,no,ChatGPT Aug 2026: prime-power multiplier p=13; no orbit signing of support size 169 has augmentation +/-13.
+594,13,169,No,no,"ChatGPT Sep 2026: exhaustive multiplier-13 orbit search; 38558160 normalized signed orbit unions, 3024 survive the C6 contraction and none survives the C18 contraction."
+667,13,169,No,no,ChatGPT Aug 2026: prime-power multiplier p=13; no orbit signing of support size 169 has augmentation +/-13.
+674,13,169,No,no,ChatGPT Aug 2026: prime-power multiplier p=13; no orbit signing of support size 169 has augmentation +/-13.
+677,13,169,No,no,ChatGPT Aug 2026: prime-power multiplier p=13; no orbit signing of support size 169 has augmentation +/-13.
+688,13,169,No,no,ChatGPT Aug 2026: prime-power multiplier p=13; no orbit signing of support size 169 has augmentation +/-13.
+694,13,169,No,no,ChatGPT Aug 2026: prime-power multiplier p=13; multiplier-orbit sizes cannot sum to weight 169.
+695,13,169,No,no,ChatGPT Aug 2026: prime-power multiplier p=13; multiplier-orbit sizes cannot sum to weight 169.
+697,13,169,No,no,ChatGPT Aug 2026: prime-power multiplier p=13; no orbit signing of support size 169 has augmentation +/-13.
+701,13,169,No,no,ChatGPT Aug 2026: prime-power multiplier p=13; multiplier-orbit sizes cannot sum to weight 169.
+703,13,169,No,no,ChatGPT Aug 2026: prime-power multiplier p=13; multiplier-orbit sizes cannot sum to weight 169.
+705,13,169,No,no,ChatGPT Aug 2026: prime-power multiplier p=13; multiplier-orbit sizes cannot sum to weight 169.
+711,13,169,No,no,ChatGPT Aug 2026: prime-power multiplier p=13; multiplier-orbit sizes cannot sum to weight 169.
+713,13,169,No,no,ChatGPT Aug 2026: prime-power multiplier p=13; multiplier-orbit sizes cannot sum to weight 169.
+716,13,169,No,no,ChatGPT Aug 2026: prime-power multiplier p=13; multiplier-orbit sizes cannot sum to weight 169.
+719,13,169,No,no,ChatGPT Aug 2026: prime-power multiplier p=13; multiplier-orbit sizes cannot sum to weight 169.
+721,13,169,No,no,ChatGPT Aug 2026: prime-power multiplier p=13; multiplier-orbit sizes cannot sum to weight 169.
+724,13,169,No,no,ChatGPT Aug 2026: prime-power multiplier p=13; multiplier-orbit sizes cannot sum to weight 169.
+725,13,169,No,no,ChatGPT Aug 2026: prime-power multiplier p=13; no orbit signing of support size 169 has augmentation +/-13.
+727,13,169,No,no,ChatGPT Aug 2026: prime-power multiplier p=13; multiplier-orbit sizes cannot sum to weight 169.
+731,13,169,No,no,ChatGPT Aug 2026: prime-power multiplier p=13; no orbit signing of support size 169 has augmentation +/-13.
+734,13,169,No,no,ChatGPT Aug 2026: prime-power multiplier p=13; multiplier-orbit sizes cannot sum to weight 169.
+838,13,169,No,no,ChatGPT Aug 2026: prime-power multiplier p=13; multiplier-orbit sizes cannot sum to weight 169.
+859,13,169,No,no,ChatGPT Aug 2026: prime-power multiplier p=13; multiplier-orbit sizes cannot sum to weight 169.
+861,13,169,No,no,ChatGPT Aug 2026: prime-power multiplier p=13; no orbit signing of support size 169 has augmentation +/-13.
+886,13,169,No,no,ChatGPT Aug 2026: prime-power multiplier p=13; multiplier-orbit sizes cannot sum to weight 169.
+948,13,169,No,no,ChatGPT Aug 2026: prime-power multiplier p=13; multiplier-orbit sizes cannot sum to weight 169.
+381,16,256,No,no,ChatGPT Aug 2026: prime-power multiplier p=2; multiplier-orbit sizes cannot sum to weight 256.
+635,16,256,No,no,ChatGPT Aug 2026: prime-power multiplier p=2; no orbit signing of support size 256 has augmentation +/-16.
+657,16,256,No,no,ChatGPT Aug 2026: prime-power multiplier p=2; multiplier-orbit sizes cannot sum to weight 256.
+687,17,289,No,no,ChatGPT Aug 2026: prime-power multiplier p=17; multiplier-orbit sizes cannot sum to weight 289.
+703,17,289,No,no,ChatGPT Aug 2026: prime-power multiplier p=17; no orbit signing of support size 289 has augmentation +/-17.
+705,17,289,No,no,ChatGPT Aug 2026: prime-power multiplier p=17; no orbit signing of support size 289 has augmentation +/-17.
+708,17,289,No,no,ChatGPT Aug 2026: prime-power multiplier p=17; multiplier-orbit sizes cannot sum to weight 289.
+716,17,289,No,no,ChatGPT Aug 2026: prime-power multiplier p=17; multiplier-orbit sizes cannot sum to weight 289.
+717,17,289,No,no,ChatGPT Aug 2026: prime-power multiplier p=17; multiplier-orbit sizes cannot sum to weight 289.
+718,17,289,No,no,ChatGPT Aug 2026: prime-power multiplier p=17; multiplier-orbit sizes cannot sum to weight 289.
+721,17,289,No,no,ChatGPT Aug 2026: prime-power multiplier p=17; multiplier-orbit sizes cannot sum to weight 289.
+727,17,289,No,no,ChatGPT Aug 2026: prime-power multiplier p=17; multiplier-orbit sizes cannot sum to weight 289.
+737,17,289,No,no,ChatGPT Aug 2026: prime-power multiplier p=17; multiplier-orbit sizes cannot sum to weight 289.
+739,17,289,No,no,ChatGPT Aug 2026: prime-power multiplier p=17; multiplier-orbit sizes cannot sum to weight 289.
+745,17,289,No,no,ChatGPT Aug 2026: prime-power multiplier p=17; multiplier-orbit sizes cannot sum to weight 289.
+747,17,289,No,no,ChatGPT Aug 2026: prime-power multiplier p=17; no orbit signing of support size 289 has augmentation +/-17.
+752,17,289,No,no,ChatGPT Aug 2026: prime-power multiplier p=17; no orbit signing of support size 289 has augmentation +/-17.
+753,17,289,No,no,ChatGPT Aug 2026: prime-power multiplier p=17; multiplier-orbit sizes cannot sum to weight 289.
+755,17,289,No,no,ChatGPT Aug 2026: prime-power multiplier p=17; multiplier-orbit sizes cannot sum to weight 289.
+757,17,289,No,no,ChatGPT Aug 2026: prime-power multiplier p=17; multiplier-orbit sizes cannot sum to weight 289.
+762,17,289,No,no,ChatGPT Aug 2026: prime-power multiplier p=17; multiplier-orbit sizes cannot sum to weight 289.
+764,17,289,No,no,ChatGPT Aug 2026: prime-power multiplier p=17; no orbit signing of support size 289 has augmentation +/-17.
+766,17,289,No,no,ChatGPT Aug 2026: prime-power multiplier p=17; multiplier-orbit sizes cannot sum to weight 289.
+767,17,289,No,no,ChatGPT Aug 2026: prime-power multiplier p=17; multiplier-orbit sizes cannot sum to weight 289.
+773,17,289,No,no,ChatGPT Aug 2026: prime-power multiplier p=17; multiplier-orbit sizes cannot sum to weight 289.
+775,17,289,No,no,ChatGPT Aug 2026: prime-power multiplier p=17; multiplier-orbit sizes cannot sum to weight 289.
+777,17,289,No,no,ChatGPT Aug 2026: prime-power multiplier p=17; no orbit signing of support size 289 has augmentation +/-17.
+778,17,289,No,no,ChatGPT Aug 2026: prime-power multiplier p=17; multiplier-orbit sizes cannot sum to weight 289.
+779,17,289,No,no,ChatGPT Aug 2026: prime-power multiplier p=17; multiplier-orbit sizes cannot sum to weight 289.
+785,17,289,No,no,ChatGPT Aug 2026: prime-power multiplier p=17; multiplier-orbit sizes cannot sum to weight 289.
+789,17,289,No,no,ChatGPT Aug 2026: prime-power multiplier p=17; multiplier-orbit sizes cannot sum to weight 289.
+804,17,289,No,no,ChatGPT Aug 2026: prime-power multiplier p=17; multiplier-orbit sizes cannot sum to weight 289.
+813,17,289,No,no,ChatGPT Aug 2026: prime-power multiplier p=17; multiplier-orbit sizes cannot sum to weight 289.
+817,17,289,No,no,ChatGPT Aug 2026: prime-power multiplier p=17; multiplier-orbit sizes cannot sum to weight 289.
+818,17,289,No,no,ChatGPT Aug 2026: prime-power multiplier p=17; multiplier-orbit sizes cannot sum to weight 289.
+824,17,289,No,no,ChatGPT Aug 2026: prime-power multiplier p=17; multiplier-orbit sizes cannot sum to weight 289.
+825,17,289,No,no,ChatGPT Aug 2026: prime-power multiplier p=17; no orbit signing of support size 289 has augmentation +/-17.
+826,17,289,No,no,ChatGPT Aug 2026: prime-power multiplier p=17; multiplier-orbit sizes cannot sum to weight 289.
+829,17,289,No,no,ChatGPT Aug 2026: prime-power multiplier p=17; multiplier-orbit sizes cannot sum to weight 289.
+830,17,289,No,no,ChatGPT Aug 2026: prime-power multiplier p=17; no orbit signing of support size 289 has augmentation +/-17.
+836,17,289,No,no,ChatGPT Aug 2026: prime-power multiplier p=17; no orbit signing of support size 289 has augmentation +/-17.
+846,17,289,No,no,ChatGPT Aug 2026: prime-power multiplier p=17; no orbit signing of support size 289 has augmentation +/-17.
+851,17,289,No,no,ChatGPT Aug 2026: prime-power multiplier p=17; multiplier-orbit sizes cannot sum to weight 289.
+944,17,289,No,no,ChatGPT Aug 2026: prime-power multiplier p=17; multiplier-orbit sizes cannot sum to weight 289.
+546,19,361,No,no,ChatGPT Aug 2026: prime-power multiplier p=19; no orbit signing of support size 361 has augmentation +/-19.
+599,19,361,No,no,ChatGPT Aug 2026: prime-power multiplier p=19; multiplier-orbit sizes cannot sum to weight 361.
+621,19,361,No,no,ChatGPT Aug 2026: prime-power multiplier p=19; no orbit signing of support size 361 has augmentation +/-19.
+633,19,361,No,no,ChatGPT Aug 2026: prime-power multiplier p=19; no orbit signing of support size 361 has augmentation +/-19.
+639,19,361,No,no,ChatGPT Aug 2026: prime-power multiplier p=19; multiplier-orbit sizes cannot sum to weight 361.
+642,19,361,No,no,ChatGPT Aug 2026: prime-power multiplier p=19; multiplier-orbit sizes cannot sum to weight 361.
+649,19,361,No,no,ChatGPT Aug 2026: prime-power multiplier p=19; multiplier-orbit sizes cannot sum to weight 361.
+651,19,361,No,no,ChatGPT Aug 2026: prime-power multiplier p=19; no orbit signing of support size 361 has augmentation +/-19.
+653,19,361,No,no,ChatGPT Aug 2026: prime-power multiplier p=19; multiplier-orbit sizes cannot sum to weight 361.
+659,19,361,No,no,ChatGPT Aug 2026: prime-power multiplier p=19; multiplier-orbit sizes cannot sum to weight 361.
+662,19,361,No,no,ChatGPT Aug 2026: prime-power multiplier p=19; multiplier-orbit sizes cannot sum to weight 361.
+663,19,361,No,no,ChatGPT Aug 2026: prime-power multiplier p=19; no orbit signing of support size 361 has augmentation +/-19.
+667,19,361,No,no,ChatGPT Aug 2026: prime-power multiplier p=19; multiplier-orbit sizes cannot sum to weight 361.
+668,19,361,No,no,ChatGPT Aug 2026: prime-power multiplier p=19; multiplier-orbit sizes cannot sum to weight 361.
+669,19,361,No,no,ChatGPT Aug 2026: prime-power multiplier p=19; multiplier-orbit sizes cannot sum to weight 361.
+670,19,361,No,no,ChatGPT Aug 2026: prime-power multiplier p=19; multiplier-orbit sizes cannot sum to weight 361.
+681,19,361,No,no,ChatGPT Aug 2026: prime-power multiplier p=19; multiplier-orbit sizes cannot sum to weight 361.
+682,19,361,No,no,ChatGPT Aug 2026: prime-power multiplier p=19; no orbit signing of support size 361 has augmentation +/-19.
+683,19,361,No,no,ChatGPT Aug 2026: prime-power multiplier p=19; multiplier-orbit sizes cannot sum to weight 361.
+687,19,361,No,no,ChatGPT Aug 2026: prime-power multiplier p=19; multiplier-orbit sizes cannot sum to weight 361.
+698,19,361,No,no,ChatGPT Aug 2026: prime-power multiplier p=19; multiplier-orbit sizes cannot sum to weight 361.
+699,19,361,No,no,ChatGPT Aug 2026: prime-power multiplier p=19; multiplier-orbit sizes cannot sum to weight 361.
+701,19,361,No,no,ChatGPT Aug 2026: prime-power multiplier p=19; multiplier-orbit sizes cannot sum to weight 361.
+707,19,361,No,no,ChatGPT Aug 2026: prime-power multiplier p=19; multiplier-orbit sizes cannot sum to weight 361.
+708,19,361,No,no,ChatGPT Aug 2026: prime-power multiplier p=19; multiplier-orbit sizes cannot sum to weight 361.
+709,19,361,No,no,ChatGPT Aug 2026: prime-power multiplier p=19; multiplier-orbit sizes cannot sum to weight 361.
+710,19,361,No,no,ChatGPT Aug 2026: prime-power multiplier p=19; multiplier-orbit sizes cannot sum to weight 361.
+711,19,361,No,no,ChatGPT Aug 2026: prime-power multiplier p=19; multiplier-orbit sizes cannot sum to weight 361.
+713,19,361,No,no,ChatGPT Aug 2026: prime-power multiplier p=19; no orbit signing of support size 361 has augmentation +/-19.
+716,19,361,No,no,ChatGPT Aug 2026: prime-power multiplier p=19; multiplier-orbit sizes cannot sum to weight 361.
+721,19,361,No,no,ChatGPT Aug 2026: prime-power multiplier p=19; multiplier-orbit sizes cannot sum to weight 361.
+737,19,361,No,no,ChatGPT Aug 2026: prime-power multiplier p=19; multiplier-orbit sizes cannot sum to weight 361.
+743,19,361,No,no,ChatGPT Aug 2026: prime-power multiplier p=19; multiplier-orbit sizes cannot sum to weight 361.
+745,19,361,No,no,ChatGPT Aug 2026: prime-power multiplier p=19; multiplier-orbit sizes cannot sum to weight 361.
+749,19,361,No,no,ChatGPT Aug 2026: prime-power multiplier p=19; multiplier-orbit sizes cannot sum to weight 361.
+751,19,361,No,no,ChatGPT Aug 2026: prime-power multiplier p=19; multiplier-orbit sizes cannot sum to weight 361.
+758,19,361,No,no,ChatGPT Aug 2026: prime-power multiplier p=19; multiplier-orbit sizes cannot sum to weight 361.
+766,19,361,No,no,ChatGPT Aug 2026: prime-power multiplier p=19; multiplier-orbit sizes cannot sum to weight 361.
+767,19,361,No,no,ChatGPT Aug 2026: prime-power multiplier p=19; no orbit signing of support size 361 has augmentation +/-19.
+783,19,361,No,no,"ChatGPT Sep 2026: exhaustive multiplier-19 orbit search; 94608648 normalized signed orbit unions, none has a valid C3 contraction."
+831,19,361,No,no,ChatGPT Aug 2026: prime-power multiplier p=19; multiplier-orbit sizes cannot sum to weight 361.
+844,19,361,No,no,ChatGPT Aug 2026: prime-power multiplier p=19; no orbit signing of support size 361 has augmentation +/-19.
+858,19,361,No,no,"ChatGPT Sep 2026: exhaustive multiplier-19 orbit search; 44122320 normalized signed orbit unions, none has a valid C6 contraction."
+884,19,361,No,no,ChatGPT Aug 2026: prime-power multiplier p=19; no orbit signing of support size 361 has augmentation +/-19.
+909,19,361,No,no,ChatGPT Aug 2026: prime-power multiplier p=19; multiplier-orbit sizes cannot sum to weight 361.
+974,19,361,No,no,ChatGPT Aug 2026: prime-power multiplier p=19; multiplier-orbit sizes cannot sum to weight 361.
+999,19,361,No,no,ChatGPT Aug 2026: prime-power multiplier p=19; no orbit signing of support size 361 has augmentation +/-19.
+504,6,36,Open,no,"Sep 2026 audit: Schmidt-Smith (2013) proves proper CW(v,36) for v divisible by 48; 504 is not covered, and no explicit representative or independent construction is verified."
+840,6,36,Open,no,"Sep 2026 audit: Schmidt-Smith (2013) proves proper CW(v,36) for v divisible by 48; 840 is not covered, and no explicit representative or independent construction is verified."
+182,12,144,Open,no,Sep 2026 audit: Gordon (2026) Table 7 is not an independent construction; no explicit CW or separate published construction yet verified.
+98,4,16,Yes,yes,"ChatGPT Sep 2026: explicit proper CW(98,16) found by C_2-character contraction search and independently verified."
+196,4,16,Yes,yes,"Explicit proper representative from odd-order properization of CW(7,4) inflated to order 49 (verified Sep 2026)"
+294,4,16,Yes,yes,"ChatGPT Sep 2026: exhaustive C_2-character search on C_147; explicit proper CW(294,16) verified at all nonzero shifts."
+392,4,16,Yes,yes,"Explicit Type II construction A=(1-X^(7m))C(X^(2m))+(1+X^(7m))XC(X^m), m=28, C=-1+X+X^2+X^4; direct verification Sep 2026"
+490,4,16,Yes,yes,"Explicit Type II construction A=(1-X^(7m))C(X^(2m))+(1+X^(7m))XC(X^m), m=35, C=-1+X+X^2+X^4; direct verification Sep 2026"
+588,4,16,Yes,yes,"Explicit proper representative from odd-order properization of CW(7,4) inflated to order 147 (verified Sep 2026)"
+686,4,16,Yes,yes,"Explicit Type II construction A=(1-X^(7m))C(X^(2m))+(1+X^(7m))XC(X^m), m=49, C=-1+X+X^2+X^4; direct verification Sep 2026"
+784,4,16,Yes,yes,"Explicit Type II construction A=(1-X^(7m))C(X^(2m))+(1+X^(7m))XC(X^m), m=56, C=-1+X+X^2+X^4; direct verification Sep 2026"
+882,4,16,Yes,yes,"Explicit Type II construction A=(1-X^(7m))C(X^(2m))+(1+X^(7m))XC(X^m), m=63, C=-1+X+X^2+X^4; direct verification Sep 2026"
+980,4,16,Yes,yes,"Explicit proper representative from odd-order properization of CW(7,4) inflated to order 245 (verified Sep 2026)"
+338,6,36,Yes,yes,"Arasu-Dillon construction (as stated in Arasu-Kotsireas-Koukouvinos-Seberry 2010, Theorem 3); explicit proper representative generated Sep 2026"
+676,6,36,Yes,yes,"Odd-order properization of CW(13,9) inflated to order 169; explicit proper representative verified Sep 2026."
+146,8,64,Yes,yes,"ChatGPT Sep 2026: explicit proper CW(146,64) found by C_2 character contraction and multiplier-2 orbit search."
+294,8,64,Yes,yes,"Arasu-Dillon construction (as stated in Arasu-Kotsireas-Koukouvinos-Seberry 2010, Theorem 3); explicit proper representative generated Sep 2026"
+378,8,64,Yes,yes,"Arasu-Dillon construction (as stated in Arasu-Kotsireas-Koukouvinos-Seberry 2010, Theorem 3); explicit proper representative generated Sep 2026"
+588,8,64,Yes,yes,"Odd-order properization of CW(21,16) inflated to order 147; explicit proper representative verified Sep 2026."
+756,8,64,Yes,yes,"Odd-order properization of CW(21,16) inflated to order 189; explicit proper representative verified Sep 2026."
+882,8,64,Yes,yes,"Arasu-Dillon construction (as stated in Arasu-Kotsireas-Koukouvinos-Seberry 2010, Theorem 3); explicit proper representative generated Sep 2026"
+396,10,100,Yes,yes,"Odd-order properization of CW(33,25) inflated to order 99; explicit proper representative verified Sep 2026."
+594,10,100,Yes,yes,"Arasu-Dillon construction (as stated in Arasu-Kotsireas-Koukouvinos-Seberry 2010, Theorem 3); explicit proper representative generated Sep 2026"
+726,10,100,Yes,yes,"Arasu-Dillon construction (as stated in Arasu-Kotsireas-Koukouvinos-Seberry 2010, Theorem 3); explicit proper representative generated Sep 2026"
+792,10,100,Yes,yes,"Arasu-Dillon construction (as stated in Arasu-Kotsireas-Koukouvinos-Seberry 2010, Theorem 3); explicit proper representative generated Sep 2026"
+990,10,100,Yes,yes,"Arasu-Dillon construction (as stated in Arasu-Kotsireas-Koukouvinos-Seberry 2010, Theorem 3); explicit proper representative generated Sep 2026"
+133,11,121,Yes,yes,Arasu-Dillon-Leung-Ma (JCTA 2001) classical cyclic RDS construction; explicit trace-model representative verified Sep 2026
+665,11,121,Yes,yes,Arasu-Dillon-Leung-Ma (JCTA 2001) classical cyclic RDS construction; explicit trace-model representative verified Sep 2026
+672,12,144,Yes,yes,"Kronecker product of explicit proper CW(7,4) and CW(96,36) (Schmidt-Smith 2013); verified Sep 2026"
+183,13,169,Yes,yes,Arasu-Dillon-Leung-Ma (JCTA 2001) classical cyclic RDS construction; explicit trace-model representative verified Sep 2026
+549,13,169,Yes,yes,Arasu-Dillon-Leung-Ma (JCTA 2001) classical cyclic RDS construction; explicit trace-model representative verified Sep 2026
+342,14,196,Yes,yes,"Arasu-Dillon construction (AKKS 2010, Theorem 3) from explicit CW(57,49), t=3; explicit proper representative verified Sep 2026"
+522,14,196,Yes,yes,"Arasu-Dillon construction (AKKS 2010, Theorem 3) from explicit CW(87,49), t=3; explicit proper representative verified Sep 2026"
+341,16,256,Yes,yes,Hadi Kharaghani and Thomas Pender (also RDS); stored representative converted from 1-based to 0-based indexing Sep 2026
+682,16,256,Yes,yes,"Leung, Ma and Schmidt (2002), Corollary 4.2 and Remark 4.3 (q=4,d=5,m=3); explicit representative generated from their finite-field construction and verified Sep 2026."
+819,16,256,Yes,yes,"Arasu-Dillon-Leung-Ma (2001): RDS(273,6,256,40) + Theorem 12; explicit RDS from rds_273_6.txt; CW verified Sep 2026"
+307,17,289,Yes,yes,"Arasu-Dillon-Leung-Ma (2001) classical RDS; explicit trace-model RDS(307,2,289,136) converted via Theorem 12 and verified Sep 2026"
+381,19,361,Yes,yes,"Arasu-Dillon-Leung-Ma (2001) classical RDS; explicit trace-model RDS(381,2,361,171) converted via Theorem 12 and verified Sep 2026"

@@ -1,0 +1,6 @@
+{"version": "1.3.0",
+ "packagesDir": ".lake/packages",
+ "packages": [],
+ "name": "«cw-2026-certify»",
+ "lakeDir": ".lake",
+ "fixedToolchain": false}

@@ -1,0 +1,6 @@
+name = "sidon-c1a"
+version = "0.1.0"
+defaultTargets = ["SidonC1a"]
+
+[[lean_lib]]
+name = "SidonC1a"

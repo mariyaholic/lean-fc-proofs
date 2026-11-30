@@ -1,0 +1,6 @@
+name = "qhb-qubit-certify"
+version = "0.1.0"
+defaultTargets = ["QhbQubitCertify"]
+
+[[lean_lib]]
+name = "QhbQubitCertify"

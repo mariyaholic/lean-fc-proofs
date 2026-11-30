@@ -1,0 +1,44 @@
+{
+  "title": "Formal Certification of Kissing Codes in Dimensions 11 and 13 and Leech-Lift Components for Dimensions 25–31 in Lean 4",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-11-24",
+  "creators": [
+    {
+      "name": "Sugui, Mar Allen P."
+    }
+  ],
+  "description": "Lean 4.35.0 certifies a 604-point kissing code in dimension 11 over the algebraic integers in the square root of two and a 1146-point kissing code in dimension 13 with a rational normalized Gram matrix. Lean also proves the squared-norm lower bound 32 for nonzero Leech residue vectors and the shell separation bound. It verifies the Gram bounds for a 496-point set, the D5 and E7 partitions, a conditional assembly theorem, and seven count identities. An independent Python verifier replays the full configurations in dimensions 25–31.",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "keywords": [
+    "kissing numbers",
+    "spherical codes",
+    "Leech lattice",
+    "Gram matrices",
+    "Lean 4",
+    "formal verification",
+    "52C17",
+    "68V20",
+    "11H31"
+  ],
+  "notes": "The archive kissing-codes-certify-v0.1.0.zip contains the 73-module Lean package, the audit and verification scripts, and the paper. The manuscript is licensed under CC BY 4.0 and the code under Apache 2.0.",
+  "related_identifiers": [
+    {
+      "identifier": "https://arxiv.org/abs/2606.10402v2",
+      "relation": "cites",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://arxiv.org/abs/2511.13391v5",
+      "relation": "cites",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://github.com/CDM1619/PackingStar",
+      "relation": "cites",
+      "scheme": "url"
+    }
+  ],
+  "version": "0.1.0"
+}

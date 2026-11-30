@@ -1,0 +1,40 @@
+name = "fc-bridges"
+version = "0.1.0"
+defaultTargets = ["FcBridges"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.1"
+
+[[require]]
+name = "sidon-c1a"
+path = "../sidon-c1a"
+
+[[require]]
+name = "mub-phase-certify"
+path = "../mub-phase-certify"
+
+[[require]]
+name = "ame-mds-certify"
+path = "../ame-mds-certify"
+
+[[require]]
+name = "kissing-codes-certify"
+path = "../kissing-codes-certify"
+
+[[require]]
+name = "cw-2026-certify"
+path = "../cw-2026-certify"
+
+[[require]]
+name = "cw-2026-nonexist"
+path = "../cw-2026-nonexist"
+
+[[lean_lib]]
+name = "FcBridges"

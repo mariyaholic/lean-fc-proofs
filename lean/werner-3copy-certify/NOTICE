@@ -1,0 +1,20 @@
+Three-Copy Werner Forms in Lean 4
+Copyright 2026 Mar Allen P. Sugui
+https://mariyaholic.github.io/
+
+The Lean package, Python verifier and packaging script use Apache-2.0.
+The manuscript in LaTeX, PDF and HTML uses CC BY 4.0.
+https://creativecommons.org/licenses/by/4.0/
+
+The uniform certificate data come from Ian MacCormack and Ning Bao,
+"Three copies of the Werner state: the sharp curve in dimensions three and
+four and a bound in every dimension," October 23, 2026, revision 7049357.
+Copyright 2026 Physical Superintelligence PBC. The source certificate data
+use CC BY 4.0. This release expands and packs the orbit coefficients and
+represents 243 reconstructed block matrices by exact rational Gram
+decompositions in Lean.
+
+The archive redistributes the uniform verification code under the MIT
+License and its certificate JSON under CC BY 4.0. The upstream terms
+appear in third_party/oqp02-three-copy-werner/LICENSE.md.
+https://github.com/physical-superintelligence/oqp-batch-2026/tree/7049357c42a8fe85262da08fdc10d57b4d9e67a0/oqp02-three-copy-werner

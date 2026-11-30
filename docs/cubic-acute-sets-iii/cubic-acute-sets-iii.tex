@@ -1,0 +1,139 @@
+\documentclass[11pt,a4paper,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[expansion=false]{microtype}
+\usepackage[a4paper,margin=24mm]{geometry}
+\usepackage{booktabs,array,placeins,amsmath,amssymb}
+\usepackage[hidelinks,pdftitle={Cubic Acute Sets in Lean 4, Part III},pdfauthor={Mar Allen P. Sugui}]{hyperref}
+\newcommand{\id}[1]{\texttt{#1}}
+\emergencystretch=2em
+\raggedbottom
+\title[Cubic Acute Sets in Lean 4, Part III]{Cubic Acute Sets in Lean 4, Part III\\
+\large Coordinate orbits, finite-field bounds, and certificates in dimensions nine and ten}
+\author{Mar Allen P. Sugui}
+\urladdr{https://mariyaholic.github.io/}
+\date{November 26, 2026}
+\begin{document}
+\begin{abstract}
+
+We count maximum acute subsets of the labeled binary cube in dimensions three through seven. In dimension seven, 64 coordinate-permutation classes contain 107,520 subsets. We formalize Harangi's block construction over a supplied finite field and give a 267-point witness in dimension 27. We prove $a(9)=16$ in two ways. In dimension ten we have local obstructions for 463 roots and applicable transfer implications for the other 36. The archived revision \id{4bf13b15} contains these local results and leaves the global upper bound $a(10)\le 17$ unassembled.
+\end{abstract}
+\maketitle
+
+\section{Maximum sets in the binary cube}
+Write $a(n)$ for the maximum size of an acute subset of the binary $n$-cube. For distinct vertices $x,y,z$, each coordinate contributes zero or one to the dot product at $y$. The angle is acute precisely when some coordinate has $x$ and $z$ equal and $y$ different. We require this at each of the three vertices. In Lean we use duplicate-free point lists and disregard list order when counting sets.
+
+Bevan found the maximum through dimension nine \cite{bevan}. For dimension ten, Randriambololona supplied a 17-point set and Cariboni reported excluding 18 points \cite{oeissize}. We use Lean 4.35.0 \cite{lean}. In Part I we certified exact values through dimension seven \cite{partone}. In Part II we certified $a(8)=10$ and lower bounds through dimension 100 \cite{parttwo}. Table \ref{tab-scope} gives the scope of the additional proofs.
+
+\begin{table}[htbp]\centering\small
+\caption{Status at the five source revisions listed in Section 6.}\label{tab-scope}
+\begin{tabular}{@{}lll@{}}\toprule
+Question & Result & Status in Lean \\ \midrule
+Maximum sets, dimensions 3--7 & Labeled and orbit counts & Proved \\
+Block constructions & Bound for a supplied field & Proved \\
+Dimensions 8 and 9 & $a(8)=10$ and $a(9)=16$ & Proved \\
+Dimension 10 & 17-point witness and 499 cases & Global assembly pending \\
+Dimensions 11 and above & Witnesses and compositions & Exact maxima open \cite{oeissize} \\
+\bottomrule\end{tabular}
+\end{table}
+
+\clearpage
+\section{Counting coordinate orbits}
+We count two labeled sets as equal exactly when they contain the same cube vertices. For coordinate classes we also identify sets related by a coordinate permutation. In \id{Isomorphism}, we define \id{CoordEquiv} by a coordinate permutation and a reordering of the point list. We also allow an exclusive-or translation in \id{HyperEquiv}. A translation exchanges the even and odd parity tetrahedra in dimension three. Every coordinate permutation preserves parity, so the two tetrahedra belong to separate coordinate classes.
+
+\begin{table}[htbp]\centering\small
+\caption{Counts of maximum sets with at least three vertices \cite{oeissize}, \cite{oeislabeled}, \cite{oeisclasses}.}\label{tab-counts}
+\begin{tabular}{@{}rrrr@{}}\toprule
+Dimension & Maximum size & Labeled sets & Coordinate classes \\ \midrule
+3 & 4 & 2 & 2 \\
+4 & 5 & 16 & 5 \\
+5 & 6 & 352 & 18 \\
+6 & 8 & 240 & 3 \\
+7 & 9 & 107,520 & 64 \\
+\bottomrule\end{tabular}
+\end{table}
+
+In \id{ThreeExact} we classify both parity sets and rule out acute triples in dimensions one and two. In \id{FourExact} and \id{FourLabeled} we enumerate sorted mask lists and identify their representatives. We prove the dimension-five counts in \id{FiveClassification} as \id{dimension\_\allowbreak{}five\_\allowbreak{}eighteen\_\allowbreak{}coordinate\_\allowbreak{}classes} and in \id{FiveLabeledExact} as \id{dimension\_\allowbreak{}five\_\allowbreak{}352\_\allowbreak{}labeled\_\allowbreak{}sets}. In \id{SixClassification}, \id{SixLabeledCoverage}, and \id{SixLabeledDistinct} we prove coverage and pairwise distinctness up to list order. The final labeled statement is \id{sixLabeled\_\allowbreak{}240\_\allowbreak{}distinct\_\allowbreak{}sets\_\allowbreak{}exact}.
+
+In \id{SevenClassification} we prove validity, pairwise coordinate inequivalence and coverage for 64 representatives in \id{a384529\_\allowbreak{}7\_\allowbreak{}exact\_\allowbreak{}classification}. In \id{SevenOrbitNodup} we prove that the orbit code list for each representative has no duplicates. For each representative $W$, we count coordinate permutations fixing $W$ and use \id{sevenOrbit\_\allowbreak{}length\_\allowbreak{}mul\_\allowbreak{}stabilizer} in \id{SevenStabilizer} to obtain
+\begin{equation}\label{eq-orbit}
+|\operatorname{Orb}(W)|\,|\operatorname{Stab}(W)|=7!=5040.
+\end{equation}
+Each code is a natural number with one bit per vertex mask. Distinct representatives have disjoint code lists. In \id{SevenLabeledExact} we sum their lengths and prove \id{dimension\_\allowbreak{}seven\_\allowbreak{}107520\_\allowbreak{}labeled\_\allowbreak{}sets}. Membership in the duplicate-free list is equivalent to representing an acute nine-point set. In \id{not\_\allowbreak{}sevenLabeledCodes\_\allowbreak{}length} we rule out any other length.
+
+\section{Block constructions and lower bounds}
+In Harangi's Theorem 3.14 \cite{harangi}, take $2r+1$ blocks of dimensions $d_i$ and sizes $k_i$. Suppose each block is acute, each $k_i\le q$, and $2r+1\le q$. Given a field with $q$ elements, we prove the following bound in \id{HarangiGeneral}.
+\begin{equation}\label{eq-block}
+a\!\left(\sum_{i=1}^{2r+1}d_i\right)\ \geq\ \left\lceil\frac{\prod_{i=1}^{2r+1}k_i}{q^r}\right\rceil .
+\end{equation}
+In \id{Harangi.\allowbreak{}hasAcuteSet\_\allowbreak{}harangi\_\allowbreak{}field} we assume injections in both directions between the field and \id{Fin q}. We group block words by $r$ syndromes. One class contains at least the rounded-up average in (\ref{eq-block}). For each middle vertex, we find a coordinate where the two endpoints agree and the middle vertex differs. Its contribution to the dot product is one. We instantiate the construction for primes and for alphabets of sizes 8, 9 and 128. For another extension field the caller supplies the field and both injections.
+
+For five blocks we also use commuting additive maps whose pairwise differences are injective. At size 133 we multiply by the five residues 0 through 4. At size 135 we combine a five-element alphabet with a 27-element ternary alphabet. In \id{Harangi.\allowbreak{}not\_\allowbreak{}multipliers\_\allowbreak{}mod\_\allowbreak{}eight} we refute unrestricted cancellation modulo eight. The distinct residues 0 and 2 have the same product with 4.
+
+We obtained the dimension-27 witness by lifting the 250-point dimension-26 witness. In \id{RecordsIII} we verify the 267 masks in \id{recordIIIMasks27} and prove \id{hasAcuteSet\_\allowbreak{}27\_\allowbreak{}267}. Kamenetsky supplied the dimension 11--14 examples in the first attachment to A089676, and Kamenetsky and Chubenko supplied the dimension-15 example \cite{oeissize}. At each of the 47 dimensions where Part II \cite{parttwo} fell below Kamenetsky's November 2, 2026 table in the second attachment \cite{oeissize}, we now certify at least the tabulated value. This includes 512 at dimension 30, 2,097,152 at 75 and 35,651,584 at 100. At dimensions 84 through 90 our bounds are 2,179,072, 2,196,096, 2,213,253, 2,264,445, 2,282,136, 2,299,827 and 2,370,591, respectively. The dimension-87 bound improves on Part II's 2,244,608.
+
+\section{Two proofs of the dimension-nine maximum}
+A canonical root specifies the placement of four vertices. Seven parameters record the distance of a fixed pair and the coordinate counts needed to place the other two vertices. Every acute set with at least four vertices has a canonical root after translation and coordinate permutation \cite{partone}, \cite{parttwo}. To exclude 17 points in dimension nine we must rule out 13 further points in each root's candidate pool. A 16-point witness then gives equality.
+
+In \id{ExactCerts9Defs} we count the roots in \id{enumRoots9\_\allowbreak{}length} and prove that the list check is sound in \id{checkRootEntriesF\_\allowbreak{}sound9}. In \id{NineBatchCoverage} we check 215 roots in 51 batches. In \id{NineLargeCoverage} we check 57 more, using 32 batches and 25 individually split roots. In \id{NineExact} we concatenate both lists. We verify the entries in \id{n9AllEntries\_\allowbreak{}checked} and their coverage in \id{n9AllEntries\_\allowbreak{}cover}, then derive \id{acuteUpperBound\_\allowbreak{}9}, \id{exact\_\allowbreak{}a\_\allowbreak{}9}, and \id{not\_\allowbreak{}hasAcuteSet\_\allowbreak{}9\_\allowbreak{}17}.
+
+In the second proof we pack adjacency into an integer matrix. We partition candidates by coordinate symmetries fixing the root and check an include branch for one representative before removing its orbit. Indexed leaf certificates refer to precomputed matrix rows. In \id{ExactCertsV4} we prove \id{V4.\allowbreak{}checkRootV4\_\allowbreak{}sound} for dimensions at most ten. In \id{V4.\allowbreak{}checkRootEntriesV4\_\allowbreak{}rejects\_\allowbreak{}missing} we prove that a missing canonical root forces the list check to fail.
+
+\begin{table}[htbp]\centering\small
+\caption{Ordinary and serial certificate payloads. In each Nodes column we report the number of search-tree constructors visited during Python replay.}\label{tab-v4}
+\begin{tabular}{@{}rrrrrrr@{}}\toprule
+Dimension & Roots & Ordinary bytes & Nodes & Serial bytes & Nodes & Batches \\ \midrule
+8 & 139 & 102,850 & 8,674 & 60,597 & 5,710 & 23 \\
+9 & 272 & 1,069,234 & 27,968 & 396,570 & 21,661 & 73 \\
+\bottomrule\end{tabular}
+\end{table}
+
+In \id{EightV4Exact} and \id{NineV4Exact} we deduce \id{exact\_\allowbreak{}a\_\allowbreak{}8\_\allowbreak{}v4} and \id{NineV4.\allowbreak{}exact\_\allowbreak{}a\_\allowbreak{}9}. Their impossibility statements are \id{not\_\allowbreak{}hasAcuteSet\_\allowbreak{}8\_\allowbreak{}11\_\allowbreak{}v4} and \id{NineV4.\allowbreak{}not\_\allowbreak{}hasAcuteSet\_\allowbreak{}9\_\allowbreak{}17}. The recorded single-worker builds took about 2.5 and 15.7 minutes, respectively, with peak resident memory at most 1.02 and 1.79 GiB. The earlier dimension-nine build took about 3.5 hours and exceeded 7 GiB of resident memory. These measurements concern compilation. Table \ref{tab-v4} gives uncompressed certificate bytes before translation to Lean source.
+
+\section{The 499 roots in dimension ten}
+For an 18-point set we would need 14 additional points beyond one of the 499 roots. In \id{TenBatchCoverage} we prove \id{n10SmallEntries\_\allowbreak{}checked} for 257 roots in 53 batches. The original inventory listed 107 roots as large or pending and 135 as missing. We compared the tuples in the later modules with \id{n10CanonicalRoster} and counted each root in its first applicable row in Table \ref{tab-ten}.
+
+\begin{table}[htbp]\centering\small
+\caption{Distinct canonical roots accounted for by each method.}\label{tab-ten}
+\begin{tabular}{@{}llr@{}}\toprule
+Method & Source entries & Additional roots \\ \midrule
+Small batches & 257 roots in 53 modules & 257 \\
+Direct matrix and serial-orbit proofs & 137 roots & 137 \\
+Split matrix proofs & 5 roots & 4 \\
+Recursive certificate & Root 176 & 1 \\
+Full-group certificates & 66 roots & 64 \\
+Cube-isometry transfers & 41 implications & 36 \\
+Total &  & 499 \\
+\bottomrule\end{tabular}
+\end{table}
+
+The split proof for root 198 repeats a direct proof. The other split roots are 43, 165, 218 and 412. Full-group roots 422 and 309 already occur in the small and direct lists, respectively. Of the 41 transfer destinations, 271, 417, 419, 420 and 428 also have direct proofs. For the other 36, we can apply the transfer implication to an obstruction for its source. In \id{TenRootTransferClosure} the four named applications concern already covered destinations.
+
+In \id{TenAlgoMatrix} we check the packed matrix used for the root search. In \id{TenAlgoSymmetry} we justify orbit removal. In \id{TenAlgoFullGroup} we allow coordinate permutations and bit flips preserving the required root set, pool and search state. We bound cliques by checking color classes with \id{nested\_\allowbreak{}color\_\allowbreak{}bound} in \id{TenAlgoFullGroupColor}. Of the 66 full-group roots, 64 use color planes, including all of the last ten. In \id{TenAlgoColorPlanes} we reject a monochromatic edge with \id{planesOK\_\allowbreak{}rejects\_\allowbreak{}monochromatic\_\allowbreak{}edge}.
+
+We visited 4,289,316 search states while generating the last ten certificates. The independent replay traversed 4,289,865 nodes. In certificate order, the counts in search states (root index) were 126,407 (162), 146,831 (183), 143,950 (161), 157,730 (356), 276,150 (261), 385,003 (158), 427,557 (278), 496,646 (251), 841,878 (283) and 1,287,164 (253). For each of these roots we prove a statement of the form \id{RootObstruction 10 14 root}. For root 253 we prove \id{TenAlgo.\allowbreak{}FullGroupRoot253.\allowbreak{}root253\_\allowbreak{}full\_\allowbreak{}group\_\allowbreak{}sound}.
+
+We verify a 17-point witness in \id{Witnesses}. In the archived dimension-ten revision we have local obstructions for 463 roots and applicable transfer implications for the other 36. To prove $a(10)\le 17$ in Lean, we still need to apply those transfers, collect the 499 obstructions and invoke the canonical-root reduction.
+
+\clearpage
+\section{Source revisions and kernel checks}
+The archive preserves separate Lean projects. The base tree is revision \id{7b34907e}. Under \id{proofs/\allowbreak{}}, the directories \id{n7} (\id{fb9cb7ff}), \id{n9} (\id{4dc531b5}), \id{v4} (\id{9e4a1055}) and \id{n10} (\id{4bf13b15}) contain the seven-dimensional count and constructions, original dimension-nine assembly, packed checker, and dimension-ten certificates, respectively. In each tree, enter \id{lean/\allowbreak{}cubic-acute-sets} to use the pinned toolchain. Run \id{lake -{}-wfail build} for the default imports. Additional targets take their full module name, for example \id{lake -{}-wfail build CubicAcuteSets.\allowbreak{}NineV4Exact} in the packed-checker project. For dimension ten, build each named root target separately.
+
+During development of the source revisions, warning-free Lean 4.35.0 builds completed in 128, 349 and 117 jobs, respectively, for the seven-dimensional count and constructions, the original dimension-nine proof, and the packed dimension-eight and dimension-nine targets; readers can reproduce each build from the packaged Lean sources. The reported axiom checks covered 77, 16 and 11 selected declarations. For the last ten roots the development verification records 137,804 theorem checks across the root runs. The reported dependencies fall within \id{propext}, \id{Classical.\allowbreak{}choice} and \id{Quot.\allowbreak{}sound}. Some checked declarations depend on no axioms.
+
+We checked the 267-point witness in Python using the integer-mask test in \id{solver/\allowbreak{}export\_\allowbreak{}lean.\allowbreak{}py}. For Table \ref{tab-v4} we regenerated all 411 ordinary and all 411 serial certificates, replayed both forms in Python, and matched the 96 generated batches and both exactness modules byte for byte to the archived sources. In \id{Basic} we prove that masks 0, 1 and 2 form a right angle (\id{not\_\allowbreak{}isAcute\_\allowbreak{}rightAngle2}) and that the list containing zero twice violates the distinctness requirement (\id{not\_\allowbreak{}isAcute\_\allowbreak{}duplicate1}).
+
+\section{Author Contributions and AI Disclosure}
+Mar Allen P. Sugui designed the formalization and solver methodology described in Parts I and II \cite{partone}, \cite{parttwo} and directed this release with assistance from AI coding and auditing models (Gemini, GPT-6.2, and GPT-6.1 via OpenAI Codex) for developing the Lean proofs and search software, extracting declarations, replaying certificates, preparing the manuscript, and checking the release files.
+\FloatBarrier
+\begin{thebibliography}{8}
+\bibitem{bevan} D. Bevan, \href{https://doi.org/10.37236/1038}{\emph{Sets of Points Determining Only Acute Angles and Some Related Colouring Problems}}, Electronic Journal of Combinatorics 13 (2006), no. 1, R12.
+\bibitem{lean} L. de Moura and S. Ullrich, \href{https://doi.org/10.1007/978-3-030-79876-5_37}{\emph{The Lean 4 Theorem Prover and Programming Language}}, Automated Deduction -- CADE 28, Lecture Notes in Computer Science 12699, Springer, 2021, 625--635.
+\bibitem{harangi} V. Harangi, \href{https://doi.org/10.1137/100808095}{\emph{Acute sets in Euclidean spaces}}, SIAM Journal on Discrete Mathematics 25 (2011), no. 3, 1212--1229.
+\bibitem{oeissize} OEIS Foundation Inc., \href{https://oeis.org/A089676}{\emph{A089676, maximum size of a cubic acute set}}, entry by D. Bevan (2004), with contributions by H. Randriambololona and F. A. C. Cariboni. D. Kamenetsky contributed \id{a089676\_\allowbreak{}1.\allowbreak{}txt} and \id{a089676\_\allowbreak{}2.\allowbreak{}txt}, with V. Chubenko at dimension 15 and AI assistance on the November 2026 table.
+\bibitem{oeislabeled} OEIS Foundation Inc., \href{https://oeis.org/A289972}{\emph{A289972, number of labeled maximum cubic acute sets of size at least three}}, entry by F. A. C. Cariboni (2017).
+\bibitem{oeisclasses} OEIS Foundation Inc., \href{https://oeis.org/A384529}{\emph{A384529, number of maximum cubic acute sets of size at least three up to coordinate permutations}}, entry by D. I. Ignatov (2025).
+\bibitem{parttwo} M. A. P. Sugui, \href{../cubic-acute-sets-ii/cubic-acute-sets-ii.pdf}{\emph{Exactness at Dimension 8, Harangi s = 3 Compositions, and Extended Lower-Bound Records for Cubic Acute Sets (OEIS A089676) in Lean 4}}, Part II, November 14, 2026.
+\bibitem{partone} M. A. P. Sugui, \href{https://doi.org/10.5281/zenodo.24210870}{\emph{Formal Verification and Lower-Bound Records for Cubic Acute Sets (OEIS A089676) in Lean 4}}, Part I, Zenodo, November 13, 2026.
+\end{thebibliography}
+\end{document}

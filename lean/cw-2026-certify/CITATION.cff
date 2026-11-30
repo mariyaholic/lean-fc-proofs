@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+title: "Lean 4 Certificates for 2026 Circulant Weighing Matrix Existence Claims"
+message: "Please cite this release if you use the Lean certificates or the independent verifier."
+type: software
+authors:
+  - family-names: "Sugui"
+    given-names: "Mar Allen P."
+    website: "https://mariyaholic.github.io/"
+url: "https://mariyaholic.github.io/"
+license: "Apache-2.0"
+date-released: "2026-11-24"
+version: "0.1.0"
+keywords:
+  - circulant weighing matrices
+  - cyclic autocorrelation
+  - Kronecker substitution
+  - Lean 4
+  - formal verification
+abstract: >-
+  This Lean 4.35.0 library certifies all 39 stored proper circulant weighing
+  matrices for 36 selected order–weight pairs from the 2026 La Jolla dataset.
+  The certificates use Kronecker-packed cyclic autocorrelation with GMP
+  integer arithmetic. The theorem all2026 collects the 36 proper existence
+  statements. An independent Python verifier checks the supports by dense
+  periodic dot products and verifies properness by a gcd calculation.

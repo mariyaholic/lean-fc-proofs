@@ -1,0 +1,7 @@
+import KissingCodesCertify.Dim11Packed
+namespace KissingCodesCertify.Dim11Packed
+
+theorem rows30 : ∀ i : Fin 4, checkRow ⟨600 + i.val, by omega⟩ := by
+  exact of_decide_eq_true rfl
+
+end KissingCodesCertify.Dim11Packed

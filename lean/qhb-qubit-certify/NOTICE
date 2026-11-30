@@ -1,0 +1,10 @@
+Formal Verification of the All-Radius Qubit Quantum Hamming Bound in Lean 4
+Copyright 2026 Mar Allen P. Sugui
+https://mariyaholic.github.io/
+
+The distribution includes the Lean package and its verification scripts under
+the Apache License, Version 2.0. The accompanying manuscript is licensed under
+Creative Commons Attribution 4.0 International.
+
+The formalization follows the binary proof of Yu-Xuan Zhang and Jing-Ling Chen,
+Degeneracy Cannot Violate the Quantum Hamming Bound, arXiv:2606.15558v1.

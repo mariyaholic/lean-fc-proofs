@@ -1,0 +1,201 @@
+\documentclass[11pt,reqno]{amsart}
+
+\IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
+\usepackage[utf8]{inputenc}
+\usepackage[expansion=false]{microtype}
+\usepackage[a4paper,margin=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{placeins}
+\raggedbottom
+\setlength{\emergencystretch}{2em}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks,pdftitle={Formal Certification of Rational-Matrix Reductions and Uniform Certificate Blocks for Three Copies of the Werner State in Lean 4},pdfauthor={Mar Allen P. Sugui}]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newcommand{\leanid}[1]{\texttt{\upshape\def\_{\char95\relax}#1}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\tr}{\operatorname{Tr}}
+
+\title[Three-Copy Werner Forms in Lean 4]{Formal Certification of Rational-Matrix Reductions and Uniform Certificate Blocks for Three Copies of the Werner State in Lean 4}
+\author[M.~A.~P.~Sugui]{Mar Allen P. Sugui}
+\urladdr{https://mariyaholic.github.io/}
+\date{November 24, 2026}
+\subjclass[2020]{Primary 81P40, 68V20}
+\keywords{Werner states, quantum distillation, negative partial transpose, Gram certificates, Lean 4}
+
+\begin{document}
+
+\begin{abstract}
+We formalize reductions for the three-copy Werner quadratic form over rational matrices in Lean 4.35.0. In dimension four, nonnegativity at $\alpha=1/2$ gives the exact distillability threshold for the rational test. Together with a mean two-site cut inequality, it gives the sharp curve $(1-2\alpha)(1-\alpha)^2$ for $0\le\alpha\le1/2$. Explicit rank-two witnesses attain the scaled bound in dimensions three and four. For every $d\ge3$, dyad diagonal bounds and evaluated frame certificates at $\alpha_0=37/80$ imply rational three-copy nondistillability throughout $\alpha\le\alpha_0$. Lean checks 243 rational Gram decompositions and the coefficient identity outside the orthogonality ideal using 2,600 packed orbit rows. A Python verifier reconstructs all 343 leading blocks from the upstream algebra and verifies exact positive definiteness. The formal reductions retain the endpoint, cut and frame hypotheses. The existence of NPT bound entanglement remains open.
+\end{abstract}
+
+\maketitle
+
+\section{Werner States and the Rational Three-Copy Test}
+
+For $d\ge2$, let $F$ be the swap on $\C^d\otimes\C^d$. We use the Werner state
+\[
+  \rho_\alpha=\frac{I-\alpha F}{d(d-\alpha)},\qquad -1\le\alpha\le1.
+\]
+The partial transpose on the second factor sends $F$ to $|\Omega\rangle\langle\Omega|$, where $\Omega=\sum_{i=0}^{d-1}e_i\otimes e_i$. The state has negative partial transpose (NPT) exactly when $\alpha>1/d$. DiVincenzo et al. and D\"ur et al. investigated NPT candidates for bound entanglement and the rank-two tests for distillation \cite{DiVincenzo2000,Dur2000}. Horodecki et al. review the distillation criterion, and Werner introduced the invariant family \cite{Horodecki2009,Werner1989}.
+
+MacCormack and Bao report computer-assisted three-copy sharp curves for $d=3,4$ and a bound at $\alpha_0=37/80$ in every local dimension \cite{MacCormackBao2026}. We formalize parts of their October 2026 argument in Lean 4 \cite{deMouraUllrich2021}, using exact arithmetic and the standard library. The physical criterion concerns complex vectors of Schmidt rank at most two. The Lean predicate \leanid{ThreeCopyDistillable} concerns matrices over $\Q$ given by two rational dyads. The extension to complex matrices and the identification with physical distillation require further formal proofs.
+
+For row and column indices in $\{0,\ldots,d-1\}^3$, write $C=uv^{\mathsf T}+xy^{\mathsf T}$ for a matrix satisfying \leanid{RankAtMostTwo}. For $S\subseteq\{1,2,3\}$, $\tr_S$ contracts each index in $S$ with its paired column index. Put
+\begin{equation}\label{eq:q}
+  t_j(C)=\sum_{|S|=j}\|\tr_S C\|_F^2,\qquad
+  q_\alpha(C)=t_0(C)-\alpha t_1(C)+\alpha^2t_2(C)-\alpha^3t_3(C).
+\end{equation}
+Here $t_0=\|C\|_F^2$ and $t_3=(\tr C)^2$ over $\Q$. The sum has eight partial-trace terms. We define the form in \leanid{Basic.lean}. In \leanid{Refutations.lean}, we define rational distillability by the existence of such a $C$ with $q_\alpha(C)<0$. In \leanid{PartialTranspose.lean}, we prove the boundary $\alpha\le1/d$ for the one-site form on Gaussian rational vectors whenever $d>0$ as \leanid{ppt\_iff}.
+
+\section{Threshold and Sharp Curve}
+
+Set $\gamma(\alpha)=(1-2\alpha)(1-\alpha)^2$ and define
+\[
+  E=q_{1/2}(C),\qquad
+  O=t_0(C)-\tfrac12t_3(C),\qquad
+  A=t_0(C)-\tfrac16(t_1(C)+t_2(C))+\tfrac14t_3(C).
+\]
+In \leanid{SharpCurve.lean}, we prove the following identity as \leanid{interpolation}
+\begin{equation}\label{eq:interpolation}
+  \begin{split}
+  q_\alpha(C)={}&\gamma(\alpha)t_0(C)
+    +\tfrac{4\alpha(1+\alpha)}{3}E
+    +\alpha(1-2\alpha)(\tfrac23-\alpha)O\\
+    &+2\alpha(1-2\alpha)A .
+  \end{split}
+\end{equation}
+For $0\le\alpha\le1/2$ all three coefficients of $E,O,A$ are nonnegative. In \leanid{oneSite\_of\_rank\_two} in \leanid{OneSite.lean}, we prove $O\ge0$ by orthogonalizing a two-dyad factorization and bounding its squared inner products. In \leanid{CutBound.lean}, we identify $A$ with the average of the three two-site forms obtained by grouping the factors into two parts. In the sharp-curve theorem the mean-cut inequality $A\ge0$ is a hypothesis. Under the three nonnegativity inputs, \leanid{curve\_equality\_iff} proves that, at $0<\alpha<1/2$, equality holds exactly when $E=O=A=0$.
+
+\begin{theorem}\label{thm:sharp}
+Fix $d\ge2$. If $E\ge0$ for every rational matrix of rank at most two, then the rational three-copy test has a negative witness exactly for rational $\alpha>1/2$. If also $A\ge0$ for every such matrix, then for rational $0\le\alpha\le1/2$ and all such $C$,
+\[
+   q_\alpha(C)\ge \gamma(\alpha)\|C\|_F^2.
+\]
+A rational rank-two matrix with squared norm $2$ attains equality, so the minimum of $q_\alpha(C)/\|C\|_F^2$ over nonzero rational matrices of rank at most two is $\gamma(\alpha)$.
+\end{theorem}
+
+The general results \leanid{threshold\_of\_endpoint} and
+\leanid{sharp\_curve\_of\_endpoint\_and\_cuts} therefore apply in particular for every $d\ge3$ under their respective hypotheses. The dimension-four declarations are \leanid{threshold\_four\_of\_endpoint} and
+\leanid{sharp\_curve\_four\_of\_endpoint\_and\_cuts} in the root module \leanid{Werner3CopyCertify.lean}. For the threshold, parameter descent from $1/2$ gives nonnegativity on $[0,1/2]$. Each squared trace contributes nonnegatively when $\alpha\le0$. The rotated witness below gives strict negativity above $1/2$.
+
+Let $E_{i,j}$ be the matrix unit at the triple indices $i,j$. The two witnesses are
+\[
+  C_s=E_{000,000}+E_{100,100},\qquad
+  C_r=E_{000,011}+E_{100,111}.
+\]
+In \leanid{Minimizers.lean} their tuples $(t_0,t_1,t_2,t_3)$ are respectively $(2,8,10,4)$ and $(2,4,0,0)$. Thus $q_\alpha(C_s)=2\gamma(\alpha)$ and $q_\alpha(C_r)=2(1-2\alpha)$ for all rational $\alpha$. We check the same values directly for $d=3,4$ in \leanid{SharpWitness3.lean} and \leanid{SharpWitness4.lean}. Zero padding preserves the norm, form, rank bound and nonzero minor by the theorems in \leanid{Embedding.lean}.
+
+In \leanid{EndpointFamilies.lean}, the rank bound and vanishing at $1/2$ hold for the three-qubit spin-flip bivector \leanid{betaThree}, a qubit identity tensored with a two-qubit dyad \leanid{familyOne}, and a qubit dyad tensored with a two-qubit spin-flip bivector \leanid{familyTwo}.
+
+\section{Uniform Bound at \texorpdfstring{$37/80$}{37/80}}
+
+For rational dyads $U,V$ define the cross term
+\[
+ p_\alpha(U,V)=\frac{q_\alpha(U+V)-q_\alpha(U)-q_\alpha(V)}{2}.
+\]
+The determinant of the two-direction form is
+$D_\alpha=q_\alpha(U)q_\alpha(V)-p_\alpha(U,V)^2$.
+A \leanid{FrameCertificate} in \leanid{FrameDeterminant.lean} supplies an equality expressing $D_\alpha$ as a nonnegative multiple of a nonnegative hand term plus evaluated Gram forms. \leanid{q\_combine\_of\_nonnegative\_frame} proves that nonnegative diagonal entries and $D_\alpha\ge0$ give $q_\alpha(sU+tV)\ge0$ for all rational $s,t$. When the first diagonal is zero, the determinant inequality makes the cross term zero.
+
+\begin{theorem}\label{thm:uniform}
+Fix $d\ge3$ and let $\alpha_0=37/80$. Suppose $q_{\alpha_0}(U)\ge0$ for every rational dyad $U$ and an evaluated frame certificate exists in the sense of \leanid{FrameCertificate} for each dyad pair. Then the rational three-copy test has no negative witness for any rational $\alpha\le\alpha_0$. In the E1 convention $\beta=-\alpha$, the same conclusion holds and the one-site partial-transpose form takes a negative value throughout
+\[
+          -37/80\le\beta<-1/d .
+\]
+\end{theorem}
+
+In the root module, we prove these implications as
+\leanid{uniform\_nondistillable\_of\_frames} and
+\leanid{e1\_window\_of\_frames}. We use \leanid{Descent.lean} to lower the parameter at each site by mixing the local signed sum at $\alpha_0$ with the entry-only sum. We obtain the terms in the entry-only sum by compressing the input onto off-diagonal matrix units at that site. Those compressions preserve the two-dyad rank bound. For $\alpha\le0$ we use the nonnegative partial-trace expansion directly.
+
+\subsection{Permutation coefficients and leading blocks}
+
+In the upstream certificate, permutations of four replicas act at each of three sites. A set $\tau$ specifies the replicas to transpose. The coefficient identity in \cite{MacCormackBao2026} is
+\[
+       K_{\alpha_0}=\mu T_B+\sum_{\tau}Y_\tau+R.
+\]
+Here $K_{\alpha_0}$ represents the frame determinant, $\mu T_B$ is the weighted hand tensor, the sum contains eight orbit tensors, and $R$ lies in the orthogonality ideal. In \leanid{Brauer.lean}, we prove that transposing one side of the swap gives a contraction and that squaring the contraction multiplies it by $d$. We also check the squared dimension sums for the three one-site block lists. In \leanid{KForm.lean}, we prove that the symmetric hand form on two equal inputs is twice their determinant.
+
+\leanid{UniformCoefficients.lean} stores one word for each of the $2{,}600$ sorted triples drawn with repetition from the 24 permutations. A word holds eight biased 96-bit lanes with a common rational denominator. \leanid{sorted\_coefficient\_identity} in \leanid{UniformAlgebra.lean} verifies the scaled integer identity at every sorted triple outside the ideal. The Python verifier independently reconstructs the determinant coefficients and expands the source orbits. It finds 819 residual monomials, all in the ideal, and compares every packed word with the eight source tensors.
+
+For 243 leading rational matrices, Lean verifies an entrywise decomposition $M=\sum_i w_i v_i v_i^{\mathsf T}$ with $w_i\ge0$. \leanid{UniformBlocks.lean} imports the nine files containing the block proofs. The checker in \leanid{UniformCert.lean} turns each decomposition into a proof that $x^{\mathsf T}Mx\ge0$ for every rational $x$. The Python verifier reconstructs the complete roster from the upstream walled-Brauer code. An empty transpose set and four singletons contribute 35 triples each, for a total of 175. Three pairs contribute 56 triples each, for a total of 168. The verifier checks symmetry and uses fraction-free Bareiss elimination~\cite{Bareiss1968} to check that all leading principal minors are positive in each of the 343 matrices. It also checks the 243 Lean matrices and their decompositions against the complete roster. For the five original transpose sets the reconstructed matrices include the subtraction of the upstream positive diagonal margin \cite{MacCormackBao2026}.
+
+To discharge the frame hypothesis, one must identify the sum of the evaluated hand and block terms with the determinant on each relevant frame. This step requires the representation-theoretic passage from leading blocks to actual operators in sufficiently large dimension and evaluation of the coefficient identity using the frame orthogonality relations. The finite checks verify the coefficients and the stored matrices. The published argument uses embeddings to descend from large local dimensions \cite{MacCormackBao2026}.
+
+\section{Witnesses and Boundary Cases}
+
+In \leanid{Refutations.lean}, \leanid{negative\_witness\_four} gives the rotated matrix in dimension four with a nonzero two-by-two minor and $q_{51/100}=-1/25$. In \leanid{SharpWitness3.lean} and \leanid{SharpWitness4.lean}, \leanid{rank\_two\_nonneg\_refuted3} and \leanid{rank\_two\_nonneg\_refuted4} refute universal rank-at-most-two nonnegativity for every rational $\alpha>1/2$ in their respective dimensions.
+
+At $d=2$, \leanid{no\_qubit\_uniform\_window} proves that $1/2<\alpha\le37/80$ has no solutions, and \leanid{qubit\_npt\_distillable} gives a negative three-copy witness for every NPT qubit parameter. \leanid{endpoint\_zeros} proves that both displayed witnesses have rank exactly two and give zero at $\alpha=1/2$ in every $d\ge2$. The question of NPT states that remain undistillable at every copy count is open (E1) \cite{OpenQuantumProblemsE1}.
+
+\newpage
+\section{Reproduction}
+
+Import \leanid{Werner3CopyCertify} using Lean 4.35.0. The package has 31 Lean modules including the root import and has no external Lean packages. The recorded Lake build completed 33 jobs. The package audit enumerated 632 public theorems in the Lean environment and reported dependencies only on \leanid{propext}, \leanid{Classical.choice} and \leanid{Quot.sound}. The audit script in the release archive imports the public module and checks each theorem's axiom dependencies.
+
+From the archive root, replay the finite computations with
+\begin{verbatim}
+python3 solver/verify_werner_3copy.py --upstream-dir \
+  third_party/oqp02-three-copy-werner/verification/uniform
+\end{verbatim}
+The verifier checks the upstream file digests. The archive includes the pinned uniform data and code, the local verification scripts, the Lean package and both editions of this paper.
+
+\subsection*{Author Contributions and AI Disclosure}
+
+Mar Allen P. Sugui designed and directed the Lean 4.35.0 formalization (\leanid{lean/werner-3copy-certify/}), Python verification scripts, and manuscript preparation with assistance from AI coding and auditing models (Gemini, GPT-6.2, and GPT-6.1). Every definition and theorem in \leanid{Werner3CopyCertify} is checked from scratch in Lean 4.35.0 without external packages or trust overrides, and readers can reproduce the independent checks with the bundled Python scripts.
+
+\FloatBarrier
+\begin{thebibliography}{8}
+
+\bibitem{Bareiss1968}
+Erwin H. Bareiss,
+\emph{Sylvester's Identity and Multistep Integer-Preserving Gaussian Elimination},
+Mathematics of Computation \textbf{22} (1968), no.~103, 565--578.
+\href{https://doi.org/10.1090/S0025-5718-1968-0226829-0}{DOI 10.1090/S0025-5718-1968-0226829-0}.
+
+\bibitem{deMouraUllrich2021}
+L. de Moura and S. Ullrich, \emph{The Lean 4 theorem prover and programming language},
+in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science, vol.~12699,
+Springer, Cham, 2021, pp.~625--635.
+\href{https://doi.org/10.1007/978-3-030-79876-5_37}{DOI 10.1007/978-3-030-79876-5\_37}.
+
+\bibitem{DiVincenzo2000}
+D. P. DiVincenzo, P. W. Shor, J. A. Smolin, B. M. Terhal and A. V. Thapliyal,
+\emph{Evidence for bound entangled states with negative partial transpose},
+Phys. Rev. A \textbf{61} (2000), 062312.
+\href{https://doi.org/10.1103/PhysRevA.61.062312}{DOI 10.1103/PhysRevA.61.062312}.
+
+\bibitem{Dur2000}
+W. D\"ur, J. I. Cirac, M. Lewenstein and D. Bru\ss,
+\emph{Distillability and partial transposition in bipartite systems},
+Phys. Rev. A \textbf{61} (2000), 062313.
+\href{https://doi.org/10.1103/PhysRevA.61.062313}{DOI 10.1103/PhysRevA.61.062313}.
+
+\bibitem{Horodecki2009}
+R. Horodecki, P. Horodecki, M. Horodecki and K. Horodecki,
+\emph{Quantum entanglement}, Rev. Mod. Phys. \textbf{81} (2009), 865--942.
+\href{https://doi.org/10.1103/RevModPhys.81.865}{DOI 10.1103/RevModPhys.81.865}.
+
+\bibitem{MacCormackBao2026}
+I. MacCormack and N. Bao,
+\emph{Three copies of the Werner state: the sharp curve in dimensions three and four and a bound in every dimension},
+Physical Superintelligence PBC, October 23, 2026.
+\href{https://github.com/physical-superintelligence/oqp-batch-2026/tree/7049357c42a8fe85262da08fdc10d57b4d9e67a0/oqp02-three-copy-werner}{\texttt{oqp-batch-2026}, revision \texttt{7049357}}.
+
+\bibitem{OpenQuantumProblemsE1}
+Open Quantum Problems, \emph{NPT bound entanglement}, problem E1,
+\url{https://openquantumproblems.com/p/E1}, accessed November 24, 2026.
+
+\bibitem{Werner1989}
+R. F. Werner,
+\emph{Quantum states with Einstein-Podolsky-Rosen correlations admitting a hidden-variable model},
+Phys. Rev. A \textbf{40} (1989), 4277--4281.
+\href{https://doi.org/10.1103/PhysRevA.40.4277}{DOI 10.1103/PhysRevA.40.4277}.
+
+\end{thebibliography}
+
+\end{document}

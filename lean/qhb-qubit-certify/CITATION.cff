@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+title: "Formal Verification of the All-Radius Binary Quantum Hamming Bound from Weight Enumerators under Rains’ Length Bound in Lean 4"
+message: "Please cite this release if you use its Lean formalization or verification scripts."
+type: software
+authors:
+  - family-names: "Sugui"
+    given-names: "Mar Allen P."
+    website: "https://mariyaholic.github.io/"
+url: "https://mariyaholic.github.io/"
+license: "Apache-2.0"
+date-released: "2026-11-24"
+version: "0.1.0"
+keywords:
+  - "quantum error correction"
+  - "quantum Hamming bound"
+  - "Krawtchouk polynomials"
+  - "weight enumerators"
+  - "Lean 4"
+  - "formal verification"
+abstract: >-
+  This Lean 4.35.0 package verifies the quaternary two-ball Fourier identity
+  and the overlap inequality underlying the binary quantum Hamming bound.
+  For every correction radius, the dimension theorem assumes normalized
+  weight enumerators, a nontrivial code dimension, the distance condition, and
+  Rains' length bound. Separate short-length linear-programming certificates
+  remove the Rains hypothesis for correction radii at most four. A feasible
+  ordinary enumerator pair at length ten violates the Rains threshold and has
+  unscaled shadow coefficient minus 2880 at index two.

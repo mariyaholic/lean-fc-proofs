@@ -1,0 +1,6 @@
+name = "cw-2026-nonexist"
+version = "0.1.0"
+defaultTargets = ["CwNonexistCertify"]
+
+[[lean_lib]]
+name = "CwNonexistCertify"

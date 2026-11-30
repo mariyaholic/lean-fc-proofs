@@ -1,0 +1,36 @@
+{
+  "title": "Cubic Acute Sets in Lean 4, Part III",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-11-26",
+  "creators": [
+    {
+      "name": "Sugui, Mar Allen P."
+    }
+  ],
+  "description": "In this Lean 4.35.0 release, we count maximum acute subsets of the labeled binary cube and their coordinate-permutation classes in dimensions three through seven. We formalize Harangi's block construction over a supplied finite field and include a 267-point witness in dimension 27. We prove a(9) = 16 in two ways. In dimension ten we have local obstructions for 463 roots and applicable transfer implications for the other 36. The archived revision 4bf13b15 contains these local results and leaves the global upper bound a(10) ≤ 17 unassembled.",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "keywords": [
+    "cubic acute sets",
+    "OEIS A089676",
+    "coordinate permutations",
+    "finite fields",
+    "Lean 4",
+    "formal verification"
+  ],
+  "notes": "The archive includes the Lean source revisions, verification scripts, and Part III manuscript. The manuscript is licensed under CC BY 4.0 and the Lean package and accompanying scripts under Apache 2.0.",
+  "related_identifiers": [
+    {
+      "identifier": "https://oeis.org/A089676",
+      "relation": "references",
+      "scheme": "url"
+    },
+    {
+      "identifier": "10.5281/zenodo.24210870",
+      "relation": "references",
+      "scheme": "doi"
+    }
+  ],
+  "version": "3.0.0"
+}

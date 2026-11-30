@@ -38,24 +38,25 @@
 \keywords{Acute sets, hypercube vertices, OEIS A089676, Lean 4, Harangi construction, formal verification}
 
 \begin{document}
+\raggedbottom
 
 \begin{abstract}
-Let $a(n)$ denote the maximum cardinality of a subset $S \subseteq \{0,1\}^n$ in which every three distinct points determine three strictly acute angles in $\R^n$ (OEIS A089676). Extending the dependency-free Lean 4.35.0 library \leanid{CubicAcuteSets} of Part~I~\cite{Sugui2026}, the author formalizes four advances across seven new Lean modules and extensions to \leanid{ExactBounds.lean}: (1)~complete exact optimality $a(8) = 10$ (\leanid{exact\_a\_8}) and nonexistence of $11$-point cubic acute sets (\leanid{not\_hasAcuteSet\_8\_11}), verified by a binary-split natural-number bitset certificate checker (\leanid{dBit = 7}) over all $139$ canonical root tuples (\leanid{enumRoots 8}, max candidate pool $m = 82$), together with \leanid{enumRoots} counts for $4 \le n \le 9$ ($4, 11, 28, 65, 139, 272$); (2)~Harangi's Theorem~3.14 for $s = 3$ (\leanid{hasAcuteSet\_harangi\_s3}), proved via a $2 \times 5$ Vandermonde parity-check matrix modulo prime $p \ge 5$, alongside explicit refutation theorems for $p = 4$ and $p = 3$; (3)~a multi-threaded, conflict-guided local search solver (\leanid{solver/search.cpp}) incorporating parallelogram XOR recombinations and odd-cycle peeling, yielding improved kernel-certified acute sets for $18 \le n \le 26$ of sizes $134, 137, 142, 149, 171, 204, 219, 238, 250$ (\leanid{RecordsII.lean}); and (4)~certified lower bounds covering $0 \le n \le 100$ that beat the November~2, 2026 OEIS \texttt{a089676\_2.txt} benchmark at $28$ dimensions ($16 \le n \le 26$, $47 \le n \le 53$, and $81 \le n \le 90$), tie at $26$, and trail at $47$, while beating Harangi's Table~3 ($1 \le n \le 82$) at $47$ dimensions, tying at $15$, and trailing at $20$. Upper bounds for $a(9) = 16$ and $a(10) = 17$, exact values for $n \ge 11$, prime-power finite-field constructions $\mathbb{F}_{p^r}$ ($r \ge 2$), and $s \ge 4$ compositions remain unformalized or mathematically open.
+Let $a(n)$ denote the maximum cardinality of a subset $S \subseteq \{0,1\}^n$ in which every three distinct points determine three strictly acute angles in $\R^n$ (OEIS A089676). Extending the dependency-free Lean 4.35.0 library \leanid{CubicAcuteSets} of Part~I~\cite{Sugui2026}, the author formalizes four advances across seven new Lean modules and extensions to \leanid{ExactBounds.lean}: (1)~complete exact optimality $a(8) = 10$ (\leanid{exact\_a\_8}), combining the certified $10$-point witness (\leanid{hasAcuteSet\_8\_10}) from \leanid{Witnesses.lean} with the upper bound and nonexistence of $11$-point cubic acute sets (\leanid{acuteUpperBound\_8}, \leanid{not\_hasAcuteSet\_8\_11}) verified by a binary-split natural-number bitset certificate checker (\leanid{dBit = 7}) over all $139$ canonical root tuples (\leanid{enumRoots 8}, max candidate pool $m = 82$), together with \leanid{enumRoots} counts for $4 \le n \le 9$ ($4, 11, 28, 65, 139, 272$); (2)~Harangi's Theorem~3.14 for $s = 3$ (\leanid{hasAcuteSet\_harangi\_s3}), proved via a $2 \times 5$ Vandermonde parity-check matrix modulo prime $p \ge 5$, alongside explicit counterexamples showing that this integer matrix fails the distance-$3$ property modulo $4$ and modulo $3$; (3)~a multi-threaded, conflict-guided local search solver (\leanid{solver/search.cpp}) incorporating parallelogram XOR recombinations and odd-cycle peeling, yielding improved kernel-certified acute sets for $18 \le n \le 26$ of sizes $134, 137, 142, 149, 171, 204, 219, 238, 250$ (\leanid{RecordsII.lean}); and (4)~certified lower bounds covering $0 \le n \le 100$ that exceed the November~2, 2026 OEIS \texttt{a089676\_2.txt} bounds at $28$ dimensions ($16 \le n \le 26$, $47 \le n \le 53$, and $81 \le n \le 90$), equal them in $26$ dimensions, and fall below them in $47$. Our bounds exceed Harangi's Table~3 bounds ($1 \le n \le 82$) at $47$ dimensions, equal them in $15$ dimensions, and fall below them in $20$. In this Part~II snapshot, the upper bounds $a(9) \le 16$ and $a(10) \le 17$, prime-power finite-field constructions $\mathbb{F}_{p^r}$ ($r \ge 2$), and $s \ge 4$ compositions remain unformalized in Lean, while exact values for $n \ge 11$ remain mathematically open.
 \end{abstract}
 
 \maketitle
 
 \section{Problem Context and Scope of Part II}
 
-A subset $S \subseteq \R^n$ is \emph{acute} if every three distinct points $P, Q, R \in S$ satisfy $(P - Q) \cdot (R - Q) > 0$. Danzer and Gr\"unbaum (1962)~\cite{DanzerGrunbaum1962} proved the upper bound $|S| \le 2^n$ in $\R^n$, while Erd\H{o}s and F\"uredi (1983)~\cite{ErdosFuredi1983} and Randriambololona (2013)~\cite{Randriambololona2013} proved exponential lower bounds inside $\{0,1\}^n$. The sequence $a(n)$ (OEIS A089676~\cite{OEIS-A089676}, written $\kappa(n)$ by Harangi~\cite{Harangi2011}) has published exact values
+A subset $S \subseteq \R^n$ is \emph{acute} if every three distinct points $P, Q, R \in S$ satisfy $(P - Q) \cdot (R - Q) > 0$. Danzer and Gr\"unbaum (1962)~\cite{DanzerGrunbaum1962} proved the upper bound $|S| \le 2^n$ in $\R^n$, while Erd\H{o}s and F\"uredi (1983)~\cite{ErdosFuredi1983} and Randriambololona (2013)~\cite{Randriambololona2013} proved exponential lower bounds inside $\{0,1\}^n$. The sequence $a(n)$ (OEIS A089676~\cite{OEIS-A089676}, written $\kappa(n)$ by Harangi~\cite{Harangi2011}) has recorded exact values
 \[
   a(0..10) = 1, 2, 2, 4, 5, 6, 8, 9, 10, 16, 17,
 \]
-where Bevan (2006)~\cite{Bevan2006} proved optimality up to $n = 9$ and Cariboni (2017)~\cite{Cariboni2017} ruled out $18$ points in $\{0,1\}^{10}$ alongside Randriambololona's $17$-point construction recorded on OEIS~\cite{OEIS-A089676}. For $11 \le n \le 15$, OEIS \texttt{a089676\_1.txt}~\cite{OEIS-A089676} records the lower bounds $24, 32, 33, 64, 128$ due to Kamenetsky ($11$--$14$) and Kamenetsky and Chubenko ($15$).
+where Bevan (2006)~\cite{Bevan2006} proved optimality up to $n = 9$, Randriambololona supplied a $17$-point set in $\{0,1\}^{10}$ recorded on OEIS~\cite{OEIS-A089676}, and Cariboni (2017)~\cite{Cariboni2017} reported excluding $18$ points. For $11 \le n \le 15$, OEIS \texttt{a089676\_1.txt}~\cite{OEIS-A089676} records the lower bounds $24, 32, 33, 64, 128$ due to Kamenetsky ($11$--$14$) and Kamenetsky and Chubenko ($15$).
 
-In Part~I~\cite{Sugui2026}, the author formalized \leanid{CubicAcuteSets} in Lean~4.35.0~\cite{deMouraUllrich2021} with zero external dependencies, covering equivalent Euclidean, sandwich, coordinate-separation, and bitmask specifications (\leanid{Basic.lean}), a balanced binary-tree matrix checker (\leanid{FastCheck.lean}), general upper bounds and Bevan/Harangi ($s=2$) compositions (\leanid{Structure.lean}), baseline witnesses for $0 \le n \le 15$ (\leanid{Witnesses.lean}), exact values $a(0..7)$ (\leanid{ExactCerts.lean}, \leanid{ExactBounds.lean}), and initial solver records for $16 \le n \le 24$ and $47 \le n \le 53$ (\leanid{Records.lean}).
+In Part~I~\cite{Sugui2026}, the author formalized \leanid{CubicAcuteSets} in Lean~4.35.0~\cite{deMouraUllrich2021} with zero external dependencies, covering equivalent Euclidean, sandwich, coordinate-separation, and bitmask specifications (\leanid{Basic.lean}), a balanced binary-tree matrix checker (\leanid{FastCheck.lean}), general upper bounds and Bevan/Harangi ($s=2$) compositions (\leanid{Structure.lean}), baseline witnesses for $0 \le n \le 15$ (\leanid{Witnesses.lean}), exact values $a(0..7)$ (\leanid{ExactCerts.lean}, \leanid{ExactBounds.lean}), and initial solver witnesses for $16 \le n \le 24$ together with derived Bevan-product and monotonicity bounds for $47 \le n \le 53$ (\leanid{Records.lean}).
 
-In Part~II, we expand \leanid{CubicAcuteSets} from $8$ Lean files ($10$ Lake build jobs, $267$ public theorems) to $15$ Lean files ($17$ Lake build jobs, $386$ public theorems): adding \leanid{ExactCerts8Defs.lean}, \leanid{ExactCerts8A.lean}--\leanid{ExactCerts8D.lean}, \leanid{HarangiS3.lean}, \leanid{RecordsII.lean}, and new soundness and exactness proofs in \leanid{ExactBounds.lean}. Table~\ref{tab:scope} states what is machine-checked in Lean~4.35.0 versus what remains unformalized or open.
+In the Part~II v2.0.0 release snapshot (commit \leanid{6bf1b3e5}), we expand \leanid{CubicAcuteSets} from $8$ Lean files ($10$ Lake build jobs, $267$ public theorems) to $15$ Lean files ($17$ Lake build jobs, $386$ public theorems). We add \leanid{ExactCerts8Defs.lean}, \leanid{ExactCerts8A.lean}--\leanid{ExactCerts8D.lean}, \leanid{HarangiS3.lean}, \leanid{RecordsII.lean}, and new soundness and exactness proofs in \leanid{ExactBounds.lean}. Table~\ref{tab:scope} gives the status of each result in Lean~4.35.0.
 
 \begin{table}[ht]
 \centering
@@ -71,19 +72,20 @@ $n = 8$ & Exact value $a(8) = 10$ and $\neg\leanid{HasAcuteSet}\;8\;11$ & Both b
 Harangi $s=3$ & Five-block MDS construction modulo prime $p \ge 5$~\cite{Harangi2011} & Proved & \leanid{HarangiS3.lean} \\
 Refutations ($s=3$) & Rejection of $p=4$ and $p=3$ for $2 \times 5$ Vandermonde & Proved & \leanid{HarangiS3.lean} \\
 $18 \le n \le 26$ & Witnesses $134$, $137$, $142$, $149$, $171$, $204$, $219$, $238$, $250$ & Lower bounds proved & \leanid{RecordsII.lean} \\
-$51 \le n \le 53$ & Bevan products $17152, 17286, 17536$ & Lower bounds proved & \leanid{RecordsII.lean} \\
-$81 \le n \le 90$ & Harangi $s=3$ ($p=131, 137$) beating OEIS 2026~\cite{OEIS-A089676} & Lower bounds proved & \leanid{RecordsII.lean} \\
-$0 \le n \le 100$ & Complete lower-bound table (incl.\ deficits) & Lower bounds proved & \leanid{Witnesses}, \leanid{Records}, \leanid{RecordsII} \\
-$9 \le n \le 10$ & Upper bounds $a(9) \le 16$, $a(10) \le 17$ & Unformalized & Literature~\cite{Bevan2006,Cariboni2017} \\
+$51 \le n \le 53$ & Bevan products~\cite{Bevan2006} $17152, 17286, 17536$ & Lower bounds proved & \leanid{RecordsII.lean} \\
+$81 \le n \le 90$ & Harangi $s=3$ ($p=131, 137$) exceeds the OEIS 2026 bounds~\cite{OEIS-A089676} & Lower bounds proved & \leanid{RecordsII.lean} \\
+$0 \le n \le 100$ & Complete lower-bound table & Lower bounds proved & \leanid{Witnesses}, \leanid{Records}, \leanid{RecordsII} \\
+$9 \le n \le 10$ & Upper bounds $a(9) \le 16$, $a(10) \le 17$ & Unformalized & Literature~\cite{Bevan2006}, \cite{Cariboni2017} \\
 $n \ge 11$ & Exact value of $a(n)$ & Open problem & --- \\
-$q=p^r,\; s \ge 4$ & Harangi Thm.~3.14 over $\mathbb{F}_{p^r}$ ($r \ge 2$) and $s \ge 4$ & Unformalized & Literature~\cite{Harangi2011} \\
+$s=3,\; q=p^r$ & Harangi Thm.~3.14 over $\mathbb{F}_{p^r}$ ($r \ge 2$) & Unformalized & Literature~\cite{Harangi2011} \\
+$s \ge 4$ & Harangi Thm.~3.14 for larger block counts ($s \ge 4$) & Unformalized & Literature~\cite{Harangi2011} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \section{Binary-Split Verification and Exact Optimality for \texorpdfstring{$n = 8$}{n = 8}}
 
-For an acute set $S \subseteq \{0,1\}^n$ of cardinality at least $4$, we use the normal-form reduction \leanid{exists\_\allowbreak canonical\_\allowbreak root} in \leanid{ExactBounds.lean} to translate a minimum-distance pair to $(0^n, a')$ with $a' = 2^d - 1$, map a third point $b'$ to blocks of sizes $p = |b' \cap a'|$ and $q = |b' \setminus a'|$ with $\operatorname{wt}(b') \le \operatorname{dist}(a', b')$, and place a fourth minimum-weight point $c'$ across the four Venn regions of $(a', b')$ with weights $(r_0, r_1, r_2, r_3)$~\cite{Sugui2026}. All remaining points $S' \setminus \{0^n, a', b', c'\}$ belong to \leanid{rootPred n d p q r0 r1 r2 r3}.
+For an acute set $S \subseteq \{0,1\}^n$ of cardinality at least $4$, we use the normal-form reduction \leanid{exists\_\allowbreak canonical\_\allowbreak root} in \leanid{ExactBounds.lean} to translate and permute coordinates to map a minimum-distance pair to $(0^n, a')$ with $a' = 2^d - 1$, map a third point $b'$ to blocks of sizes $p = |b' \cap a'|$ and $q = |b' \setminus a'|$ with $\operatorname{wt}(b') \le \operatorname{dist}(a', b')$, and place a fourth minimum-weight point $c'$ across the four Venn regions of $(a', b')$ with weights $(r_0, r_1, r_2, r_3)$~\cite{Sugui2026}. All remaining points $S' \setminus \{0^n, a', b', c'\}$ belong to \leanid{rootPred n d p q r0 r1 r2 r3}.
 
 In Part~I~\cite{Sugui2026}, \leanid{checkCert} (\leanid{ExactCerts.lean}) processed candidate bitmasks sequentially by single-bit recursion. At dimension $n = 8$, evaluating \leanid{enumRoots 8} produces $139$ canonical $7$-tuples, and candidate pools reach cardinality $m = 82$ at \leanid{rt8\_0} $= (3, 1, 2, 1, 0, 0, 2)$ and $m = 79$ at \leanid{rt8\_1} $= (3, 1, 2, 0, 1, 1, 1)$, where sequential $m$-step bit scans hit kernel reduction limits.
 
@@ -91,16 +93,19 @@ In \leanid{ExactCerts8Defs.lean}, we replace linear bit scans with balanced bina
 
 In \leanid{ExactBounds.lean}, we prove binary-split soundness via nine lemmas (\leanid{filterRem\allowbreak AdjF\_\allowbreak lt}, \leanid{testBit\_\allowbreak filter\allowbreak RemAdjF}, \leanid{degRemF\_\allowbreak ge}, \leanid{checkNoAcuteF\_\allowbreak sound}, \leanid{checkIndepF\_\allowbreak sound}, \leanid{checkCols\allowbreak CoverF\_\allowbreak sound}, \leanid{checkCertF\_\allowbreak sound}, \leanid{checkRootF\_\allowbreak sound}, and \leanid{checkRoot\allowbreak EntriesF\_\allowbreak sound}). We partition the $139$ roots into $24$ bins (\leanid{bin8\_0} to \leanid{bin8\_23}) across \leanid{ExactCerts\allowbreak 8A.lean}--\leanid{D.lean}. In \leanid{ExactCerts\allowbreak 8A.lean}, we split \leanid{bin8\_0} ($m=82$) and \leanid{bin8\_1} ($m=79$) via \leanid{checkCertAt} and \leanid{checkRootSub} (\leanid{checkRootSub\_\allowbreak B}, \leanid{checkCertAt\_\allowbreak B}) into $9$ leaf \leanid{decide} certificates and $8$ internal nodes ($17$ sub-trees) for \leanid{bin8\_0}, and $10$ leaf \leanid{decide} certificates and $9$ internal nodes ($19$ sub-trees) for \leanid{bin8\_1}, proving \leanid{verify8\_0} and \leanid{verify8\_1}; we verify the remaining $137$ roots in \leanid{bin8\_2}--\leanid{23} ($15$ singletons and batches of $14, 17, 18, 15, 21, 20, 17$ entries) via \leanid{verify8\_2}--\leanid{23}.
 
+\medskip\noindent
+\begin{minipage}{\linewidth}
 \begin{theorem}[Exact Optimality at Dimension 8; \leanid{ExactBounds.lean}]
 \label{thm:exact8}
-Let \leanid{allBins8} be the concatenation of \leanid{bin8\_0} through \leanid{bin8\_23}. Then:
+Let \leanid{allBins8} be the concatenation of \leanid{bin8\_0} through \leanid{bin8\_23}.
 \begin{enumerate}
   \item (\leanid{verify8\_all}) \leanid{checkRootEntriesF 8 7 7 allPts8 allBins8 = true}.
   \item (\leanid{verify8\_cover}) Every tuple in \leanid{enumRoots 8} appears in \leanid{allBins8.map Prod.fst}.
-  \item (\leanid{acuteUpperBound\_8}) $\leanid{AcuteUpperBound}\;8\;10$, matching Bevan~\cite[Sec.~5]{Bevan2006}.
+  \item (\leanid{acuteUpperBound\_8}) $\leanid{AcuteUpperBound}\;8\;10$, matching Bevan~\cite{Bevan2006} (Sec.~5).
   \item (\leanid{exact\_a\_8}) $\leanid{HasAcuteSet}\;8\;10 \land \leanid{AcuteUpperBound}\;8\;10$.
 \end{enumerate}
 \end{theorem}
+\end{minipage}\par
 
 \begin{refutation}[Dimension-8 Impossibility; \leanid{ExactBounds.lean}]
 \label{ref:exact8}
@@ -108,34 +113,34 @@ Let \leanid{allBins8} be the concatenation of \leanid{bin8\_0} through \leanid{b
 Applying \leanid{acuteUpperBound\_8} and \leanid{not\_hasAcuteSet\_of\_gt} yields \leanid{not\_hasAcuteSet\_8\_11}, certifying $\neg\,\leanid{HasAcuteSet}\;8\;11$.
 \end{refutation}
 
-Evaluating \leanid{enumRoots} directly inside Lean gives the canonical root counts reported in Table~\ref{tab:roots}. At $n = 9$, $272$ root tuples arise before branching; formalizing upper bounds for $a(9) = 16$~\cite{Bevan2006} and $a(10) = 17$~\cite{Cariboni2017} remains open for future Lean work.
+Evaluating \leanid{enumRoots} directly inside Lean gives the canonical root counts reported in Table~\ref{tab:roots}. At $n = 9$, $272$ root tuples arise before branching; in the Part~II snapshot, Lean exactness stops at $n = 8$, leaving the upper bounds $a(9) \le 16$~\cite{Bevan2006} and $a(10) \le 17$~\cite{Cariboni2017} unformalized in this release.
 
 \begin{table}[htbp]
 \centering
 \caption{Canonical $7$-tuple root counts returned by \leanid{enumRoots n} and exactness status.}
 \label{tab:roots}
-\small
-\begin{tabular}{@{}rrrrl@{}}
+\footnotesize
+\begin{tabular}{@{}rrrl>{\raggedright\arraybackslash}p{4.8cm}@{}}
 \toprule
 $n$ & $|\leanid{enumRoots}\;n|$ & Known $a(n)$ & Lean upper-bound status & Source / Verifier \\
 \midrule
-4 & 4 & 5 & Proved (\leanid{verify4}) & \leanid{ExactCerts.lean}~\cite{Sugui2026} \\
-5 & 11 & 6 & Proved (\leanid{verify5}) & \leanid{ExactCerts.lean}~\cite{Sugui2026} \\
-6 & 28 & 8 & Proved (\leanid{verify6}) & \leanid{ExactCerts.lean}~\cite{Sugui2026} \\
-7 & 65 & 9 & Proved (\leanid{verify7}) & \leanid{ExactCerts.lean}~\cite{Sugui2026} \\
-8 & 139 & 10 & Proved (\leanid{verify8\_all}) & Binary split (\leanid{dBit = 7}, max $m=82$) \\
-9 & 272 & 16 & Unformalized & Literature (Bevan~\cite[Sec.~5]{Bevan2006}) \\
+4 & 4 & 5 & Proved (\leanid{acuteUpperBound\_4}) & \leanid{verify4} (\leanid{ExactCerts.lean}~\cite{Sugui2026}) \\
+5 & 11 & 6 & Proved (\leanid{acuteUpperBound\_5}) & \leanid{verify5} (\leanid{ExactCerts.lean}~\cite{Sugui2026}) \\
+6 & 28 & 8 & Proved (\leanid{acuteUpperBound\_6}) & \leanid{verify6} (\leanid{ExactCerts.lean}~\cite{Sugui2026}) \\
+7 & 65 & 9 & Proved (\leanid{acuteUpperBound\_7}) & \leanid{verify7} (\leanid{ExactCerts.lean}~\cite{Sugui2026}) \\
+8 & 139 & 10 & Proved (\leanid{acuteUpperBound\_8}) & \leanid{verify8\_cover}, \leanid{verify8\_all} (\leanid{dBit = 7}, max $m=82$) \\
+9 & 272 & 16 & Unformalized & Literature (Bevan~\cite{Bevan2006}, Sec.~5) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \section{Harangi's \texorpdfstring{$s = 3$}{s = 3} Construction Modulo Primes \texorpdfstring{$p \ge 5$}{p >= 5}}
 
-Harangi~\cite[Thm.~3.14]{Harangi2011} showed that for $s \ge 2$ and any prime power $q \ge 2s - 1$, $2s - 1$ acute sets of sizes $a_t \le q$ in dimensions $k_t$ combine into an acute set of size at least $\lceil (\prod_{t=1}^{2s-1} a_t)/q^{s-1}\rceil$ in dimension $\sum_{t=1}^{2s-1} k_t$. While Part~I~\cite{Sugui2026} formalized the case $s = 2$ (single sum syndrome modulo arbitrary $N > 0$), higher-$n$ constructions require $s \ge 3$.
+Harangi~\cite{Harangi2011} (Thm.~3.14) showed that for $s \ge 2$ and any prime power $q \ge 2s - 1$, $2s - 1$ acute sets of sizes $a_t \le q$ in dimensions $k_t$ combine into an acute set of size at least $\lceil (\prod_{t=1}^{2s-1} a_t)/q^{s-1}\rceil$ in dimension $\sum_{t=1}^{2s-1} k_t$. Part~I~\cite{Sugui2026} formalized the case $s = 2$ using a single sum syndrome modulo any $N > 0$.
 
-In \leanid{CubicAcuteSets/HarangiS3.lean}, we formalize the five-block ($s = 3$) case for arbitrary primes $p \ge 5$ with zero finite-field library dependencies. An integer $p$ satisfies \leanid{IsPrime p} if $p \ge 2$ and every divisor $d \mid p$ equals $1$ or $p$; we prove \leanid{isPrimeB\_\allowbreak sound} to certify bounded trial division \leanid{isPrimeB p} up to $\sqrt{p}$, and we prove \leanid{prime\_\allowbreak mod\_\allowbreak mul\_\allowbreak eq\_zero} to show that $(a b) \bmod p = 0$ with $a, b < p$ implies $a = 0 \lor b = 0$.
+In \leanid{CubicAcuteSets/HarangiS3.lean}, we formalize the five-block ($s = 3$) case for arbitrary primes $p \ge 5$ with zero finite-field library dependencies. A natural number $p$ satisfies \leanid{IsPrime p} if $p \ge 2$ and every positive divisor $d \mid p$ equals $1$ or $p$; we prove \leanid{isPrimeB\_\allowbreak sound} to certify bounded trial division \leanid{isPrimeB p} up to $\sqrt{p}$, and we prove \leanid{prime\_\allowbreak mod\_\allowbreak mul\_\allowbreak eq\_zero} to show that $(a b) \bmod p = 0$ with $0 \le a, b < p$ implies $a = 0 \lor b = 0$.
 
-For $q = (q_1, q_2, q_3, q_4, q_5) \in \mathbb{N}^5$ indexing elements in acute lists $A_1, \dots, A_5$ of lengths $a_i \le p$, we define the two Vandermonde syndromes modulo $p$ corresponding to parity-check matrix $\begin{pmatrix} 1 & 1 & 1 & 1 & 1 \\ 0 & 1 & 2 & 3 & 4 \end{pmatrix}$:
+For $q = (q_1, q_2, q_3, q_4, q_5) \in \mathbb{N}^5$ indexing elements in acute lists $A_1, \dots, A_5$ of lengths $a_i \le p$, we define the two Vandermonde syndromes modulo $p$ corresponding to parity-check matrix rows $(1, 1, 1, 1, 1)$ and $(0, 1, 2, 3, 4)$:
 \[
   \leanid{syn1}\;q\;p = (q_1 + q_2 + q_3 + q_4 + q_5) \bmod p, \qquad
   \leanid{syn2}\;q\;p = (q_2 + 2q_3 + 3q_4 + 4q_5) \bmod p.
@@ -147,15 +152,15 @@ Filtering \leanid{allQuints} on $(\leanid{syn1}\;q\;p, \leanid{syn2}\;q\;p) = (u
 Suppose \leanid{IsPrime p} and $5 \le p$.
 \begin{enumerate}
   \item (\leanid{isAcute\_\allowbreak harangiS3Set}) If $A_1, \dots, A_5$ are acute sets of sizes at most $p$, then for any $u, v \in \mathbb{N}$, \leanid{harangiS3Set A1 A2 A3 A4 A5 p u v} is acute.
-  \item (\leanid{exists\_\allowbreak harangiS3\_\allowbreak card\_ge} and \leanid{harangiS3Best\_\allowbreak spec}) Summing bucket sizes across all $p^2$ syndrome pairs gives a constructive fiber \leanid{harangiS3Best} that is acute and has cardinality at least $(a_1 a_2 a_3 a_4 a_5 + p^2 - 1) / p^2 = \lceil (a_1 a_2 a_3 a_4 a_5)/p^2 \rceil$.
+  \item (\leanid{exists\_\allowbreak harangiS3\_\allowbreak card\_ge} and \leanid{harangiS3Best\_\allowbreak spec}) Under the same hypotheses on $A_1, \dots, A_5$ (each acute of length $a_t \le p$), summing bucket sizes across all $p^2$ syndrome pairs gives a constructive fiber \leanid{harangiS3Best} that is acute and has cardinality at least $\lfloor(\prod_{t=1}^{5} a_t + p^2 - 1)/p^2\rfloor = \lceil(\prod_{t=1}^{5} a_t)/p^2\rceil$. The floor expresses Lean's \leanid{Nat} division.
   \item (\leanid{hasAcuteSet\_\allowbreak harangi\_s3}) From $\leanid{HasAcuteSet}\;k_i\;a_i$ with $a_i \le p$ for $1 \le i \le 5$, it follows that
   \[
-    \leanid{HasAcuteSet}\;(k_1 + k_2 + k_3 + k_4 + k_5)\;((a_1 a_2 a_3 a_4 a_5 + p^2 - 1) / p^2).
+    \leanid{HasAcuteSet}\;(k_1 + k_2 + k_3 + k_4 + k_5)\;\lfloor(\textstyle\prod_{t=1}^{5} a_t + p^2 - 1)/p^2\rfloor.
   \]
 \end{enumerate}
 \end{theorem}
 
-To see why primality and $p \ge 5$ are necessary hypotheses for the two-row integer matrix over $\Z/p\Z$, suppose distinct quintuples $q, q'$ share both syndromes and agree in three coordinates, leaving indices $0 \le b < c \le 4$. Subtracting $b$ times the first syndrome congruence from the second leaves $(c - b)(q_c - q'_c) \equiv 0 \pmod p$ (\leanid{vandermonde2\_\allowbreak with\_rest}). Because $1 \le c - b \le 4 < p$ and $p$ is prime, applying \leanid{prime\_\allowbreak mod\_\allowbreak mul\_\allowbreak eq\_zero} forces $q_c = q'_c$ and thus $q = q'$. Hence every pair in the same fiber differs in at least $3$ blocks, so every triple contains a block where middle vertex $q^{(2)}_r$ differs from both $q^{(1)}_r$ and $q^{(3)}_r$, allowing $q^{(1)}_r = q^{(3)}_r$ via \leanid{isAcuteAngleZ\_\allowbreak refl\_ends}. At $p = 4$ or $p = 3$, the MDS distance-$3$ property fails, as shown in the explicit refutations below.
+In Lean, \leanid{IsPrime p} and $5 \le p$ suffice for the $2 \times 5$ Vandermonde matrix over $\Z/p\Z$. Suppose distinct quintuples $q, q'$ share both syndromes and agree in three coordinates, leaving indices $1 \le b < c \le 5$. Subtracting $(b - 1)$ times the first syndrome congruence from the second leaves $(c - b)(q_c - q'_c) \equiv 0 \pmod p$ (\leanid{vandermonde2\_\allowbreak with\_rest}). Because $1 \le c - b \le 4 < p$ and $p$ is prime, applying \leanid{prime\_\allowbreak mod\_\allowbreak mul\_\allowbreak eq\_zero} forces $q_c = q'_c$ and thus $q = q'$. Hence every pair in the same fiber differs in at least $3$ blocks, so every triple contains a block where middle vertex $q^{(2)}_r$ differs from both $q^{(1)}_r$ and $q^{(3)}_r$, allowing $q^{(1)}_r = q^{(3)}_r$ via \leanid{isAcuteAngleZ\_\allowbreak refl\_ends}. The same cancellation works for composite moduli coprime to $6$, such as $25$. The refutations at $p = 3$ and $p = 4$ illustrate how the distance-$3$ property fails when one of $2$, $3$, or $4$ is non-invertible.
 
 \begin{refutation}[Composite and Small Moduli in $2 \times 5$ Vandermonde; \leanid{HarangiS3.lean}]
 \label{ref:harangis3}
@@ -167,7 +172,7 @@ To see why primality and $p \ge 5$ are necessary hypotheses for the two-row inte
 \end{enumerate}
 \end{refutation}
 
-Harangi~\cite[Thm.~3.14, Rmk.~3.15]{Harangi2011} also covers prime powers $p^r$ ($r \ge 2$, using $\mathbb{F}_{p^r}$ polynomials instead of $0..4 \bmod p$, plus $q = 4$ via $\mathbb{F}_4$) and larger $s \ge 4$. Those finite-field and higher-$s$ extensions remain unformalized in Lean.
+Harangi~\cite{Harangi2011} (Thm.~3.14, Rmk.~3.15) also covers prime powers $p^r$ ($r \ge 2$, using $\mathbb{F}_{p^r}$ polynomials instead of $0..4 \bmod p$) and larger $s \ge 4$. For five blocks at $q = 4$, the parity-check matrix uses the four affine columns $(1, t)$ for $t \in \mathbb{F}_4$ together with the projective column $(0, 1)$; every pair of these five columns is linearly independent, which gives the required distance-$3$ property. In the Part~II snapshot, the Lean formalization covers the $s = 3$ prime case $p \ge 5$ and omits those finite-field and higher-$s$ extensions.
 
 \section{Conflict-Guided Search and Lower Bounds for \texorpdfstring{$0 \le n \le 100$}{0 <= n <= 100}}
 
@@ -175,22 +180,22 @@ In \leanid{solver/search.cpp}, we upgraded the bipartite $2$-coloring lift searc
 \begin{enumerate}
   \item \leanid{SharedState} keeps up to $8$ distinct top-cardinality sets per dimension, shared across \leanid{-{}-threads} parallel workers running up to $6$ iterative passes over $16 \le n \le \leanid{-{}-max-n}$ (default $26$), seeded from \leanid{Witnesses.lean}, \leanid{Records.lean}, and \leanid{RecordsII.lean}.
   \item \leanid{build\_candidate\_pool} samples parallelogram XOR recombinations $a \oplus b \oplus c$ generated from triples $(a,b,c)$ in the projected base set, alongside Hamming-weight-$1$ and $2$ neighbors and random multi-bit flips.
-  \item When adding a candidate $z \in \{0,1\}^{n-1}$ induces odd cycles in the right-angle conflict graph $G(B)$, \leanid{accumulate\_\allowbreak odd\_\allowbreak cycle\_\allowbreak hits} runs BFS from $z$ to count odd-cycle participation per base vertex; \leanid{conflict\_guided\_repair} then drops $1$--$k$ high-conflict vertices (ranked by $8 \cdot \text{hits} + \deg$), injects up to $2$ low-conflict near misses ($\le 12$ odd cycles), peels remaining odd cycles via \leanid{peel\_odd\_cycles}, and refills greedily using parity union-find \leanid{BipartiteState::try\_add}.
+  \item When adding a candidate $z \in \{0,1\}^{n-1}$ induces odd cycles in the right-angle conflict graph $G(B)$, \leanid{accumulate\_\allowbreak odd\_\allowbreak cycle\_\allowbreak hits} runs BFS from $z$ to count how many fundamental odd cycles (each formed by a same-parity edge and its BFS tree path) contain each base vertex; \leanid{conflict\_guided\_repair} then drops $1$--$k$ high-conflict vertices (ranked by $8 \cdot \text{hits} + \deg$), injects up to $2$ low-conflict near misses ($\le 12$ BFS parity conflicts), peels remaining odd cycles via \leanid{peel\_odd\_cycles}, and refills greedily using parity union-find \leanid{BipartiteState::try\_add}.
 \end{enumerate}
 
-Every witness discovered in $18 \le n \le 26$ was checked independently in Python by \leanid{solver/\allowbreak export\_lean.py::\allowbreak is\_acute} (verifying distinctness, range $< 2^n$, and direct XOR acuteness across all $\binom{|S|}{3}$ triples), then certified in the Lean kernel in \leanid{RecordsII.lean} using \leanid{checkAcuteMatrix\_\allowbreak sound} (\leanid{isAcute\_recordII18}--\leanid{26}). We checked all $34$ exported \leanid{*Masks*} sets in \leanid{Witnesses.lean} ($16$), \leanid{Records.lean} ($9$), and \leanid{RecordsII.lean} ($9$) via \leanid{export\_lean.py::\allowbreak is\_acute} and confirmed $34/34$ valid sets ($0$ failures). In particular, the $n = 22$ ($171$) and $n = 23$ ($204$) witnesses pass every uniqueness and triple-acuteness check; those $+32$ and $+64$ point gains over Part~I~\cite{Sugui2026} ($139$ and $140$) arise from sparser $2$-colorable components found by conflict-guided repair, followed by smaller increments at $n = 24..26$ ($219, 238, 250$).
+We checked all $34$ exported mask lists in Python using \leanid{solver/\allowbreak export\_lean.py::\allowbreak is\_acute}. For the $16$ lists in \leanid{Witnesses.lean}, the $9$ in \leanid{Records.lean}, and the $9$ in \leanid{RecordsII.lean}, we verified distinctness, range $< 2^n$, and acuteness by direct XOR checks on all $C(|S|, 3)$ triples. All $34$ lists passed. We certified the nine witnesses for $18 \le n \le 26$ in the Lean kernel using \leanid{checkAcuteMatrix\_\allowbreak sound} (\leanid{isAcute\_recordII18}--\leanid{26}). At dimensions $22$--$26$, the Part~II lower bounds exceed the Part~I bounds~\cite{Sugui2026} by $32$, $64$, $77$, $96$, and $107$, respectively.
 
-Applying Bevan and monotonicity lemmas (\leanid{hasAcuteSet\_bevan\_mul}, \leanid{hasAcuteSet\_bevan\_sq}, \leanid{hasAcuteSet\_bevan\_add\_two}, and \leanid{hasAcuteSet\_mono}) alongside \leanid{hasAcuteSet\_harangi\_s3} (primes $p \in \{7, 31, 127, 131, 137, 173, 199\}$) in \leanid{RecordsII.lean}, we certify lower bounds for every $0 \le n \le 100$. Tables~\ref{tab:wins1} and~\ref{tab:wins2} list all $28$ dimensions where these certified bounds exceed Kamenetsky's November~2, 2026 OEIS \texttt{a089676\_2.txt} table~\cite{OEIS-A089676}. For $n = 81$--$85$, applying \leanid{hasAcuteSet\_harangi\_s3} with $p = 131$ improves on OEIS because Kamenetsky~\cite{OEIS-A089676} applied $(s=3, q=131)$ starting at dimension $87 = 19 + 4\cdot 17$ (from $a(17) \ge 129$ and $a(19) \ge 130$ in \texttt{a089676\_2.txt}), whereas we combine $a(16) \ge 129$ and $a(17) \ge 130$ from \leanid{Records.lean}~\cite{Sugui2026} to reach $2097779 = \lceil 129^4 \cdot 130 / 131^2 \rceil$ at $n = 81$ and $2163587 = \lceil 130^5 / 131^2 \rceil$ at $n = 85$, after which $p = 137$ using \leanid{RecordsII.lean} witnesses ($n=18 \mapsto 134$, $n=19 \mapsto 137$) reaches $2349824$ at $n = 90$.
+Together, \leanid{Witnesses.lean}, \leanid{Records.lean}, and \leanid{RecordsII.lean} certify lower bounds for every $0 \le n \le 100$. We use the Bevan construction~\cite{Bevan2006} via \leanid{hasAcuteSet\_\allowbreak bevan\_\allowbreak mul}, \leanid{hasAcuteSet\_\allowbreak bevan\_\allowbreak sq}, and \leanid{hasAcuteSet\_\allowbreak bevan\_\allowbreak add\_two}. We also use monotonicity (\leanid{hasAcuteSet\_mono}) and \leanid{hasAcuteSet\_harangi\_s3} with primes $p \in \{7, 31, 127, 131, 137, 173, 199\}$. Tables~\ref{tab:oeis-16-53} and~\ref{tab:oeis-81-90} list all $28$ dimensions where these certified bounds exceed Kamenetsky's November~2, 2026 OEIS \texttt{a089676\_2.txt} table~\cite{OEIS-A089676}. For $n = 81$--$85$, applying \leanid{hasAcuteSet\_harangi\_s3} with $p = 131$ improves on OEIS because Kamenetsky~\cite{OEIS-A089676} applied $(s=3, q=131)$ starting at dimension $87 = 19 + 4\cdot 17$ (from $a(17) \ge 129$ and $a(19) \ge 130$ in \texttt{a089676\_2.txt}), whereas we combine $a(16) \ge 129$ and $a(17) \ge 130$ from \leanid{Records.lean}~\cite{Sugui2026} to reach $2097779 = \lceil 129^4 \cdot 130 / 131^2 \rceil$ at $n = 81$ and $2163587 = \lceil 130^5 / 131^2 \rceil$ at $n = 85$, after which $p = 137$ using \leanid{RecordsII.lean} witnesses ($n=18 \mapsto 134$, $n=19 \mapsto 137$) reaches $2349824$ at $n = 90$.
 
 \begin{table}[ht]
 \centering
-\caption{First $18$ OEIS \texttt{a089676\_2.txt} wins ($16 \le n \le 26$ and $47 \le n \le 53$), compared with Part~I~\cite{Sugui2026} and Harangi Table~3~\cite{Harangi2011}.}
-\label{tab:wins1}
+\caption{Part~II bounds exceeding OEIS \texttt{a089676\_2.txt} for $16 \le n \le 26$ and $47 \le n \le 53$, compared with Part~I~\cite{Sugui2026} and Harangi's Table~3~\cite{Harangi2011}.}
+\label{tab:oeis-16-53}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}rrrrrrl@{}}
 \toprule
-$n$ & Harangi & OEIS & Part~I & Part~II & Gain & Theorem / Method \\
+$n$ & Harangi & OEIS & Part~I & Part~II & Part II minus OEIS & Theorem / Method \\
 \midrule
 16 & 64 & 128 & 129 & 129 & $+1$ & \leanid{hasAcuteSet\_16\_129} (Part~I~\cite{Sugui2026}) \\
 17 & 65 & 129 & 130 & 130 & $+1$ & \leanid{hasAcuteSet\_17\_130} (Part~I~\cite{Sugui2026}) \\
@@ -217,12 +222,12 @@ $n$ & Harangi & OEIS & Part~I & Part~II & Gain & Theorem / Method \\
 
 \begin{table}[ht]
 \centering
-\caption{Harangi $s = 3$ OEIS wins ($81 \le n \le 90$) in \leanid{RecordsII.lean} (\leanid{hasAcuteSet\_harangi\_s3}).}
-\label{tab:wins2}
+\caption{Harangi $s = 3$ bounds exceeding OEIS for $81 \le n \le 90$ in \leanid{RecordsII.lean} (\leanid{hasAcuteSet\_harangi\_s3}).}
+\label{tab:oeis-81-90}
 \small
 \begin{tabular}{@{}rrrrrrl@{}}
 \toprule
-$n$ & OEIS 2026 & Part II & Gain & $p$ & Block cardinalities & Lean 4 theorem \\
+$n$ & OEIS 2026 & Part II & Part II minus OEIS & $p$ & Block cardinalities & Lean 4 theorem \\
 \midrule
 81 & 2097155 & 2097779 & $+624$ & 131 & $129^4 \cdot 130$ & \leanid{hasAcuteSet\_81\_2097779} \\
 82 & 2097155 & 2114041 & $+16886$ & 131 & $129^3 \cdot 130^2$ & \leanid{hasAcuteSet\_82\_2114041} \\
@@ -238,29 +243,29 @@ $n$ & OEIS 2026 & Part II & Gain & $p$ & Block cardinalities & Lean 4 theorem \\
 \end{tabular}
 \end{table}
 
-Across all $101$ dimensions $0 \le n \le 100$ against OEIS \texttt{a089676\_2.txt}~\cite{OEIS-A089676}, our certified bounds give $28$ wins, $26$ ties, and $47$ deficits:
+We compared our certified bounds for all $101$ dimensions ($0 \le n \le 100$) with OEIS \texttt{a089676\_2.txt}~\cite{OEIS-A089676}.
 \begin{itemize}
   \item Our bounds exceed OEIS at $28$ dimensions: $16 \le n \le 26$ (direct solver witnesses), $47 \le n \le 53$ (Bevan products and monotonicity), and $81 \le n \le 90$ (Harangi $s=3$ modulo $p \in \{131, 137\}$).
-  \item Our bounds tie OEIS at $26$ dimensions: $0 \le n \le 15$, $n = 27$ ($256$), $n = 33$ ($576$, newly tied in \leanid{RecordsII.lean} via \leanid{hasAcuteSet\_bevan\_sq} on $a(11) \ge 24$), $n = 36$ ($1024$), $n = 39$ ($2048$), $41 \le n \le 45$, and $n = 46$ ($16384$, added in \leanid{RecordsII.lean} by monotonicity).
-  \item Our bounds trail OEIS at $47$ dimensions: $28 \le n \le 32$ ($256$--$408$ vs.\ $320$--$513$, where OEIS uses $s=3$ over $\mathbb{F}_8$ and Bevan~$+2$ at $n=32$), $\{34, 35, 37, 38, 40\}$ ($640$--$2176$ vs.\ $681$--$2560$, using $s=4$), $54 \le n \le 62$ ($17956$--$32512$ vs.\ $20457$--$52488$, using $s=5$ over $\mathbb{F}_9$), $63 \le n \le 80$ ($64516$--$2081642$ vs.\ $65536$--$2097154$, where OEIS uses $s=3$ over $\mathbb{F}_{128}$, Bevan~$+2$, and monotonicity while we apply primes $p \in \{127, 131\}$, monotonicity, and Bevan~$+2$), and $91 \le n \le 100$ ($2402432$--$3285888$ vs.\ $4194304$--$35651584$, where OEIS uses $s=4$ over $\mathbb{F}_{128}$ while we apply $s=3$ with $p \in \{137, 173, 199\}$).
+  \item Our bounds equal OEIS at $26$ dimensions: $0 \le n \le 15$, $n = 27$ ($256$), $n = 33$ ($576$, obtained in \leanid{RecordsII.lean} via \leanid{hasAcuteSet\_bevan\_sq} on $a(11) \ge 24$), $n = 36$ ($1024$), $n = 39$ ($2048$), $41 \le n \le 45$, and $n = 46$ ($16384$, added in \leanid{RecordsII.lean} by monotonicity).
+  \item Our bounds fall below OEIS at $47$ dimensions: $28 \le n \le 32$ ($256$--$408$ vs.\ $320$--$513$, where OEIS uses $s=3$ over $\mathbb{F}_8$ and Bevan~$+2$ at $n=32$), $\{34, 35, 37, 38, 40\}$ ($640$--$2176$ vs.\ $681$--$2560$, using $s=4$), $54 \le n \le 62$ ($17956$--$32512$ vs.\ $20457$--$52488$, using $s=5$ over $\mathbb{F}_9$), $63 \le n \le 80$ ($64516$--$2081642$ vs.\ $65536$--$2097154$, where OEIS uses $s=3$ over $\mathbb{F}_{128}$, Bevan~$+2$, and monotonicity while we apply primes $p \in \{127, 131\}$, monotonicity, and Bevan~$+2$), and $91 \le n \le 100$ ($2402432$--$3285888$ vs.\ $4194304$--$35651584$, where OEIS uses $s=4$ over $\mathbb{F}_{128}$ while we apply $s=3$ with $p \in \{137, 173, 199\}$).
 \end{itemize}
-Against Harangi's Table~3~\cite{Harangi2011} over $1 \le n \le 82$ ($82$ dimensions), our bounds give $47$ wins ($10..26$, $43..53$, $64..82$), $15$ ties ($1..9$, $27$, $33$, $36$, $39$, $41$, $42$), and $20$ deficits ($28..32$, $34..35$, $37..38$, $40$, $54..63$).
+Our bounds exceed Harangi's Table~3 bounds~\cite{Harangi2011} at $47$ dimensions ($10..26$, $43..53$, $64..82$), equal them at $15$ ($1..9$, $27$, $33$, $36$, $39$, $41$, $42$), and fall below them at $20$ ($28..32$, $34..35$, $37..38$, $40$, $54..63$).
 
 \section{Verification Audit and Kernel Axiom Footprint}
 
-We build the standalone Lean package in \texttt{lean/cubic-acute-sets/} under \texttt{leanprover/\allowbreak lean4:\allowbreak v4.35.0} with zero external dependencies both from the workspace and from the unpacked release zip archive:
+For the Part~II v2.0.0 release snapshot (commit \leanid{6bf1b3e5}), we built the standalone Lean package in \texttt{lean/cubic-acute-sets/} with \texttt{leanprover/\allowbreak lean4:\allowbreak v4.35.0} and zero external dependencies. We obtained the same build result from the workspace and the unpacked release archive.
 \begin{verbatim}
 $ lake clean && lake build
 Build completed successfully (17 jobs).
 \end{verbatim}
-We ran \leanid{grep} over \texttt{lean/} and found zero occurrences of \leanid{sorry}, custom \leanid{axiom}, \leanid{native\_\allowbreak decide}, \leanid{Lean.\allowbreak ofReduceBool}, \leanid{Lean.\allowbreak trustCompiler}, \leanid{unsafe}, or \leanid{set\_\allowbreak option} (\leanid{grep} exit code $1$). We also checked axiom footprints via \leanid{Lean.\allowbreak collectAxioms}: all $386$ public theorems, all $984$ theorem declarations among $1,642$ \leanid{CubicAcuteSets.*} namespace constants, and all $1,846$ kernel theorem entries across $2,837$ constants in the $15$ library modules depend exclusively on standard Lean axioms, with $6$ public theorems depending on no axioms (\texttt{[]}), $43$ on \texttt{[propext]}, $4$ on \texttt{[Quot.sound]}, $55$ on \texttt{[propext, Quot.sound]}, and $278$ on \texttt{[propext, Classical.choice, Quot.sound]}. Table~\ref{tab:axioms} summarizes the footprints for all Part~II modules and theorem groups.
+We ran \leanid{grep} over \texttt{*.lean} files under \texttt{lean/} and found zero occurrences of \leanid{sorry}, custom \leanid{axiom}, \leanid{native\_\allowbreak decide}, \leanid{Lean.\allowbreak ofReduceBool}, \leanid{Lean.\allowbreak trustCompiler}, \leanid{unsafe}, or \leanid{set\_\allowbreak option} (\leanid{grep} exit code $1$). We also checked axiom footprints via \leanid{Lean.\allowbreak collectAxioms}: all $386$ public theorems, all $984$ theorem declarations among $1,642$ \leanid{CubicAcuteSets.*} namespace constants, and all $1,846$ kernel theorem entries across $2,837$ constants in the $15$ library modules depend exclusively on standard Lean axioms, with $6$ public theorems depending on no axioms (\texttt{[]}), $43$ on \texttt{[propext]}, $4$ on \texttt{[Quot.sound]}, $55$ on \texttt{[propext, Quot.sound]}, and $278$ on \texttt{[propext, Classical.choice, Quot.sound]}. Table~\ref{tab:axioms} summarizes the footprints for all Part~II modules and theorem groups.
 
 \begin{table}[ht]
 \centering
 \caption{Kernel axiom footprint across Part~II theorems and Part~I foundations in \leanid{CubicAcuteSets}.}
 \label{tab:axioms}
 \small
-\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{6.0cm}>{\raggedright\arraybackslash}p{3.9cm}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{6.0cm}>{\raggedright\arraybackslash}p{3.9cm}@{}}
 \toprule
 Theorem family & Representative identifiers & Kernel axioms \\
 \midrule
@@ -270,14 +275,14 @@ Bins 0--1, primality, mod zero & \leanid{verify8\_0}, \leanid{verify8\_1}, \lean
 Exactness $0..8$ & \leanid{acuteUpperBound\_8}, \leanid{exact\_a\_8}, \leanid{not\_hasAcuteSet\_8\_11} & \leanid{propext}, \leanid{Classical.choice}, \leanid{Quot.sound} \\
 Harangi $s = 3$ & \leanid{isAcute\_harangiS3Set}, \leanid{harangiS3Best\_spec}, \leanid{hasAcuteSet\_harangi\_s3} & \leanid{propext}, \leanid{Classical.choice}, \leanid{Quot.sound} \\
 Part~II witnesses & \leanid{isAcute\_recordII18}--\leanid{26}, \leanid{hasAcuteSet\_18\_134}--\leanid{26\_250} & \leanid{propext}, \leanid{Classical.choice}, \leanid{Quot.sound} \\
-Cascade \& $s=3$ bounds & \leanid{hasAcuteSet\_28\_256}--\leanid{100\_3285888} & \leanid{propext}, \leanid{Classical.choice}, \leanid{Quot.sound} \\
+Composition and monotonicity \& $s=3$ bounds & \leanid{hasAcuteSet\_28\_256}--\leanid{100\_3285888} & \leanid{propext}, \leanid{Classical.choice}, \leanid{Quot.sound} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \FloatBarrier
 \medskip\noindent\textbf{Author Contributions and AI Disclosure.}
-Mar Allen P. Sugui designed the formalization architecture and solver methodology. Part~I~\cite{Sugui2026} (core Lean~4.35.0 specifications, equivalences, $0 \le n \le 7$ exactness, and initial bipartite-lifting search) was developed with Gemini~4 Argon and Gemini~4 Hydrogen, with manuscript revisions assisted by Claude Opus~5.5 (Anthropic). The Part~II extensions in this release (binary-split verification for $a(8) = 10$, Harangi $s = 3$, multi-threaded conflict-guided search in \texttt{solver/search.cpp}, lower bounds across $18 \le n \le 100$, and this manuscript and verification audit) were developed with Gemini-based AI coding assistance. All Lean, Python, C++, and document sources ship in the accompanying archive for standalone Lean~4.35.0 kernel checking without external dependencies.
+Mar Allen P. Sugui designed the formalization architecture and solver methodology. Sugui developed Part~I~\cite{Sugui2026} (core Lean~4.35.0 specifications, equivalences, $0 \le n \le 7$ exactness, and initial bipartite-lifting search) with Gemini~4 Argon and Gemini~4 Hydrogen, and revised that manuscript with Claude Opus~5.5 (Anthropic). Sugui developed the Part~II extensions in this release (binary-split verification for $a(8) = 10$, Harangi $s = 3$, multi-threaded conflict-guided search in \texttt{solver/search.cpp}, lower bounds across $18 \le n \le 100$, and this manuscript and verification audit) with Gemini-based AI coding assistance. The archive includes the Lean, Python, C++ and manuscript sources. The Lean proofs can be checked with Lean~4.35.0 without external package dependencies.
 
 \FloatBarrier
 \begin{thebibliography}{9}
@@ -286,10 +291,10 @@ Mar Allen P. Sugui designed the formalization architecture and solver methodolog
 D.~Bevan, \emph{Sets of points determining only acute angles and some related colouring problems}, Electron. J. Combin. \textbf{13} (2006), no.~1, Research Paper R12.
 
 \bibitem{Cariboni2017}
-F.~A.~C.~Cariboni, contributions to OEIS sequences A089676 and A289972 (2017), \url{https://oeis.org/A289972}.
+F.~A.~C.~Cariboni, contributions to OEIS sequences \href{https://oeis.org/A089676}{A089676} and \href{https://oeis.org/A289972}{A289972} (2017).
 
 \bibitem{DanzerGrunbaum1962}
-L.~Danzer and B.~Gr\"unbaum, \emph{\"Uber zwei Probleme bez\"uglich konvexer K\"orper von P.~Erd\H{o}s und von V.~L.~Klee}, Math. Z. \textbf{79} (1962), 95--99.
+L.~Danzer and B.~Gr\"unbaum, \emph{\"Uber zwei Probleme bez\"uglich konvexer K\"orper von P.~Erd\"os und von V.~L.~Klee}, Math. Z. \textbf{79} (1962), 95--99.
 
 \bibitem{deMouraUllrich2021}
 L.~de Moura and S.~Ullrich, \emph{The Lean 4 theorem prover and programming language}, in Automated Deduction -- CADE 28 (A.~Platzer and G.~Sutcliffe, eds.), Lecture Notes in Comput. Sci. \textbf{12699}, Springer, Cham, 2021, pp.~625--635.
@@ -301,7 +306,7 @@ P.~Erd\H{o}s and Z.~F\"uredi, \emph{The greatest angle among $n$ points in the $
 V.~Harangi, \emph{Acute sets in Euclidean spaces}, SIAM J. Discrete Math. \textbf{25} (2011), no.~3, 1212--1229.
 
 \bibitem{OEIS-A089676}
-OEIS Foundation Inc., \emph{The On-Line Encyclopedia of Integer Sequences}, Entry A089676: Maximum number of vertices of an $n$-dimensional cube that only determine acute angles, including \texttt{a089676\_1.txt} (D.~Kamenetsky and V.~Chubenko, 2018) and \texttt{a089676\_2.txt} (D.~Kamenetsky with AI assistance, November 2, 2026), \url{https://oeis.org/A089676} (checked November 14, 2026).
+OEIS Foundation Inc., \emph{The On-Line Encyclopedia of Integer Sequences}, Entry \href{https://oeis.org/A089676}{A089676}: Maximum number of vertices of an $n$-dimensional cube that only determine acute angles, including \href{https://oeis.org/A089676/a089676_1.txt}{\texttt{a089676\_1.txt}} (D.~Kamenetsky, 2018, with V.~Chubenko at dimension 15) and \href{https://oeis.org/A089676/a089676_2.txt}{\texttt{a089676\_2.txt}} (D.~Kamenetsky with AI assistance, November 2, 2026) (checked November 14, 2026).
 
 \bibitem{Randriambololona2013}
 H.~Randriambololona, \emph{$(2,1)$-Separating systems beyond the probabilistic bound}, Israel J. Math. \textbf{195} (2013), 171--186.
