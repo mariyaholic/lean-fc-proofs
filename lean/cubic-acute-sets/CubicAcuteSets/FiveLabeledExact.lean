@@ -1,5 +1,9 @@
-import CubicAcuteSets.FiveLabeledCoverage
-import CubicAcuteSets.FiveLabeledDistinct
+module
+
+public import CubicAcuteSets.FiveLabeledCoverage
+public import CubicAcuteSets.FiveLabeledDistinct
+
+@[expose] public section
 
 namespace CubicAcuteSets
 
@@ -79,3 +83,5 @@ theorem dimension_five_352_labeled_sets :
   exact ⟨((isAcuteMaskB_iff 5 xs).mp hv.1).2, hv.2⟩
 
 end CubicAcuteSets
+
+end

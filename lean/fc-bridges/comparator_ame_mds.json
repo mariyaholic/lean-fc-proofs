@@ -1,0 +1,16 @@
+{
+  "challenge_module": "Palomar.AmeMdsChallenge",
+  "solution_module": "Palomar.AmeMdsSolution",
+  "theorem_names": [
+    "FcBridges.AmeMdsBridge.ame_17_11_exists",
+    "FcBridges.AmeMdsBridge.ame_18_11_exists",
+    "FcBridges.AmeMdsBridge.ame_17_13_exists",
+    "FcBridges.AmeMdsBridge.ame_18_13_exists"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

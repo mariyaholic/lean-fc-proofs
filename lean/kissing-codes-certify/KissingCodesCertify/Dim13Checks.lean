@@ -1,5 +1,9 @@
-import KissingCodesCertify.Dim13Data
-import KissingCodesCertify.Dim13Geometry
+module
+
+public import KissingCodesCertify.Dim13Data
+public import KissingCodesCertify.Dim13Geometry
+
+@[expose] public section
 
 namespace KissingCodesCertify
 

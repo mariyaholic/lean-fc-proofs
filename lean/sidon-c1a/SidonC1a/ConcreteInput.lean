@@ -1,6 +1,10 @@
-import SidonC1a.ChunkSummary
-import SidonC1a.BulkBound
-import SidonC1a.Witness
+module
+
+public import SidonC1a.ChunkSummary
+public import SidonC1a.BulkBound
+public import SidonC1a.Witness
+
+@[expose] public section
 
 namespace SidonC1a
 

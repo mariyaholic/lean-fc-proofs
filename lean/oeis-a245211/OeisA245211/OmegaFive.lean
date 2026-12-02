@@ -3,7 +3,10 @@ Copyright (c) 2026 Mar Allen P. Sugui. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mar Allen P. Sugui
 -/
-import OeisA245211.OmegaFour
+
+module
+
+public import OeisA245211.OmegaFour
 
 /-!
 # OEIS A245211: Complete Classification of $\Omega(n) \le 5$ Fixed Points
@@ -15,6 +18,8 @@ via the growth bound at `73 ≤ p` and Cunningham prime-factor forced closure on
 `n` with `omegaBig n ≤ 5` equals `21`, and hence any fixed point `n ≠ 21` satisfies
 `Nat.gcd n 6 = 1` and `6 ≤ omegaBig n`.
 -/
+
+@[expose] public section
 
 namespace OeisA245211
 
@@ -354,3 +359,5 @@ theorem omegaBig_ge_six_of_isFixedPoint_ne_21 {n : Nat}
 end OmegaFiveClosure
 
 end OeisA245211
+
+end

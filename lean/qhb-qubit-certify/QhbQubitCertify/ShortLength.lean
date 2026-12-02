@@ -1,4 +1,8 @@
-import QhbQubitCertify.Refutations
+module
+
+public import QhbQubitCertify.Refutations
+
+@[expose] public section
 
 namespace QhbQubitCertify
 open Lean.Grind
@@ -227,3 +231,5 @@ theorem hamming_radius_four_short {R : Type} [CommRing R] [LE R] [LT R] [IsLinea
       rcases (show n=20 ∨ n=21 ∨ n=22 by omega) with h | h | h <;> subst n <;> decide +kernel
 
 end QhbQubitCertify
+
+end

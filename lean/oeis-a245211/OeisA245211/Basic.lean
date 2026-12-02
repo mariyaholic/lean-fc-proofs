@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mar Allen P. Sugui
 -/
 
+module
+
 /-!
 # OEIS A245211: Divisor-Count Moments of Proper Divisors and Basic Equivalences
 
@@ -23,6 +25,8 @@ fixed-point predicate `IsFixedPoint n` ($a(n) = n \iff S(n) = n(\tau(n) + 1)$), 
 explicit refutation checks for $n = 0, 1, 2, 3, 4, 6, 9, 15, 25, 33, 71, 72$ alongside the
 certified fixed point $a(21) = 21$.
 -/
+
+@[expose] public section
 
 namespace OeisA245211
 
@@ -452,3 +456,5 @@ theorem isFixedPoint_21 : IsFixedPoint 21 := by decide
 end RefutationAndWitnessChecks
 
 end OeisA245211
+
+end

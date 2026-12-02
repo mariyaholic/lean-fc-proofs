@@ -1,5 +1,9 @@
-import CwNonexistCertify.Algebra
-import CwNonexistCertify.GroupRing
+module
+
+public import CwNonexistCertify.Algebra
+public import CwNonexistCertify.GroupRing
+
+@[expose] public section
 
 namespace CwNonexistCertify
 attribute [local instance] Lean.Grind.Semiring.natCast Lean.Grind.Ring.intCast

@@ -1,10 +1,14 @@
-import QhbQubitCertify.BoundaryChains
-import QhbQubitCertify.BoundaryTerminal
-import QhbQubitCertify.LowSupportBound
-import QhbQubitCertify.SeparationInduction
-import QhbQubitCertify.Shadow
-import QhbQubitCertify.SmallRadius
-import QhbQubitCertify.SmallRadiusLoads
+module
+
+public import QhbQubitCertify.BoundaryChains
+public import QhbQubitCertify.BoundaryTerminal
+public import QhbQubitCertify.LowSupportBound
+public import QhbQubitCertify.SeparationInduction
+public import QhbQubitCertify.Shadow
+public import QhbQubitCertify.SmallRadius
+public import QhbQubitCertify.SmallRadiusLoads
+
+@[expose] public section
 
 namespace QhbQubitCertify
 open Lean.Grind Std
@@ -69,3 +73,5 @@ theorem qubit_quantum_hamming_bound {R : Type} [CommRing R] [LE R] [LT R]
   exact hamming_of_overlap E hd (by omega) fun s _ _ _ => all_t_overlap n s t hlen
 
 end QhbQubitCertify
+
+end

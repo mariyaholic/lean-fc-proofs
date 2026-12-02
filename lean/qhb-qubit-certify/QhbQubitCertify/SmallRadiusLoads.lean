@@ -1,6 +1,10 @@
-import QhbQubitCertify.Classification
-import QhbQubitCertify.LoadBounds
-import QhbQubitCertify.LowSupport
+module
+
+public import QhbQubitCertify.Classification
+public import QhbQubitCertify.LoadBounds
+public import QhbQubitCertify.LowSupport
+
+@[expose] public section
 
 namespace QhbQubitCertify
 
@@ -377,3 +381,5 @@ theorem boundary_charge_five (t : Nat) (ht : 5 ≤ t) :
     show x+5-4=k-1 by dsimp [k]; omega, show x+5-5=k-2 by dsimp [k]; omega] using h
 
 end QhbQubitCertify
+
+end

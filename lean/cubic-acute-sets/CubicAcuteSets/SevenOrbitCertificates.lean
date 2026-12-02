@@ -1,5 +1,9 @@
-import CubicAcuteSets.SevenRootCompletion
-import CubicAcuteSets.SevenActionSoundness
+module
+
+public import CubicAcuteSets.SevenRootCompletion
+public import CubicAcuteSets.SevenActionSoundness
+
+@[expose] public section
 
 namespace CubicAcuteSets
 
@@ -1441,3 +1445,5 @@ theorem sevenTranslationCerts_sound (c : SevenTranslationCert)
 #print axioms sevenTranslationCerts_sound
 
 end CubicAcuteSets
+
+end

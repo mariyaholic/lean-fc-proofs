@@ -1,4 +1,8 @@
-import SidonC1a.PackedDigits
+module
+
+public import SidonC1a.PackedDigits
+
+@[expose] public section
 
 namespace SidonC1a
 

@@ -1,0 +1,44 @@
+version: "v0.4"
+project:
+  name: Seven mutually unbiased basis constructions over the complex numbers
+  authors: ["Mar Allen P. Sugui"]
+  responsible_maintainers: ["Mar Allen P. Sugui"]
+  license: "Apache-2.0"
+  description: >-
+    Lean embeds exact cyclotomic certificates into complex unitary matrices to
+    construct mutually unbiased bases for the dimension and family-size pairs
+    (12, 5), (36, 7), (48, 6), (96, 6), (108, 7), (192, 6), and (648, 10).
+classification:
+  arxiv: [quant-ph, math.CO]
+  msc2020: [81P45, 05B20]
+sources:
+  - type: paper
+    title: More mutually unbiased bases
+    authors: ["Mateo Cárdenes Wuttig", "Joseph Tindall"]
+    year: 2026
+    url: https://arxiv.org/abs/2609.40311v1
+    relationship: formalizes
+    note: The seven lower bounds use the constructions and phase data from the paper and its supplemental material.
+  - type: other
+    title: Open Quantum Problem 13, mutually unbiased bases
+    url: https://oqp.iqoqi.oeaw.ac.at/mutually-unbiased-bases
+    relationship: background
+status:
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+  scope: >-
+    Each theorem asserts existence of the indicated number of orthonormal
+    bases in complex dimension d. For every pair of distinct basis indices,
+    every cross-basis inner product has squared modulus 1/d. These seven
+    existence statements give lower bounds on the maximum family size.
+    Comparator permits propext, Quot.sound, and Classical.choice.
+automation:
+  methods:
+    - method: manual
+      notes: Sugui designed and directed the formalization and certificate verification.
+    - method: agent
+      notes: Gemini, GPT-6.2, and GPT-6.1 assisted with coding and auditing. Codex assisted with the module port and Comparator setup.
+review:
+  status: self-assessed
+  notes: The companion manuscript documents the constructions and their exact-arithmetic verification.

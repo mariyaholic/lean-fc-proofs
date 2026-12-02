@@ -2,14 +2,16 @@
 Copyright 2026 Mar Allen P. Sugui.
 Licensed under the Apache License, Version 2.0.
 -/
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import Mathlib.Analysis.SpecialFunctions.Complex.Circle
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.Data.Complex.Basic
-import Mathlib.Data.ZMod.Basic
-import AmeMdsCertify.Cert18_11
-import AmeMdsCertify.Cert18_13
+module
+
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Data.ZMod.Basic
+public import AmeMdsCertify.Cert18_11
+public import AmeMdsCertify.Cert18_13
 
 /-!
 # Mathlib Bridge for Open Quantum Problem 35 (Absolutely Maximally Entangled States)
@@ -26,6 +28,8 @@ tableaux not yet recorded in `35.lean` yields:
 - `ame_18_13_exists : ExistsAME 18 13`
 - `ame_17_13_exists : ExistsAME 17 13`
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 
@@ -58,7 +62,7 @@ def combineFirst {n d : ℕ} (m : ℕ) (hm : m ≤ n)
     if hi : i.1 < m then
       x ⟨i.1, hi⟩
     else
-      y ⟨i.1 - m, by have : m ≤ i.1 := Nat.le_of_not_gt hi; omega⟩
+      y ⟨i.1 - m, Nat.sub_lt_sub_right (Nat.le_of_not_gt hi) i.2⟩
 
 noncomputable def reducedDensityFirst {n d : ℕ} (m : ℕ) (hm : m ≤ n) (ψ : StateVector n d) :
     Matrix (Config m d) (Config m d) ℂ :=
@@ -248,7 +252,7 @@ private lemma W1_conjTranspose {q : ℕ} (hodd : (q + 1) % 2 = 1)
     · linear_combination -h
   by_cases h : y' = x' + a
   · have h' : x' = y' + -a := heq.mp h
-    rw [if_pos h, if_pos h', ← phase_neg]
+    rw [ite_eq_left h, ite_eq_left h', ← phase_neg]
     congr 1
     rw [h]
     have h2 := two_mul_inv2 hodd
@@ -259,7 +263,7 @@ private lemma W1_conjTranspose {q : ℕ} (hodd : (q + 1) % 2 = 1)
         _ = a * b := one_mul _
     linear_combination -hmul
   · have h' : ¬ (x' = y' + -a) := fun hc => h (heq.mpr hc)
-    rw [if_neg h, if_neg h', star_zero]
+    rw [ite_eq_right h, ite_eq_right h', star_zero]
 
 private lemma W1_mul {q : ℕ} (hodd : (q + 1) % 2 = 1)
     (u v : Elt (q + 1)) (x z : Fin (q + 1)) :
@@ -279,7 +283,7 @@ private lemma W1_mul {q : ℕ} (hodd : (q + 1) % 2 = 1)
     · intro y _ hne
       have hne' : toZ y ≠ z' + va := fun heq => hne (Fin.ext (congrArg Fin.val heq))
       change W1 q u x y * (if toZ y = z' + va then _ else 0) = 0
-      rw [if_neg hne', mul_zero]
+      rw [ite_eq_right hne', mul_zero]
     · intro hnot
       exact False.elim (hnot (Finset.mem_univ _))
   rw [hsum]
@@ -291,20 +295,20 @@ private lemma W1_mul {q : ℕ} (hodd : (q + 1) % 2 = 1)
     constructor <;> intro h <;> rw [h] <;> ring
   by_cases hx : x' = (z' + va) + ua
   · have hx' : x' = z' + (ua + va) := hcond.mp hx
-    rw [if_pos hx, if_pos rfl, if_pos hx', ← phase_add, ← phase_add]
+    rw [ite_eq_left hx, ite_eq_left rfl, ite_eq_left hx', ← phase_add, ← phase_add]
     congr 1
     have h2 := two_mul_inv2 hodd
     have hhalf : (2 : ZMod (q + 1)) * inv2 q * (ub * va) = ub * va := by rw [h2, one_mul]
     linear_combination -hhalf
   · have hx' : ¬ (x' = z' + (ua + va)) := fun hc => hx (hcond.mpr hc)
-    rw [if_neg hx, if_neg hx', zero_mul, mul_zero]
+    rw [ite_eq_right hx, ite_eq_right hx', zero_mul, mul_zero]
 
 private lemma W1_trace (q : ℕ) (u : Elt (q + 1)) :
     (∑ x : Fin (q + 1), W1 q u x x) = if u = (0 : Elt (q + 1)) then ((q + 1 : ℕ) : ℂ) else 0 := by
   by_cases hu : u = (0 : Elt (q + 1))
   · subst hu
     simp [W1_zero]
-  · rw [if_neg hu]
+  · rw [ite_eq_right hu]
     let a : ZMod (q + 1) := toZ u.1
     let b : ZMod (q + 1) := toZ u.2
     by_cases h1 : a = 0
@@ -312,7 +316,7 @@ private lemma W1_trace (q : ℕ) (u : Elt (q + 1)) :
       have hterm : ∀ x : Fin (q + 1), W1 q u x x = phase q (b * toZ x) := by
         intro x
         change (if toZ x = toZ x + a then phase q (inv2 q * a * b + b * toZ x) else 0) = _
-        rw [h1, add_zero, if_pos rfl, mul_zero, zero_mul, zero_add]
+        rw [h1, add_zero, ite_eq_left rfl, mul_zero, zero_mul, zero_add]
       simp_rw [hterm]
       exact sum_phase_eq_zero h2
     · have hterm : ∀ x : Fin (q + 1), W1 q u x x = 0 := by
@@ -322,7 +326,7 @@ private lemma W1_trace (q : ℕ) (u : Elt (q + 1)) :
           intro heq
           have : (0 : ZMod (q + 1)) = a := by linear_combination heq
           exact h1 this.symm
-        rw [if_neg hne]
+        rw [ite_eq_right hne]
       simp [hterm]
 
 /-- `n`-party Weyl–Heisenberg operator `W(v) = ⨂_i W₁(v_i)`. -/
@@ -343,7 +347,7 @@ private lemma W_zero {q n : ℕ} :
       push Not at hall
       exact hxy (funext hall)
     rcases hex with ⟨i, hi⟩
-    exact Finset.prod_eq_zero (Finset.mem_univ i) (if_neg hi)
+    exact Finset.prod_eq_zero (Finset.mem_univ i) (ite_eq_right hi)
 
 private lemma W_conjTranspose {q n : ℕ} (hodd : (q + 1) % 2 = 1) (v : Word (q + 1) n) :
     (W v)ᴴ = W (fun i => -v i) := by
@@ -381,13 +385,13 @@ private lemma W_trace {q n : ℕ} (v : Word (q + 1) n) :
   by_cases hv : v = (fun _ => 0)
   · subst hv
     simp
-  · rw [if_neg hv]
+  · rw [ite_eq_right hv]
     have hex : ∃ i : Fin n, v i ≠ 0 := by
       by_contra hall
       push Not at hall
       exact hv (funext hall)
     rcases hex with ⟨i, hi⟩
-    exact Finset.prod_eq_zero (Finset.mem_univ i) (if_neg hi)
+    exact Finset.prod_eq_zero (Finset.mem_univ i) (ite_eq_right hi)
 
 /-- Any isotropic additive Pauli subgroup of size `(q+1)^n` and distance `≥ ⌊n/2⌋ + 1` yields `ExistsAME n (q+1)`. -/
 private theorem existsAME_of_subgroup {q n : ℕ} (hodd : (q + 1) % 2 = 1)
@@ -463,9 +467,9 @@ private theorem existsAME_of_subgroup {q n : ℕ} (hodd : (q + 1) % 2 = 1)
     simp only [P, Matrix.trace_smul, smul_eq_mul]
     have hsum : Matrix.trace (∑ v ∈ L, W v) = (((q + 1) ^ n : ℕ) : ℂ) := by
       rw [Matrix.trace_sum, Finset.sum_eq_single (fun _ => 0)]
-      · rw [W_trace, if_pos rfl]
+      · rw [W_trace, ite_eq_left rfl]
       · intro v _ hne
-        rw [W_trace, if_neg hne]
+        rw [W_trace, ite_eq_right hne]
       · intro hnot; exact False.elim (hnot hzero)
     rw [hsum]
     push_cast
@@ -703,7 +707,7 @@ private theorem existsAME_of_subgroup {q n : ℕ} (hodd : (q + 1) % 2 = 1)
         ∏ j : Fin (n - n / 2), W1 q (v (π.symm ⟨n / 2 + j.1, by omega⟩)) (z j) (z j) = 0 := by
       rw [← Fintype.prod_sum (fun (j : Fin (n - n / 2)) (a : Fin (q + 1)) =>
         W1 q (v (π.symm ⟨n / 2 + j.1, by omega⟩)) a a)]
-      exact Finset.prod_eq_zero (Finset.mem_univ j₀) (by rw [W1_trace, if_neg hj₀])
+      exact Finset.prod_eq_zero (Finset.mem_univ j₀) (by rw [W1_trace, ite_eq_right hj₀])
     rw [hright0, mul_zero]
   rw [Finset.sum_eq_single (fun _ => 0)]
   · rw [W_zero]

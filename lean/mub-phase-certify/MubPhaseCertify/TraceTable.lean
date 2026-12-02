@@ -1,14 +1,18 @@
-import Lean
-import MubPhaseCertify.FastFourier
+module
+
+public import Lean
+public import MubPhaseCertify.FastFourier
+
+@[expose] public section
 
 namespace MubPhaseCertify
 
 open Lean
 
-private def cycExpr (x : Cyc) : Expr :=
+def cycExpr (x : Cyc) : Expr :=
   mkApp4 (mkConst ``Cyc.mk) (toExpr x.a) (toExpr x.b) (toExpr x.c) (toExpr x.d)
 
-private def traceExpr : FourierTrace → MetaM Expr
+def traceExpr : FourierTrace → MetaM Expr
   | .leaf v => return mkApp (mkConst ``FourierTrace.leaf) (cycExpr v)
   | .node v children => do
     let args ← children.attach.toList.mapM (fun ⟨child, _⟩ => traceExpr child)

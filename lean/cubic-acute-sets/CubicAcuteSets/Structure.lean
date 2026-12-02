@@ -1,4 +1,6 @@
-import CubicAcuteSets.Basic
+module
+
+public import CubicAcuteSets.Basic
 
 /-!
 # Cubic Acute Sets: Symmetries, Upper Bounds, and Composition Constructions
@@ -8,6 +10,8 @@ upper bounds, Hamming distance `>= 2` and antichain properties with `0`, monoton
 Bevan's `a(n + 2) >= a(n) + 1`, `a(k + 2m) >= a(k) * a(m)` (when `|A| <= |B|`), `a(3k) >= a(k)^2`,
 `a(k + 2m + 3n) >= a(k) * a(m) * a(n)` (when `|A| <= |B| <= |C|`), and Harangi's Theorem 3.14 (`s = 2`).
 -/
+
+@[expose] public section
 
 namespace CubicAcuteSets
 
@@ -683,7 +687,7 @@ private theorem isAcuteAngleZ_block {k : Nat} {A : List (Point k)} (hA : IsAcute
     · exact fun heq => h23 (idxPoint_inj hA.1 hu2 hu3 heq)
     · exact fun heq => h13 (idxPoint_inj hA.1 hu1 hu3 heq)
 
-private def blockTriplePoint {k1 k2 k3 : Nat}
+def blockTriplePoint {k1 k2 k3 : Nat}
     (A : List (Point k1)) (B : List (Point k2)) (C : List (Point k3))
     (t : Nat × Nat × Nat) : Point (k1 + (k2 + k3)) :=
   appendPoint (idxPoint A t.1) (appendPoint (idxPoint B t.2.1) (idxPoint C t.2.2))
@@ -726,15 +730,15 @@ private theorem isAcuteAngleZ_three_blocks
         (isAcuteAngleZ_append_left _ _ _ (isAcuteAngleZ_block hB hb1.2.1 hb2.2.1 hb3.2.1 h2))
   · exact isAcuteAngleZ_append_left _ _ _ (isAcuteAngleZ_block hA hb1.1 hb2.1 hb3.1 h1)
 
-private def allPairs : Nat → Nat → List (Nat × Nat)
+def allPairs : Nat → Nat → List (Nat × Nat)
   | 0, _ => []
   | u + 1, v => allPairs u v ++ (List.range v).map (fun y => (u, y))
 
-private def addThird : List (Nat × Nat) → Nat → List (Nat × Nat × Nat)
+def addThird : List (Nat × Nat) → Nat → List (Nat × Nat × Nat)
   | [], _ => []
   | (x, y) :: ps, w => (List.range w).map (fun z => (x, y, z)) ++ addThird ps w
 
-private def allTriples (u v w : Nat) : List (Nat × Nat × Nat) :=
+def allTriples (u v w : Nat) : List (Nat × Nat × Nat) :=
   addThird (allPairs u v) w
 
 private theorem mem_allPairs {x y : Nat} :
@@ -1338,3 +1342,4 @@ end HarangiAndBevanProducts
 
 end CubicAcuteSets
 
+end

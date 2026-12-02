@@ -1,4 +1,8 @@
-import KissingCodesCertify.QSqrt2
+module
+
+public import KissingCodesCertify.QSqrt2
+
+@[expose] public section
 
 namespace KissingCodesCertify
 

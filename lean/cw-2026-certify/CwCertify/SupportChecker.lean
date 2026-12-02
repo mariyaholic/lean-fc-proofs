@@ -1,4 +1,8 @@
-import CwCertify.Definitions
+module
+
+public import CwCertify.Definitions
+
+@[expose] public section
 
 namespace CwCertify
 

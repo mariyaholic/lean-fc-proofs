@@ -1,4 +1,8 @@
-import Werner3CopyCertify.SharpCurve
+module
+
+public import Werner3CopyCertify.SharpCurve
+
+@[expose] public section
 
 namespace Werner3CopyCertify
 
@@ -68,3 +72,5 @@ theorem sharp_attains (a : Rat) (c : Matrix 2) (ha : 0 ≤ a) (ha2 : a ≤ 1/2)
   grind
 
 end Werner3CopyCertify
+
+end

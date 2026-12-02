@@ -1,4 +1,8 @@
-import MubPhaseCertify.TensorProduct
+module
+
+public import MubPhaseCertify.TensorProduct
+
+@[expose] public section
 
 namespace MubPhaseCertify
 

@@ -1,5 +1,9 @@
-import MubPhaseCertify.Bounds
-import MubPhaseCertify.FourierBridge
+module
+
+public import MubPhaseCertify.Bounds
+public import MubPhaseCertify.FourierBridge
+
+@[expose] public section
 
 namespace MubPhaseCertify
 

@@ -1,5 +1,9 @@
-import AmeMdsCertify.Adjugate
-import AmeMdsCertify.QuantumAME
+module
+
+public import AmeMdsCertify.Adjugate
+public import AmeMdsCertify.QuantumAME
+
+@[expose] public section
 
 namespace AmeMdsCertify
 

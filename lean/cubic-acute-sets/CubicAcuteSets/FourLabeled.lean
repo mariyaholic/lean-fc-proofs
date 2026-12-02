@@ -1,4 +1,8 @@
-import CubicAcuteSets.FourExact
+module
+
+public import CubicAcuteSets.FourExact
+
+@[expose] public section
 
 namespace CubicAcuteSets
 
@@ -48,3 +52,5 @@ theorem dimension_four_sixteen_labeled_sets :
 
 
 end CubicAcuteSets
+
+end

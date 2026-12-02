@@ -1,4 +1,8 @@
-import KissingCodesCertify.Basic
+module
+
+public import KissingCodesCertify.Basic
+
+@[expose] public section
 
 namespace KissingCodesCertify
 
@@ -6,7 +10,7 @@ namespace KissingCodesCertify
 def golayBasis (i : Nat) : BitVec 24 := (#[5711,11475,16637,36237,69398,134884,
   264551,525230,1050584,2100145,4195643,8391290] : Array (BitVec 24)).getD i 0
 
-private def encode (n : Nat) (k : BitVec 12) : BitVec 24 :=
+def encode (n : Nat) (k : BitVec 12) : BitVec 24 :=
   match n with
   | 0 => 0
   | m+1 => encode m k ^^^ (if k.getLsbD m then golayBasis m else 0)

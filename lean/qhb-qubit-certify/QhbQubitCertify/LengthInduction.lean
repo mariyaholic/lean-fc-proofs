@@ -1,5 +1,9 @@
-import QhbQubitCertify.LloydBounds
-import QhbQubitCertify.Monotonicity
+module
+
+public import QhbQubitCertify.LloydBounds
+public import QhbQubitCertify.Monotonicity
+
+@[expose] public section
 
 namespace QhbQubitCertify
 
@@ -107,3 +111,5 @@ theorem overlap_of_boundary (b n s t : Nat) (hb : 6*t ≤ b+1) (hn : b ≤ n)
   | succ k ih => exact overlap_extend (b+k) s t ht hs hst (by omega) ih
 
 end QhbQubitCertify
+
+end

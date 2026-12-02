@@ -1,5 +1,9 @@
-import QhbQubitCertify.Basic
-import Std
+module
+
+public import QhbQubitCertify.Basic
+public import Std
+
+@[expose] public section
 
 namespace QhbQubitCertify
 open Lean.Grind Std
@@ -147,3 +151,5 @@ theorem liXing_bound {n K d V : Nat} (E : WeightEnumerators R n K d)
 
 end
 end QhbQubitCertify
+
+end

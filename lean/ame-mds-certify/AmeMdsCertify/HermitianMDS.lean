@@ -1,4 +1,8 @@
-import AmeMdsCertify.Concrete
+module
+
+public import AmeMdsCertify.Concrete
+
+@[expose] public section
 
 namespace AmeMdsCertify
 
@@ -51,9 +55,7 @@ theorem weight_of_no_k_zero {F : Type} [Zero F] [DecidableEq F] {k n : Nat}
   simp only [List.length_finRange, List.countP_eq_length_filter] at hcount
   have hcomp : (List.filter (fun a : Fin n => decide (¬(decide (v a = 0) = true))) (List.finRange n)).length = hammingWeight v := by
     unfold hammingWeight
-    congr 2
-    funext a
-    by_cases hv : v a = 0 <;> simp [hv]
+    congr 1
   rw [hcomp] at hcount
   change n = zs.length + hammingWeight v at hcount
   omega

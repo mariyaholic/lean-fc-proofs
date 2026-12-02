@@ -1,4 +1,8 @@
-import Werner3CopyCertify.UniformCert
+module
+
+public import Werner3CopyCertify.UniformCert
+
+@[expose] public section
 
 namespace Werner3CopyCertify.UniformBlock216
 open UniformCert
@@ -459,3 +463,5 @@ theorem positive (x : Nat → Rat) : 0 ≤ quadratic 4 (decodeMatrix matrix) x :
   check_sound 4 matrix squares checked x
 
 end Werner3CopyCertify.UniformBlock296
+
+end

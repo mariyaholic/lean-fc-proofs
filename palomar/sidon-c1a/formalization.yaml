@@ -1,0 +1,61 @@
+version: "v0.4"
+project:
+  name: A certified step-function upper bound for the Sidon autoconvolution constant
+  authors: ["Mar Allen P. Sugui"]
+  responsible_maintainers: ["Mar Allen P. Sugui"]
+  license: "Apache-2.0"
+  description: >-
+    Lean proves that the Sidon autoconvolution constant C1a is at most
+    161356128776814592/107374188298240081 and that this rational bound is
+    strictly below the historical Together AI comparison threshold of
+    1.5028628587. It also proves C1a ≤ 1.5029. The proof certifies a
+    65,536-bin nonnegative integer-height step function and bounds its
+    continuous autoconvolution by linear interpolation between grid points.
+classification:
+  arxiv: [math.CA, math.NT]
+  msc2020: [42A85, 11B75]
+sources:
+  - type: other
+    title: Atris Labs Sidon autoconvolution construction data
+    year: 2026
+    url: https://github.com/atrislabs/records/blob/1fa857a021ddbb4064708daf336758b866f75cb4/1a-sidon-autocorrelation/construction.json
+    relationship: adapts
+    note: The Lean witness quantizes the published rational heights and establishes the exact bound for the resulting step function.
+  - type: other
+    title: "Optimization constants table, entry 1a: An autocorrelation constant related to Sidon sets"
+    url: https://teorth.github.io/optimizationproblems/constants/1a.html
+    relationship: background
+    note: Terence Tao's table gives the mathematical problem and tracks published bounds, including sharper bounds than this certificate.
+  - type: other
+    title: Together AI EinsteinArena construction data
+    year: 2026
+    url: https://github.com/togethercomputer/EinsteinArena-new-SOTA
+    relationship: background
+    note: Formal Conjectures uses 1.5028628587 as a strict comparison threshold based on the earlier Together AI construction.
+related_formalizations:
+  - id: https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/OptimizationConstants/1a.lean
+    relationship: builds-on
+    note: The Challenge copies Constant1a.C1a and supplies a concrete rational answer for the interval question.
+status:
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+  scope: >-
+    C1a is defined using nonnegative real L² functions on the real line,
+    shifts in [-1/2, 1/2], and the integral on [-1/4, 1/4]. In
+    c1a_le_certified, C1a is at most certifiedBoundReal, the displayed
+    exact rational viewed as a real number. In mem_Ico_c1a,
+    certifiedBoundReal belongs to Set.Ico C1a 1.5028628587, with C1a
+    included and the historical threshold excluded. The weaker numerical
+    bound C1a ≤ 1.5029 is c1a_upper_bound. The comparison gives upper
+    bounds from one adapted witness. Comparator permits propext,
+    Quot.sound, and Classical.choice.
+automation:
+  methods:
+    - method: manual
+      notes: Sugui designed and directed the formalization and independent exact-arithmetic verification.
+    - method: agent
+      notes: Gemini, GPT-6.2, and GPT-6.1 assisted with coding and auditing. Codex assisted with the module port and Comparator setup.
+review:
+  status: self-assessed
+  notes: The companion manuscript documents the kernel certificate and independent exact-arithmetic verification.

@@ -1,0 +1,112 @@
+version: "v0.4"
+project:
+  name: Conditional reductions for the rational three-copy Werner form
+  authors: ["Mar Allen P. Sugui"]
+  responsible_maintainers: ["Mar Allen P. Sugui"]
+  license: "Apache-2.0"
+  description: >-
+    In any local dimension at least two, the three-copy Werner form is negative
+    on some rational sum of two dyads exactly when its rational parameter
+    exceeds one half, assuming endpoint nonnegativity. With mean-cut
+    nonnegativity as a second hypothesis, Lean
+    proves the sharp lower curve on the interval from zero to one half and
+    exhibits a rank-two rational matrix attaining it at squared Frobenius norm
+    two. The extension to complex tests is outside the formalized scope.
+classification:
+  arxiv: [quant-ph]
+  msc2020: [81P40]
+sources:
+  - type: paper
+    title: "Three copies of the Werner state: the sharp curve in dimensions three and four and a bound in every dimension"
+    authors: ["Ian MacCormack", "Ning Bao"]
+    year: 2026
+    id: https://github.com/physical-superintelligence/oqp-batch-2026/blob/7049357c42a8fe85262da08fdc10d57b4d9e67a0/oqp02-three-copy-werner/paper/oqp02-three-copy-werner.pdf
+    location: Theorems 1.1 and 1.2 and the reduction to the endpoint
+    relationship: adapts
+    note: >-
+      The paper establishes the complex sharp curve and threshold in local
+      dimensions three and four. The compared Lean theorems adapt the reduction
+      to rational matrices in every local dimension at least two.
+  - type: paper
+    title: Evidence for bound entangled states with negative partial transpose
+    authors: ["David P. DiVincenzo", "Peter W. Shor", "John A. Smolin", "Barbara M. Terhal", "Ashish V. Thapliyal"]
+    year: 2000
+    id: https://doi.org/10.1103/PhysRevA.61.062312
+    relationship: background
+    note: Background on negative partial transpose and the distillability problem.
+  - type: paper
+    title: Three-copy undistillability of the boundary two-ququart Werner state
+    authors: ["Ao-Xiang Liu", "Cong-Feng Qiao"]
+    year: 2026
+    id: https://github.com/GLiuax/d4-three-copy-werner
+    relationship: background
+    note: >-
+      The manuscript uses an exact rational certificate to prove the complex
+      endpoint inequality in local dimension four, at swap coefficient minus
+      one half. The compared Lean theorems take endpoint nonnegativity as a hypothesis.
+related_formalizations:
+  - id: https://github.com/physical-superintelligence/oqp-batch-2026/blob/main/oqp02-three-copy-werner/lean/docs/PAPER_TO_LEAN.md
+    relationship: other
+    note: >-
+      The companion Lean development proves the complex endpoint inequality,
+      sharp minimum and threshold for local dimension three. This submission
+      covers conditional rational reductions in arbitrary local dimension at least two.
+  - id: https://github.com/google-deepmind/formal-conjectures/pull/8748
+    relationship: other
+    note: >-
+      Related Formal Conjectures contribution on three-copy Werner distillability.
+      The review by bocowgill concerns the scope of that contribution.
+      https://github.com/google-deepmind/formal-conjectures/pull/8748#pullrequestreview-6122288074
+status:
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [] # Additional axioms only. Standard Lean dependencies are listed per theorem.
+  scope: >-
+    Both results assume endpoint nonnegativity for rational two-dyad matrices
+    in local dimension at least two. The sharp-curve result also assumes
+    mean-cut nonnegativity. The extension to complex matrices and the
+    identification with physical distillation are outside the formalized scope.
+  main_results:
+    - declaration: Werner3CopyCertify.threshold_of_endpoint
+      comparator_config: comparator.json
+      axioms: [propext, Classical.choice, Quot.sound]
+    - declaration: Werner3CopyCertify.sharp_curve_of_endpoint_and_cuts
+      comparator_config: comparator.json
+      axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+    - method: manual
+      notes: Sugui designed and directed the formalization, Python verification, and manuscript.
+    - method: agent
+      models: [Gemini, GPT-6.2, GPT-6.1]
+      notes: >-
+        Gemini, GPT-6.2, and GPT-6.1 assisted with code, auditing, and writing.
+        OpenAI Codex assisted with the module port, comparison setup, and editorial pre-audit.
+fidelity:
+  divergences: >-
+    The rank condition is an explicit rational factorization into two dyads.
+    The threshold holds for all rational parameters under its endpoint hypothesis,
+    including values outside the physical Werner-state parameter interval.
+    Sharpness is expressed as a homogeneous bound with equality at squared norm
+    two, and the mean-cut inequality is an explicit hypothesis. These reductions
+    identify which inequalities suffice for the threshold and sharp curve in an
+    arbitrary local dimension, a question in quantum information and entanglement theory.
+review:
+  status: "self-assessed"
+  notes: >-
+    The companion paper documents kernel checks and separate exact-arithmetic
+    certificate replay. The related Formal Conjectures pull request concerns
+    a separate contribution. Novelty of the conditional reductions is unknown.
+alignment:
+  namespace: Werner3CopyCertify
+  statements:
+    - source: MacCormack and Bao, Theorem 1.2
+      lean: Werner3CopyCertify.threshold_of_endpoint
+      module: Challenge
+      status: proved
+      note: Conditional equivalence between the rational parameter threshold and a negative rational two-dyad witness.
+    - source: MacCormack and Bao, Theorem 1.1 and the reduction to the endpoint
+      lean: Werner3CopyCertify.sharp_curve_of_endpoint_and_cuts
+      module: Challenge
+      status: proved
+      note: Homogeneous lower bound and rank-two attainment under endpoint and mean-cut nonnegativity.

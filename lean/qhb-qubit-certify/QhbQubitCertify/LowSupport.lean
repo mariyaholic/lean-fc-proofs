@@ -1,4 +1,8 @@
-import Std
+module
+
+public import Std
+
+@[expose] public section
 
 namespace QhbQubitCertify
 
@@ -92,3 +96,5 @@ theorem lowSupport_partition (t s r : Nat) (hs : 2 ≤ s) (hr : 1 ≤ r)
   omega
 
 end QhbQubitCertify
+
+end

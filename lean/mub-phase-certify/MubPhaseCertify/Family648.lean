@@ -1,17 +1,21 @@
-import MubPhaseCertify.Dim648
-import MubPhaseCertify.FastFourier
+module
+
+public import MubPhaseCertify.Dim648
+public import MubPhaseCertify.FastFourier
+
+@[expose] public section
 
 namespace MubPhaseCertify.Dim648
 
-private abbrev Block := Fin 36
-private abbrev Freq := Fin 18
-private abbrev Basis := Fin 9
-private abbrev Digit := Fin 2 × Fin 3 × Fin 3
+abbrev Block := Fin 36
+abbrev Freq := Fin 18
+abbrev Basis := Fin 9
+abbrev Digit := Fin 2 × Fin 3 × Fin 3
 
-private def decode (x : Freq) : Digit :=
+def decode (x : Freq) : Digit :=
   (⟨x.val/9, by omega⟩, ⟨x.val/3%3, by omega⟩, ⟨x.val%3, by omega⟩)
 
-private def encode (x : Digit) : Freq :=
+def encode (x : Digit) : Freq :=
   ⟨9*x.1.val + 3*x.2.1.val + x.2.2.val, by omega⟩
 
 private theorem encode_inj (x y : Digit) (h : encode x = encode y) : x = y := by
@@ -19,13 +23,13 @@ private theorem encode_inj (x y : Digit) (h : encode x = encode y) : x = y := by
     exact (by decide : ∀ i : Fin 2, ∀ j k : Fin 3, decode (encode (i,j,k)) = (i,j,k)) t.1 t.2.1 t.2.2
   exact (h' x).symm.trans ((congrArg decode h).trans (h' y))
 
-private def tag (c : Block) (a : Basis) : Digit :=
+def tag (c : Block) (a : Basis) : Digit :=
   let t := entry c.val a.val
   (⟨(t/2)%2, by omega⟩, ⟨(t/4)%3, by omega⟩, ⟨(t/12)%3, by omega⟩)
 
-private def plus (x y : Digit) : Digit := (x.1+y.1, x.2.1+y.2.1, x.2.2+y.2.2)
+def plus (x y : Digit) : Digit := (x.1+y.1, x.2.1+y.2.1, x.2.2+y.2.2)
 private def minus (x y : Digit) : Digit := (x.1-y.1, x.2.1-y.2.1, x.2.2-y.2.2)
-private def shifted (c : Block) (a : Basis) (u : Freq) : Freq :=
+def shifted (c : Block) (a : Basis) (u : Freq) : Freq :=
   encode (plus (tag c a) (decode u))
 
 private theorem shift_eq (c : Block) (a b : Basis) (u v : Freq) :
@@ -43,11 +47,11 @@ private theorem shift_same (c : Block) (a : Basis) (u v : Freq) :
       plus (z,x,y) (decode i) = plus (z,x,y) (decode j) ↔ i = j) t.1 t.2.1 t.2.2
   exact ⟨fun he => (h _ _ _).mp (encode_inj _ _ he), fun he => congrArg _ he⟩
 
-private def oddBit (c : Block) (a : Basis) : Bool := entry c.val a.val % 2 == 1
-private def signedUnit (odd positive : Bool) : Cyc :=
+def oddBit (c : Block) (a : Basis) : Bool := entry c.val a.val % 2 == 1
+def signedUnit (odd positive : Bool) : Cyc :=
   if odd then (if positive then Cyc.I else -Cyc.I) else (if positive then 1 else -1)
 
-private def amp (a : Basis) (c j : Block) : Cyc := signedUnit (oddBit c a) (paleyBit c.val j.val)
+def amp (a : Basis) (c j : Block) : Cyc := signedUnit (oddBit c a) (paleyBit c.val j.val)
 
 /-- The Fourier column within each Paley block is translated by the three
 character digits of the mask. Its remaining bit selects a quarter turn. -/

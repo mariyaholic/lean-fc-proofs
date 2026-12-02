@@ -1,4 +1,8 @@
-import Werner3CopyCertify.PartialTranspose
+module
+
+public import Werner3CopyCertify.PartialTranspose
+
+@[expose] public section
 
 namespace Werner3CopyCertify
 
@@ -67,3 +71,5 @@ theorem pair_block_dimensions : 1^2 + 1^2 + 1^2 + 1^2 + 4^2 + 2^2 = (24 : Nat) :
   decide +kernel
 
 end Werner3CopyCertify
+
+end

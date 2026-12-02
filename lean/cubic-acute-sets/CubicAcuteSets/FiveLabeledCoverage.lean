@@ -1,4 +1,8 @@
-import CubicAcuteSets.FiveLabeledChunks
+module
+
+public import CubicAcuteSets.FiveLabeledChunks
+
+@[expose] public section
 
 namespace CubicAcuteSets
 
@@ -148,3 +152,5 @@ theorem all_rootedLabels_covered (xs : List Nat) (hx : xs ∈ rootedLabels5) : r
 
 
 end CubicAcuteSets
+
+end

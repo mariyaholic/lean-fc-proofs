@@ -1,5 +1,9 @@
-import QhbQubitCertify.Classification
-import QhbQubitCertify.LowSupport
+module
+
+public import QhbQubitCertify.Classification
+public import QhbQubitCertify.LowSupport
+
+@[expose] public section
 
 namespace QhbQubitCertify
 
@@ -161,3 +165,5 @@ theorem boundary_charge_terminal (t s : Nat) (ht : 2 ≤ t) (hs : s+1=2*t) :
     _ ≤ _ := Nat.mul_le_mul_right _ (Nat.mul_le_mul_left 16 (Nat.le_of_lt poly))
 
 end QhbQubitCertify
+
+end

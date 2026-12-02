@@ -4,3 +4,11 @@ defaultTargets = ["OeisA245211"]
 
 [[lean_lib]]
 name = "OeisA245211"
+
+[[lean_lib]]
+name = "Challenge"
+roots = ["Challenge"]
+
+[[lean_lib]]
+name = "Solution"
+roots = ["Solution"]

@@ -1,4 +1,8 @@
-import QhbQubitCertify.SmallCases
+module
+
+public import QhbQubitCertify.SmallCases
+
+@[expose] public section
 
 namespace QhbQubitCertify
 
@@ -58,3 +62,5 @@ theorem rains_length_refutation :
   ⟨⟨shortLPEnumerators⟩, by decide, by decide, by decide⟩
 
 end QhbQubitCertify
+
+end

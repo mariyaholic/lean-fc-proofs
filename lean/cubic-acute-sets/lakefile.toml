@@ -4,3 +4,11 @@ defaultTargets = ["CubicAcuteSets"]
 
 [[lean_lib]]
 name = "CubicAcuteSets"
+
+[[lean_lib]]
+name = "Challenge"
+roots = ["Challenge"]
+
+[[lean_lib]]
+name = "Solution"
+roots = ["Solution"]

@@ -1,6 +1,10 @@
-import CubicAcuteSets.SixRootCompletion
-import CubicAcuteSets.Isomorphism
-import CubicAcuteSets.SixRootExtraction
+module
+
+public import CubicAcuteSets.SixRootCompletion
+public import CubicAcuteSets.Isomorphism
+public import CubicAcuteSets.SixRootExtraction
+
+@[expose] public section
 
 namespace CubicAcuteSets
 
@@ -241,3 +245,5 @@ theorem exists_root6_classified_completion {S : List (Point 6)}
   simpa [hlen] using hlen'
 
 end CubicAcuteSets
+
+end

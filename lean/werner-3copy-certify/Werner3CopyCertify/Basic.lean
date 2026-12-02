@@ -1,4 +1,8 @@
-import Std
+module
+
+public import Std
+
+@[expose] public section
 
 namespace Werner3CopyCertify
 
@@ -52,3 +56,5 @@ def cutAverage {d : Nat} (c : Matrix d) : Rat :=
 def curve (a : Rat) : Rat := (1-2*a)*(1-a)*(1-a)
 
 end Werner3CopyCertify
+
+end

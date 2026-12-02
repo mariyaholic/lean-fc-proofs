@@ -1,10 +1,14 @@
-import Std
+module
+
+public import Std
+
+@[expose] public section
 
 namespace MubPhaseCertify
 
 /-- The largest power of p dividing n, for p ≥ 2 and n > 0.
 Each successful division consumes one unit of fuel. -/
-private def fullPower (p n : Nat) : Nat → Nat
+def fullPower (p n : Nat) : Nat → Nat
   | 0 => 1
   | fuel + 1 => if n % p == 0 then p * fullPower p (n / p) fuel else 1
 

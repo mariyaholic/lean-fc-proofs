@@ -1,5 +1,9 @@
-import QhbQubitCertify.Charging
-import QhbQubitCertify.LloydBounds
+module
+
+public import QhbQubitCertify.Charging
+public import QhbQubitCertify.LloydBounds
+
+@[expose] public section
 
 namespace QhbQubitCertify
 
@@ -194,3 +198,5 @@ theorem decrement_from_charging (C I L M P t : Int)
     _ = P^2*(I*L^2) := by ac_rfl
 
 end QhbQubitCertify
+
+end

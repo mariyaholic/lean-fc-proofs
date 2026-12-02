@@ -2,11 +2,13 @@
 Copyright 2026 Mar Allen P. Sugui.
 Licensed under the Apache License, Version 2.0.
 -/
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Data.Matrix.Basic
-import Mathlib.Data.ZMod.Basic
-import CwCertify
-import CwNonexistCertify
+module
+
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Data.Matrix.Basic
+public import Mathlib.Data.ZMod.Basic
+public import CwCertify
+public import CwNonexistCertify
 
 /-!
 # Mathlib Bridge for Circulant Weighing Matrices
@@ -15,6 +17,8 @@ Connects `CwCertify.ExistsProperCW` (36 existence cases) and `CwNonexistCertify.
 (119 nonexistence cases and the prime-power multiplier theorem) to the standard
 `Matrix (Fin n) (Fin n) ℤ` definition matching `FormalConjectures/Wikipedia/WeighingMatrix.lean`.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 
@@ -44,6 +48,30 @@ def ExistsCW (n k : ℕ) : Prop :=
 /-- Existence of a proper circulant weighing matrix `CW(n, k)`. -/
 def ExistsProperCW (n k : ℕ) : Prop :=
   ∃ a : Fin n → ℤ, IsCirculantWeighingMatrix n k a ∧ IsProperRow n a
+
+/-- Order, square root of the weight, and prime multiplier for the 119 cases. -/
+def certified2026 : List (ℕ × ℕ × ℕ) := [
+  (858, 19, 19), (215, 11, 11), (870, 11, 11), (419, 13, 13), (516, 13, 13), (667, 13, 13),
+  (674, 13, 13), (677, 13, 13), (688, 13, 13), (694, 13, 13), (695, 13, 13), (697, 13, 13),
+  (701, 13, 13), (703, 13, 13), (705, 13, 13), (711, 13, 13), (713, 13, 13), (716, 13, 13),
+  (719, 13, 13), (721, 13, 13), (724, 13, 13), (725, 13, 13), (727, 13, 13), (731, 13, 13),
+  (734, 13, 13), (838, 13, 13), (859, 13, 13), (861, 13, 13), (886, 13, 13), (948, 13, 13),
+  (381, 16, 2), (635, 16, 2), (657, 16, 2), (687, 17, 17), (703, 17, 17), (705, 17, 17),
+  (708, 17, 17), (716, 17, 17), (717, 17, 17), (718, 17, 17), (721, 17, 17), (727, 17, 17),
+  (737, 17, 17), (739, 17, 17), (745, 17, 17), (747, 17, 17), (752, 17, 17), (753, 17, 17),
+  (755, 17, 17), (757, 17, 17), (762, 17, 17), (764, 17, 17), (766, 17, 17), (767, 17, 17),
+  (773, 17, 17), (775, 17, 17), (777, 17, 17), (778, 17, 17), (779, 17, 17), (785, 17, 17),
+  (789, 17, 17), (804, 17, 17), (813, 17, 17), (817, 17, 17), (818, 17, 17), (824, 17, 17),
+  (825, 17, 17), (826, 17, 17), (829, 17, 17), (830, 17, 17), (836, 17, 17), (846, 17, 17),
+  (851, 17, 17), (944, 17, 17), (546, 19, 19), (599, 19, 19), (621, 19, 19), (633, 19, 19),
+  (639, 19, 19), (642, 19, 19), (649, 19, 19), (651, 19, 19), (653, 19, 19), (659, 19, 19),
+  (662, 19, 19), (663, 19, 19), (667, 19, 19), (668, 19, 19), (669, 19, 19), (670, 19, 19),
+  (681, 19, 19), (682, 19, 19), (683, 19, 19), (687, 19, 19), (698, 19, 19), (699, 19, 19),
+  (701, 19, 19), (707, 19, 19), (708, 19, 19), (709, 19, 19), (710, 19, 19), (711, 19, 19),
+  (713, 19, 19), (716, 19, 19), (721, 19, 19), (737, 19, 19), (743, 19, 19), (745, 19, 19),
+  (749, 19, 19), (751, 19, 19), (758, 19, 19), (766, 19, 19), (767, 19, 19), (831, 19, 19),
+  (844, 19, 19), (884, 19, 19), (909, 19, 19), (974, 19, 19), (999, 19, 19)
+]
 
 private lemma list_finRange_map_sum {n : ℕ} (f : Fin n → ℤ) :
     ((List.finRange n).map f).sum = ∑ i : Fin n, f i :=
@@ -124,9 +152,9 @@ theorem isCW_nonexist_of_circulant {n k : ℕ} {a : Fin n → ℤ}
     rw [hrow']
     by_cases ht : t.val = 0
     · have ht0 : t = ⟨0, hn⟩ := Fin.ext ht
-      rw [if_pos ht, ht0, Matrix.one_apply_eq, mul_one]
+      rw [ite_eq_left ht, ht0, Matrix.one_apply_eq, mul_one]
     · have ht0 : t ≠ ⟨0, hn⟩ := fun heq => ht (congrArg Fin.val heq)
-      rw [if_neg ht, Matrix.one_apply_ne ht0, mul_zero]
+      rw [ite_eq_right ht, Matrix.one_apply_ne ht0, mul_zero]
   have hwt : ((List.finRange n).filter (fun i => a i != 0)).length = k := by
     have h0 := hcorr ⟨0, hn⟩
     simp only [↓reduceIte] at h0
@@ -200,9 +228,11 @@ theorem no_cw_858_361 : ¬ ExistsCW 858 361 :=
 
 /-- All 119 nonexistence cases certified in `CwNonexistCertify.all_certified_2026`. -/
 theorem cw_2026_nonexistence_119 :
-    ∀ entry ∈ CwNonexistCertify.certified2026,
+    ∀ entry ∈ certified2026,
       ¬ ExistsCW entry.1 (entry.2.1 * entry.2.1) := by
   rintro ⟨n, s, p⟩ hmem
+  have hcases : certified2026 = CwNonexistCertify.certified2026 := by decide +kernel
+  rw [hcases] at hmem
   exact not_existsCW_of_cert (CwNonexistCertify.all_certified_2026 hmem)
 
 /-- Prime-power multiplier fixed-translate theorem for circulant weighing matrices. -/

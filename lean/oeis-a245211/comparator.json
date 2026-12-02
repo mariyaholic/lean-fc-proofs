@@ -1,0 +1,19 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "OeisA245211.fixedPoint_iff_eq_21_upto_150",
+    "OeisA245211.ne_self_of_prime_pow",
+    "OeisA245211.three_dvd_fixedPoint_iff_eq_21",
+    "OeisA245211.exact_exponent_mod_four_of_isFixedPoint",
+    "OeisA245211.fixedPoint_eq_21_of_omegaBig_le_four",
+    "OeisA245211.fixedPoint_eq_21_of_omegaBig_le_five",
+    "OeisA245211.fixedPoint_eq_21_of_omegaBig_le_six"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

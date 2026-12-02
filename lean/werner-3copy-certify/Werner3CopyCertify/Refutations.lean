@@ -1,6 +1,10 @@
-import Werner3CopyCertify.Embedding
-import Werner3CopyCertify.PartialTranspose
-import Werner3CopyCertify.SharpWitness4
+module
+
+public import Werner3CopyCertify.Embedding
+public import Werner3CopyCertify.PartialTranspose
+public import Werner3CopyCertify.SharpWitness4
+
+@[expose] public section
 
 namespace Werner3CopyCertify
 
@@ -46,3 +50,5 @@ theorem endpoint_zeros {d : Nat} (hd : 2 ≤ d) :
     decide +kernel
 
 end Werner3CopyCertify
+
+end

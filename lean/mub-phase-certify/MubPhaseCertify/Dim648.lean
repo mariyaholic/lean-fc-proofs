@@ -1,4 +1,8 @@
-import MubPhaseCertify.FourierHadamard
+module
+
+public import MubPhaseCertify.FourierHadamard
+
+@[expose] public section
 
 namespace MubPhaseCertify
 namespace Dim648

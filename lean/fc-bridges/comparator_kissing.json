@@ -1,0 +1,14 @@
+{
+  "challenge_module": "Palomar.KissingChallenge",
+  "solution_module": "Palomar.KissingSolution",
+  "theorem_names": [
+    "FcBridges.KissingBridge.kissing_11_config",
+    "FcBridges.KissingBridge.kissing_13_config"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

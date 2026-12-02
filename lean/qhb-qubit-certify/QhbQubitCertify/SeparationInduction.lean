@@ -1,6 +1,10 @@
-import QhbQubitCertify.ChargingBound
-import QhbQubitCertify.CoordinateTypes
-import QhbQubitCertify.LoadCertificates
+module
+
+public import QhbQubitCertify.ChargingBound
+public import QhbQubitCertify.CoordinateTypes
+public import QhbQubitCertify.LoadCertificates
+
+@[expose] public section
 
 namespace QhbQubitCertify
 
@@ -35,3 +39,5 @@ theorem boundary_overlap_step (t s : Nat) (ht : 2 ≤ t) (hs : 2 ≤ s) (hst : s
     _ ≤ _ := Int.mul_le_mul_of_nonneg_right prev (Int.sq_nonneg L')
 
 end QhbQubitCertify
+
+end

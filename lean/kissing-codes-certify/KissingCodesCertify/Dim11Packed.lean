@@ -1,5 +1,9 @@
-import KissingCodesCertify.Dim11
-import KissingCodesCertify.PackedGram
+module
+
+public import KissingCodesCertify.Dim11
+public import KissingCodesCertify.PackedGram
+
+@[expose] public section
 
 namespace KissingCodesCertify
 namespace Dim11Packed

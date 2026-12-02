@@ -1,4 +1,8 @@
-import SidonC1a.PackedInput
+module
+
+public import SidonC1a.PackedInput
+
+@[expose] public section
 
 namespace SidonC1a
 

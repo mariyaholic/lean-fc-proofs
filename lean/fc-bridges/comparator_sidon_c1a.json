@@ -1,0 +1,15 @@
+{
+  "challenge_module": "Palomar.SidonC1aChallenge",
+  "solution_module": "Palomar.SidonC1aSolution",
+  "theorem_names": [
+    "FcBridges.SidonC1aBridge.mem_Ico_c1a",
+    "FcBridges.SidonC1aBridge.c1a_upper_bound",
+    "FcBridges.SidonC1aBridge.c1a_le_certified"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

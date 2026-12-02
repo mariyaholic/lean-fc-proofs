@@ -1,5 +1,9 @@
-import QhbQubitCertify.Radial
-import QhbQubitCertify.BallIntersection
+module
+
+public import QhbQubitCertify.Radial
+public import QhbQubitCertify.BallIntersection
+
+@[expose] public section
 
 namespace QhbQubitCertify
 namespace Fourier
@@ -249,3 +253,5 @@ theorem separation_ratio_decrement (n s t : Nat) (hs : s ≤ n) :
 
 end Fourier
 end QhbQubitCertify
+
+end

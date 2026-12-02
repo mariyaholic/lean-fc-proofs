@@ -1,4 +1,6 @@
-import CubicAcuteSets.FastCheck
+module
+
+public import CubicAcuteSets.FastCheck
 
 /-!
 # Cubic Acute Sets: Canonical Upper-Bound Certificates (`n = 4..7`)
@@ -7,6 +9,8 @@ Implements the branch-and-bound / coloring certificate checker `checkAllRoots`
 operating over balanced `BTree` bitmasks and verifies the exact certificates for
 dimensions `4`, `5`, `6`, and `7` via kernel `decide`.
 -/
+
+@[expose] public section
 
 namespace CubicAcuteSets
 
@@ -325,3 +329,5 @@ theorem verify7 : checkAllRoots 7 6 allPts7 certs7Tree certs7Count = true := by 
 end Certificates4to7
 
 end CubicAcuteSets
+
+end

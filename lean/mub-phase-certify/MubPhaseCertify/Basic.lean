@@ -1,4 +1,8 @@
-import MubPhaseCertify.Cyclotomic
+module
+
+public import MubPhaseCertify.Cyclotomic
+
+@[expose] public section
 
 namespace MubPhaseCertify
 

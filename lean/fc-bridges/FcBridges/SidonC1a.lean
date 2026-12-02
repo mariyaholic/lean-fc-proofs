@@ -2,12 +2,14 @@
 Copyright 2026 Mar Allen P. Sugui.
 Licensed under the Apache License, Version 2.0.
 -/
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.MeasureTheory.Function.LpSpace.Basic
-import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-import SidonC1a
+module
+
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.MeasureTheory.Function.LpSpace.Basic
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+public import SidonC1a
 
 /-!
 # Mathlib Bridge for Tao's Optimization Constant 1a (Sidon Autoconvolution)
@@ -20,6 +22,8 @@ Connects the kernel-checked 65,536-bin integer witness in `SidonC1a` to the exac
 - `mem_Ico_c1a : (161356128776814592 / 107374188298240081 : ℝ) ∈ Set.Ico C1a 1.5028628587`
 - `c1a_upper_bound : C1a ≤ 1.5029`
 -/
+
+@[expose] public section
 
 open MeasureTheory Set Finset
 
@@ -94,7 +98,10 @@ private lemma stepFun_memLp (n : ℕ) (a : ℕ → ℕ) : MemLp (stepFun n a) 2 
     unfold bin
     rw [Real.volume_Ico]
     exact ENNReal.ofReal_lt_top
-  exact (memLp_indicator_const 2 measurableSet_Ico (1 : ℝ) (Or.inr (ne_of_lt hvol))).const_mul _
+  have hmeas : MeasurableSet (bin n i) := measurableSet_Ico
+  have hmem : MemLp ((bin n i).indicator fun _ => (1 : ℝ)) 2 volume :=
+    memLp_indicator_const 2 hmeas.nullMeasurableSet 1 (Or.inr (ne_of_lt hvol))
+  exact hmem.const_mul (a i : ℝ)
 
 private lemma sumUp_eq_finset_sum (a : ℕ → ℕ) (k : ℕ) :
     (SidonC1a.sumUp a k : ℝ) = ∑ i ∈ range k, (a i : ℝ) := by
@@ -236,11 +243,11 @@ private lemma tent_sum_le_one (u : ℝ) (K : ℕ) : ∑ m ∈ range K, tent (u -
     rcases hm.2 with h1 | h2
     · apply Finset.mem_union_left
       have hnn : 0 ≤ k - 1 := by omega
-      simp only [A, if_pos hnn, Finset.mem_singleton]
+      simp only [A, ite_eq_left hnn, Finset.mem_singleton]
       omega
     · apply Finset.mem_union_right
       have hnn : 0 ≤ k := by omega
-      simp only [B, if_pos hnn, Finset.mem_singleton]
+      simp only [B, ite_eq_left hnn, Finset.mem_singleton]
       omega
   have hunion : ∑ m ∈ A ∪ B, tent (u - (m : ℝ)) ≤
       (∑ m ∈ A, tent (u - (m : ℝ))) + (∑ m ∈ B, tent (u - (m : ℝ))) := by

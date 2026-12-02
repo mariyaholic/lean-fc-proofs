@@ -1,0 +1,73 @@
+name: Palomar preflight
+
+on:
+  workflow_dispatch:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  palomar-preflight:
+    name: ${{ matrix.entry.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        entry:
+          - name: cubic-acute-sets
+            request_id: preflight001
+            project_path: lean/cubic-acute-sets
+            comparator_config_path: lean/cubic-acute-sets/comparator.json
+            formalization_metadata_path: lean/cubic-acute-sets/formalization.yaml
+          - name: oeis-a245211
+            request_id: preflight002
+            project_path: lean/oeis-a245211
+            comparator_config_path: lean/oeis-a245211/comparator.json
+            formalization_metadata_path: lean/oeis-a245211/formalization.yaml
+          - name: qhb-qubit-certify
+            request_id: preflight003
+            project_path: lean/qhb-qubit-certify
+            comparator_config_path: lean/qhb-qubit-certify/comparator.json
+            formalization_metadata_path: lean/qhb-qubit-certify/formalization.yaml
+          - name: werner-3copy-certify
+            request_id: preflight004
+            project_path: lean/werner-3copy-certify
+            comparator_config_path: lean/werner-3copy-certify/comparator.json
+            formalization_metadata_path: lean/werner-3copy-certify/formalization.yaml
+          - name: sidon-c1a
+            request_id: preflight005
+            project_path: lean/fc-bridges
+            comparator_config_path: lean/fc-bridges/comparator_sidon_c1a.json
+            formalization_metadata_path: palomar/sidon-c1a/formalization.yaml
+          - name: mub-phase
+            request_id: preflight006
+            project_path: lean/fc-bridges
+            comparator_config_path: lean/fc-bridges/comparator_mub_phase.json
+            formalization_metadata_path: palomar/mub-phase/formalization.yaml
+          - name: ame-mds
+            request_id: preflight007
+            project_path: lean/fc-bridges
+            comparator_config_path: lean/fc-bridges/comparator_ame_mds.json
+            formalization_metadata_path: palomar/ame-mds/formalization.yaml
+          - name: cw-2026
+            request_id: preflight008
+            project_path: lean/fc-bridges
+            comparator_config_path: lean/fc-bridges/comparator_cw_2026.json
+            formalization_metadata_path: palomar/cw-2026/formalization.yaml
+          - name: kissing
+            request_id: preflight009
+            project_path: lean/fc-bridges
+            comparator_config_path: lean/fc-bridges/comparator_kissing.json
+            formalization_metadata_path: palomar/kissing/formalization.yaml
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@351a8fde2398f75215fc3e4ada37061d0ef4f151
+    with:
+      repository: ${{ github.repository }}
+      commit: ${{ github.sha }}
+      request_id: ${{ matrix.entry.request_id }}
+      pipeline_commit: 351a8fde2398f75215fc3e4ada37061d0ef4f151
+      mode: full
+      execution_profile: palomar-standard-v1
+      options: >-
+        ${{ format('{{"project_path":"{0}","comparator_config_path":"{1}","formalization_metadata_path":"{2}","authorization_relationship":"I am a responsible author or maintainer"}}',
+          matrix.entry.project_path, matrix.entry.comparator_config_path,
+          matrix.entry.formalization_metadata_path) }}

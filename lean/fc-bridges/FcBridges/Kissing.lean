@@ -2,17 +2,21 @@
 Copyright 2026 Mar Allen P. Sugui.
 Licensed under the Apache License, Version 2.0.
 -/
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.Real.Sqrt
-import KissingCodesCertify
+module
+
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.Real.Sqrt
+public import KissingCodesCertify
 
 /-!
-# Mathlib Bridge for Euclidean Kissing Numbers (OEIS A001116)
+# Mathlib Bridge for Euclidean Kissing Numbers (OEIS A257479)
 
 Maps the exact `ℤ[√2]` witness (`kissing_11`, 604 points in `ℝ^11`) and the exact
 diagonal-form rational witness (`rational_kissing_13`, 1,146 points in `ℝ^13`) from
 `KissingCodesCertify` into unit-sphere kissing configurations in `EuclideanSpace ℝ (Fin d)`.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 open KissingCodesCertify
@@ -115,12 +119,12 @@ private lemma dim13Scale_sq (c : Fin 13) :
     dim13Scale c ^ 2 = (dim13_weight (fun _ => (1 : ℤ)) c : ℝ) / 288 := by
   unfold dim13Scale dim13_weight
   by_cases h1 : c.val < 11
-  · rw [if_pos h1, if_pos h1, Real.sq_sqrt (by norm_num)]
+  · rw [ite_eq_left h1, ite_eq_left h1, Real.sq_sqrt (by norm_num)]
     norm_num
   · by_cases h2 : c.val = 11
-    · rw [if_neg h1, if_pos h2, if_neg h1, if_pos h2, Real.sq_sqrt (by norm_num)]
+    · rw [ite_eq_right h1, ite_eq_left h2, ite_eq_right h1, ite_eq_left h2, Real.sq_sqrt (by norm_num)]
       norm_num
-    · rw [if_neg h1, if_neg h2, if_neg h1, if_neg h2, Real.sq_sqrt (by norm_num)]
+    · rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right h1, ite_eq_right h2, Real.sq_sqrt (by norm_num)]
       norm_num
 
 /-- Certifies `K(13) ≥ 1146` in `EuclideanSpace ℝ (Fin 13)` from `KissingCodesCertify.dim13_norm` and `dim13_separated`. -/
@@ -142,10 +146,10 @@ theorem kissing_13_config : IsKissingConfig 13 1146 := by
     rw [hmul, dim13Scale_sq]
     unfold dim13_weight
     by_cases h1 : c.val < 11
-    · simp only [if_pos h1]; push_cast; ring
+    · simp only [ite_eq_left h1]; push_cast; ring
     · by_cases h2 : c.val = 11
-      · simp only [if_neg h1, if_pos h2]; push_cast; ring
-      · simp only [if_neg h1, if_neg h2]; push_cast; ring
+      · simp only [ite_eq_right h1, ite_eq_left h2]; push_cast; ring
+      · simp only [ite_eq_right h1, ite_eq_right h2]; push_cast; ring
   refine ⟨pts, ?_, ?_⟩
   · intro i
     have hsq : ‖pts i‖ ^ 2 = 1 := by

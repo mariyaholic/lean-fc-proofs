@@ -2,12 +2,14 @@
 Copyright 2026 Mar Allen P. Sugui.
 Licensed under the Apache License, Version 2.0.
 -/
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
-import Mathlib.LinearAlgebra.UnitaryGroup
-import Mathlib.Data.Complex.Basic
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import MubPhaseCertify
+module
+
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import MubPhaseCertify
 
 /-!
 # Mathlib Bridge for Open Quantum Problem 13 (Mutually Unbiased Bases)
@@ -25,6 +27,8 @@ certifying all seven lower bounds from `arXiv:2609.40311v1`:
 - `mub_dim192 : HasMUBs 192 6`
 - `mub_dim648 : HasMUBs 648 10`
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 open MubPhaseCertify
@@ -170,7 +174,7 @@ theorem hasMUBs_of_muAtLeast {d k : ℕ} (h : MuAtLeast d k) : HasMUBs d k := by
       push_cast
       exact inv_mul_cancel₀ hne
     · have hene : e u ≠ e v := fun h => huv (e.injective h)
-      simp only [if_neg hene, toComplex_zero, mul_zero, _root_.Matrix.one_apply_ne huv]
+      simp only [ite_eq_right hene, toComplex_zero, mul_zero, _root_.Matrix.one_apply_ne huv]
   let B : Fin k → UMat d := fun b => ⟨rawU b, hunitary b⟩
   refine ⟨B, ?_⟩
   intro b c hbc u v

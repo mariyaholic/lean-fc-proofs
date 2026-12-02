@@ -1,4 +1,8 @@
-import CubicAcuteSets.ExactBounds
+module
+
+public import CubicAcuteSets.ExactBounds
+
+@[expose] public section
 
 namespace CubicAcuteSets
 
@@ -311,3 +315,5 @@ theorem a384529_3_ge_2_witnesses :
   exact ⟨evenThree_isAcute, rfl, oddThree_isAcute, rfl, evenThree_not_coordEquiv_oddThree⟩
 
 end CubicAcuteSets
+
+end

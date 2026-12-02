@@ -1,5 +1,9 @@
-import SidonC1a.PackedDigits
-import SidonC1a.Convolution
+module
+
+public import SidonC1a.PackedDigits
+public import SidonC1a.Convolution
+
+@[expose] public section
 
 namespace SidonC1a
 

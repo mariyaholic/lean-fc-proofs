@@ -1,7 +1,12 @@
-import Init
+module
+
+public import Init
 
 /-! Explicit phase exponents from arXiv:2609.40311v1.  Exponents are in
     units of π/6; row and basis indices are zero-based. -/
+
+@[expose] public section
+
 namespace MubPhaseCertify
 namespace PhaseVectors
 

@@ -1,3 +1,7 @@
+module
+
+@[expose] public section
+
 namespace QhbQubitCertify
 
 /-- Pascal's triangle, including its zero entries above the diagonal. -/
@@ -52,3 +56,5 @@ theorem lloyd_at_zero (n t : Nat) : lloyd n 0 t = volume n t := by
     rw [ih, krawtchouk_at_zero, Int.natCast_add]
 
 end QhbQubitCertify
+
+end

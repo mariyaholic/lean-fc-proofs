@@ -1,5 +1,9 @@
-import AmeMdsCertify.DetBridge
-import AmeMdsCertify.QuantumAME
+module
+
+public import AmeMdsCertify.DetBridge
+public import AmeMdsCertify.QuantumAME
+
+@[expose] public section
 
 namespace AmeMdsCertify
 

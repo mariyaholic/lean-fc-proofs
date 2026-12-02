@@ -1,4 +1,8 @@
-import AmeMdsCertify.MinorMDS
+module
+
+public import AmeMdsCertify.MinorMDS
+
+@[expose] public section
 
 namespace AmeMdsCertify
 

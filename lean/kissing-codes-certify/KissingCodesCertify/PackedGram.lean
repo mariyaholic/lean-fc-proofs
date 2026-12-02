@@ -1,4 +1,8 @@
-import KissingCodesCertify.Basic
+module
+
+public import KissingCodesCertify.Basic
+
+@[expose] public section
 
 namespace KissingCodesCertify.PackedGram
 
@@ -7,7 +11,7 @@ def read (j : Nat) : List Nat → Nat
   | [] => 0
   | x :: xs => (x.testBit j).toNat + 2 * read j xs
 
-private def majority (a b c : Nat) := (a &&& b) ||| ((a ^^^ b) &&& c)
+def majority (a b c : Nat) := (a &&& b) ||| ((a ^^^ b) &&& c)
 
 private theorem digit_add (a b c j : Nat) :
     ((a ^^^ b ^^^ c).testBit j).toNat + 2 * ((majority a b c).testBit j).toNat =
@@ -15,7 +19,7 @@ private theorem digit_add (a b c j : Nat) :
   simp only [majority, Nat.testBit_or, Nat.testBit_and, Nat.testBit_xor]
   cases a.testBit j <;> cases b.testBit j <;> cases c.testBit j <;> decide
 
-private def addTail : List Nat → Nat → List Nat
+def addTail : List Nat → Nat → List Nat
   | [], c => [c]
   | x :: xs, c => (x ^^^ c) :: addTail xs (x &&& c)
 
@@ -50,7 +54,7 @@ theorem read_add (xs ys : List Nat) (c j : Nat) :
       simp only [add, read, ih]
       omega
 
-private def more (a b c : Nat) := (a ^^^ (a &&& b)) ||| (c ^^^ (c &&& (a ^^^ b)))
+def more (a b c : Nat) := (a ^^^ (a &&& b)) ||| (c ^^^ (c &&& (a ^^^ b)))
 
 private theorem more_bit (a b c j : Nat) :
     (more a b c).testBit j =
@@ -59,7 +63,7 @@ private theorem more_bit (a b c j : Nat) :
   simp only [more, Nat.testBit_or, Nat.testBit_and, Nat.testBit_xor]
   cases a.testBit j <;> cases b.testBit j <;> cases c.testBit j <;> decide
 
-private def greaterTail (xs : List Nat) (c : Nat) : Nat :=
+def greaterTail (xs : List Nat) (c : Nat) : Nat :=
   match xs with
   | [] => c
   | x :: xt => greaterTail xt (more 0 x c)
@@ -113,7 +117,7 @@ theorem value_plus (a b : Column) (j : Nat) : value (plus a b) j = value a j + v
   omega
 
 /-- Multiplication by a binary numeral via shifts of the planes. -/
-private def scaleFuel (fuel n : Nat) (x : Column) : Column :=
+def scaleFuel (fuel n : Nat) (x : Column) : Column :=
   match fuel with
   | 0 => zero
   | fuel+1 =>

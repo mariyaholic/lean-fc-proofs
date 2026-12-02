@@ -1,7 +1,11 @@
-import AmeMdsCertify.Cert12_5
-import AmeMdsCertify.Cert18_11
-import AmeMdsCertify.Cert18_13
-import AmeMdsCertify.Refutations
+module
+
+public import AmeMdsCertify.Cert12_5
+public import AmeMdsCertify.Cert18_11
+public import AmeMdsCertify.Cert18_13
+public import AmeMdsCertify.Refutations
+
+@[expose] public section
 
 namespace AmeMdsCertify
 

@@ -3,9 +3,12 @@ Copyright (c) 2026 Mar Allen P. Sugui. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mar Allen P. Sugui
 -/
-import OeisA245211.Basic
-import OeisA245211.Dominance
-import OeisA245211.Families
+
+module
+
+public import OeisA245211.Basic
+public import OeisA245211.Dominance
+public import OeisA245211.Families
 
 /-!
 # OEIS A245211: Multiplicativity, General Parity Obstruction, and Sharpened Dominance
@@ -15,6 +18,8 @@ establishes the odd prime-power parity congruence, proves the General Parity
 Obstruction Theorem for fixed points of OEIS A245211, and proves the sharpened
 dominance bound `e * tau m < p` for exact prime-power factorizations `n = p^e * m`.
 -/
+
+@[expose] public section
 
 namespace OeisA245211
 
@@ -672,3 +677,5 @@ theorem exact_prime_pow_tau_lt_prime {n p e m : Nat} (hp : IsPrime p) (he : 1 â‰
 end GeneralParityAndDominance
 
 end OeisA245211
+
+end

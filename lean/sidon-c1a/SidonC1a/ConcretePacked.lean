@@ -1,5 +1,9 @@
-import SidonC1a.ConcreteInput
-import SidonC1a.CheckedSquare
+module
+
+public import SidonC1a.ConcreteInput
+public import SidonC1a.CheckedSquare
+
+@[expose] public section
 
 namespace SidonC1a
 

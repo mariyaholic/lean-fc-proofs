@@ -1,0 +1,99 @@
+version: "v0.4"
+project:
+  name: Exact and constructive bounds for cubic acute sets in Lean
+  authors: ["Mar Allen P. Sugui"]
+  responsible_maintainers: ["Mar Allen P. Sugui"]
+  license: "Apache-2.0"
+  description: >-
+    An acute set of cube vertices has strictly acute angles at all three
+    vertices of every triangle it determines. For the maximum size a(n) of an
+    acute set in the n-dimensional unit cube (OEIS A089676), Lean certifies
+    Bevan's exact value a(8) = 10 using independently checked search
+    certificates and verifies explicit witnesses for a(16) ≥ 129 and
+    a(26) ≥ 250.
+classification:
+  arxiv: [math.MG, math.CO]
+  msc2020: [52C10, 52A37]
+sources:
+  - type: paper
+    title: Sets of Points Determining Only Acute Angles and Some Related Colouring Problems
+    authors: ["David Bevan"]
+    year: 2006
+    url: https://doi.org/10.37236/1038
+    relationship: independently-proves
+    note: Section 5 reports the exact dimension-eight value by exhaustive search.
+  - type: paper
+    title: Formal Verification and Lower-Bound Records for Cubic Acute Sets (OEIS A089676) in Lean 4
+    authors: ["Mar Allen P. Sugui"]
+    year: 2026
+    url: https://doi.org/10.5281/zenodo.24210870
+    relationship: formalizes
+    note: Part I reports the 129-vertex witness in dimension sixteen.
+  - type: paper
+    title: Exactness at Dimension 8, Harangi s=3 Compositions, and Extended Lower-Bound Records for Cubic Acute Sets (OEIS A089676) in Lean 4
+    authors: ["Mar Allen P. Sugui"]
+    year: 2026
+    url: https://github.com/mariyaholic/lean-fc-proofs/blob/40a4fb03d8a97357a12f656c7347cdfc82db5754/docs/cubic-acute-sets-ii/cubic-acute-sets-ii.pdf
+    relationship: formalizes
+    note: Part II describes the dimension-eight certificates in Section 3 and reports the 250-vertex witness in dimension twenty-six.
+  - type: other
+    title: OEIS A089676, maximum number of cube vertices determining only acute angles
+    url: https://oeis.org/A089676
+    relationship: background
+    note: >-
+      The entry identifies the extremal sequence. The November 2, 2026
+      companion table a089676_2.txt gave the comparison bounds 128 in dimension
+      sixteen and 200 in dimension twenty-six, as documented in Part II.
+  - type: paper
+    title: Acute sets in Euclidean spaces
+    authors: ["Viktor Harangi"]
+    year: 2011
+    url: https://doi.org/10.1137/100808095
+    relationship: background
+    note: Gives general constructions and a lower-bound table for cubic acute sets.
+related_formalizations:
+  - id: https://github.com/mariyaholic/lean-fc-proofs/tree/40a4fb03d8a97357a12f656c7347cdfc82db5754/lean/cubic-acute-sets
+    relationship: adapts
+    note: The submission ports this Lean development to the module system and checks the three stated results with Comparator.
+  - id: https://github.com/google-deepmind/formal-conjectures/pull/8120
+    relationship: other
+    note: >-
+      This proposed Formal Conjectures entry uses a Boolean subset formulation.
+      It proves initial values and links to the three proofs in this project.
+status:
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+  scope: >-
+    The comparison covers acute subsets of the Boolean cube. It proves
+    optimality in dimension eight and existence at the displayed sizes in
+    dimensions sixteen and twenty-six, where the maxima are outside the
+    submitted scope. Comparator permits propext, Quot.sound and
+    Classical.choice. The project is licensed under Apache-2.0.
+  notes: >-
+    The exact value gives a kernel-checkable instance of a discrete-geometry
+    extremal problem previously settled by exhaustive search. The two
+    witnesses improve the cited table and give explicit constructions for
+    researchers studying acute sets and binary separating systems. In the
+    binary formulation, for any one of three vertices there is a coordinate
+    that separates it from both of the others. Priority for the two witness
+    sizes beyond the cited publications is unknown.
+automation:
+  methods:
+    - method: manual
+      notes: Sugui designed the formalization architecture and the solver methods.
+    - method: agent
+      notes: >-
+        Gemini assisted with Lean proof development and the search software.
+        Claude assisted with manuscript revision. OpenAI Codex assisted with
+        the module port and comparison setup. The cited papers give the
+        production accounts for the underlying proofs.
+review:
+  status: "self-assessed"
+  reviewers: ["bocowgill"]
+  notes: >-
+    The project documents kernel checks and independent witness replay.
+    In the related Formal Conjectures pull request, bocowgill independently
+    checked the two witnesses against the Boolean predicate and checked the
+    statement of the pinned dimension-eight theorem.
+    https://github.com/google-deepmind/formal-conjectures/pull/8120#pullrequestreview-6028558445

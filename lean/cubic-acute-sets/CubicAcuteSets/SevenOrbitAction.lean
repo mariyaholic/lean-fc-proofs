@@ -1,4 +1,8 @@
-import CubicAcuteSets.SevenOrbitSort
+module
+
+public import CubicAcuteSets.SevenOrbitSort
+
+@[expose] public section
 
 namespace CubicAcuteSets
 
@@ -219,3 +223,5 @@ theorem orbitDirectCode7_eq_maskPerm
       simpa using hright
 
 end CubicAcuteSets
+
+end

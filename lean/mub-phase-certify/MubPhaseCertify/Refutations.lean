@@ -1,5 +1,9 @@
-import MubPhaseCertify.Basic
-import MubPhaseCertify.Fourier
+module
+
+public import MubPhaseCertify.Basic
+public import MubPhaseCertify.Fourier
+
+@[expose] public section
 
 namespace MubPhaseCertify
 

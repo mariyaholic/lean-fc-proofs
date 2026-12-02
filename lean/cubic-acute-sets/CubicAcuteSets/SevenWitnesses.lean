@@ -1,4 +1,8 @@
-import CubicAcuteSets.FiveWitnesses
+module
+
+public import CubicAcuteSets.FiveWitnesses
+
+@[expose] public section
 
 namespace CubicAcuteSets
 
@@ -103,3 +107,5 @@ theorem a384529_7_ge_64_witnesses :
   · exact sevenWitness_inequivalent
 
 end CubicAcuteSets
+
+end

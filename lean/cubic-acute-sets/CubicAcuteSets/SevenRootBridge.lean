@@ -1,5 +1,9 @@
-import CubicAcuteSets.SevenRootCompletion
-import CubicAcuteSets.Isomorphism
+module
+
+public import CubicAcuteSets.SevenRootCompletion
+public import CubicAcuteSets.Isomorphism
+
+@[expose] public section
 
 namespace CubicAcuteSets
 
@@ -113,3 +117,5 @@ theorem exists_root7Params_normalized
     hz', ha', hb', hc', hpred, hcompat⟩
 
 end CubicAcuteSets
+
+end

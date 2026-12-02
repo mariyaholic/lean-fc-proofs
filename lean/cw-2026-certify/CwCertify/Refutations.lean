@@ -1,4 +1,8 @@
-import CwCertify.FastChecker
+module
+
+public import CwCertify.FastChecker
+
+@[expose] public section
 
 namespace CwCertify
 

@@ -1,5 +1,9 @@
-import Werner3CopyCertify.Dyad
-import Werner3CopyCertify.UniformCert
+module
+
+public import Werner3CopyCertify.Dyad
+public import Werner3CopyCertify.UniformCert
+
+@[expose] public section
 
 namespace Werner3CopyCertify
 
@@ -91,3 +95,5 @@ theorem rankTwo_nonnegative_of_frame_certificates {d : Nat} (a : Rat)
     (certificates u v x y)
 
 end Werner3CopyCertify
+
+end

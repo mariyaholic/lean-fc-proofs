@@ -1,5 +1,9 @@
-import MubPhaseCertify.Cyclotomic
-import MubPhaseCertify.PhaseVectors
+module
+
+public import MubPhaseCertify.Cyclotomic
+public import MubPhaseCertify.PhaseVectors
+
+@[expose] public section
 
 namespace MubPhaseCertify
 

@@ -1,33 +1,37 @@
-import Werner3CopyCertify.Basic
-import Werner3CopyCertify.Brauer
-import Werner3CopyCertify.CutBound
-import Werner3CopyCertify.Descent
-import Werner3CopyCertify.Dyad
-import Werner3CopyCertify.Embedding
-import Werner3CopyCertify.EndpointFamilies
-import Werner3CopyCertify.FiniteSums
-import Werner3CopyCertify.FrameDeterminant
-import Werner3CopyCertify.KForm
-import Werner3CopyCertify.Minimizers
-import Werner3CopyCertify.OneSite
-import Werner3CopyCertify.PartialTranspose
-import Werner3CopyCertify.Refutations
-import Werner3CopyCertify.SharpCurve
-import Werner3CopyCertify.SharpWitness3
-import Werner3CopyCertify.SharpWitness4
-import Werner3CopyCertify.UniformAlgebra
-import Werner3CopyCertify.UniformBlock005
-import Werner3CopyCertify.UniformBlocks
-import Werner3CopyCertify.UniformCert
-import Werner3CopyCertify.UniformCoefficients
-import Werner3CopyCertify.UniformEightBlock00
-import Werner3CopyCertify.UniformEightBlock01
-import Werner3CopyCertify.UniformMediumBlock00
-import Werner3CopyCertify.UniformMediumBlock01
-import Werner3CopyCertify.UniformMediumBlock02
-import Werner3CopyCertify.UniformMediumBlock03
-import Werner3CopyCertify.UniformSmallBlock00
-import Werner3CopyCertify.UniformSmallBlock01
+module
+
+public import Werner3CopyCertify.Basic
+public import Werner3CopyCertify.Brauer
+public import Werner3CopyCertify.CutBound
+public import Werner3CopyCertify.Descent
+public import Werner3CopyCertify.Dyad
+public import Werner3CopyCertify.Embedding
+public import Werner3CopyCertify.EndpointFamilies
+public import Werner3CopyCertify.FiniteSums
+public import Werner3CopyCertify.FrameDeterminant
+public import Werner3CopyCertify.KForm
+public import Werner3CopyCertify.Minimizers
+public import Werner3CopyCertify.OneSite
+public import Werner3CopyCertify.PartialTranspose
+public import Werner3CopyCertify.Refutations
+public import Werner3CopyCertify.SharpCurve
+public import Werner3CopyCertify.SharpWitness3
+public import Werner3CopyCertify.SharpWitness4
+public import Werner3CopyCertify.UniformAlgebra
+public import Werner3CopyCertify.UniformBlock005
+public import Werner3CopyCertify.UniformBlocks
+public import Werner3CopyCertify.UniformCert
+public import Werner3CopyCertify.UniformCoefficients
+public import Werner3CopyCertify.UniformEightBlock00
+public import Werner3CopyCertify.UniformEightBlock01
+public import Werner3CopyCertify.UniformMediumBlock00
+public import Werner3CopyCertify.UniformMediumBlock01
+public import Werner3CopyCertify.UniformMediumBlock02
+public import Werner3CopyCertify.UniformMediumBlock03
+public import Werner3CopyCertify.UniformSmallBlock00
+public import Werner3CopyCertify.UniformSmallBlock01
+
+@[expose] public section
 
 namespace Werner3CopyCertify
 
@@ -104,3 +108,5 @@ theorem e1_window_of_frames {d : Nat} (hd : 3 ≤ d)
   ⟨uniformWindow_npt hd (by grind only), uniform_nondistillable_of_frames hd diagonal frames (by grind only)⟩
 
 end Werner3CopyCertify
+
+end

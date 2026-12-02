@@ -1,4 +1,8 @@
-import CwNonexistCertify.Orbits
+module
+
+public import CwNonexistCertify.Orbits
+
+@[expose] public section
 
 namespace CwNonexistCertify
 

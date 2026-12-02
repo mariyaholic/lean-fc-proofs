@@ -1,0 +1,60 @@
+version: "v0.4"
+project:
+  name: Four absolutely maximally entangled pure states from MDS tableaux
+  authors: ["Mar Allen P. Sugui"]
+  responsible_maintainers: ["Mar Allen P. Sugui"]
+  license: "Apache-2.0"
+  description: >-
+    Lean constructs a normalized Weyl–Heisenberg stabilizer state from each
+    certified Pauli tableau and proves that every reduction to half of the
+    parties, rounded down, is maximally mixed. The cases are AME(17,11),
+    AME(18,11), AME(17,13), and AME(18,13), where the first argument counts
+    parties and the second is the local dimension.
+classification:
+  arxiv: [quant-ph, cs.IT]
+  msc2020: [81P40, 94B65]
+sources:
+  - type: paper
+    title: Symmetry-guided constructions of absolutely maximally entangled states in five open cases
+    authors: ["Samuel Bevins", "Yunus Bidav"]
+    year: 2026
+    url: https://arxiv.org/abs/2608.05781v2
+    relationship: formalizes
+    note: >-
+      Theorem 2 supplies the length-18 Hermitian self-dual MDS codes at
+      local dimensions 11 and 13. The two 17-party tableaux encode the
+      one-party projections corresponding to Eq. (4). The same paper also
+      proves AME(12,5).
+  - type: other
+    title: Open Quantum Problem 35, existence of absolutely maximally entangled pure states
+    url: https://oqp.iqoqi.oeaw.ac.at/existence-of-absolutely-maximally-entangled-pure-states
+    relationship: background
+  - type: paper
+    title: Absolutely Maximally Entangled States for Odd Prime Power Local Dimension
+    authors: ["Mykhailo Hontarenko", "Karol Życzkowski"]
+    year: 2026
+    url: https://arxiv.org/abs/2609.11796v2
+    relationship: background
+    note: The later result for up to twice the odd prime-power local dimension also implies the four existence claims, using different constructions.
+related_formalizations:
+  - id: https://github.com/zblore/fc-ame-12-5
+    relationship: other
+    note: This separate Lean development formalizes the AME(12,5) case using a graph-state criterion.
+status:
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+  scope: >-
+    The bridge compares the four state-vector existence statements in local
+    dimensions 11 and 13. AME(12,5) is covered separately in the literature
+    and is outside this bridge's scope. Comparator permits propext, Quot.sound,
+    and Classical.choice.
+automation:
+  methods:
+    - method: manual
+      notes: Sugui designed and directed the formalization and certificate verification.
+    - method: agent
+      notes: Gemini, GPT-6.2, and GPT-6.1 assisted with coding and auditing. Codex assisted with the module port and Comparator setup.
+review:
+  status: self-assessed
+  notes: The companion manuscript documents the kernel checks and an independent check against the pinned source tableaux.

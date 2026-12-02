@@ -1,5 +1,9 @@
-import QhbQubitCertify.Classification
-import QhbQubitCertify.LoadBounds
+module
+
+public import QhbQubitCertify.Classification
+public import QhbQubitCertify.LoadBounds
+
+@[expose] public section
 
 namespace QhbQubitCertify
 
@@ -157,3 +161,5 @@ theorem overlap_row_load (n s t c N p e k a g : Nat)
     _ = _ := by dsimp [D]; ac_rfl
 
 end QhbQubitCertify
+
+end

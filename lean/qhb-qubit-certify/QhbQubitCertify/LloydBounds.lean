@@ -1,5 +1,9 @@
-import QhbQubitCertify.Radial
-import Std
+module
+
+public import QhbQubitCertify.Radial
+public import Std
+
+@[expose] public section
 
 namespace QhbQubitCertify
 theorem recurrence_step (j a b p r q : Int) (hj : 0 < j) (hb : 0 ≤ b) (hr : 0 ≤ r)
@@ -157,3 +161,5 @@ theorem kraw_upper_ratio (n s t : Nat) (hs : s ≤ n) (ht : t ≤ n)
     grind only
 
 end QhbQubitCertify
+
+end

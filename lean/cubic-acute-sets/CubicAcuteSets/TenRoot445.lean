@@ -1,6 +1,13 @@
-import CubicAcuteSets.ExactCerts
+module
+
+public import CubicAcuteSets.ExactCerts
+
+@[expose] public section
+
 namespace CubicAcuteSets
 /-- Certificate SHA-256: 4a4b87278a249bef9a37a5c535bd8843f813dcba1a0bb881ebfc94a413793faf. -/
 theorem n10_root_445_checked : checkRootFast 10 14 5 1 4 0 2 2 1 (allMaskTree 10 0) (.P 64 (.C [425645901957032279714037760, 2033413228596342856831991808, 188894663327857221574656, 8518631424, 307544117196885647933440, 7427640235712281649394753535, 7728176960567771136, 16320498565219706323599360, 3984496719921263149056])) = true := by decide +kernel
 #print axioms n10_root_445_checked
 end CubicAcuteSets
+
+end

@@ -1,11 +1,15 @@
-import MubPhaseCertify.FourierFamily
+module
+
+public import MubPhaseCertify.FourierFamily
+
+@[expose] public section
 
 namespace MubPhaseCertify
 
 instance : Inhabited Cyc := ⟨0⟩
 
 /-- Multiplication by the most common radix twiddles only needs signs and additions. -/
-private def twiddle (x : Cyc) (t : Int) : Cyc :=
+def twiddle (x : Cyc) (t : Int) : Cyc :=
   match t % 12 with
   | 0 => x
   | 6 => -x
@@ -159,16 +163,16 @@ theorem gram_of_transform (fs : List Nat) (hr : radixRows fs = List.range (volum
 /-- Each word stores a whole FFT stage, in row order. Four signed ten-bit
 digits per entry suffice for these certificates. Every decoded entry is
 checked against its inputs, including the first and last stages. -/
-private def lane (w : Nat) (j : Nat) : Cyc :=
+def lane (w : Nat) (j : Nat) : Cyc :=
   let x := w >>> (40*j)
   let digit (s : Nat) := (((x >>> s) % 1024 : Nat) : Int) - 512
   ⟨digit 0, digit 10, digit 20, digit 30⟩
 
-private def butterfly (n m : Nat) (read : Nat → Cyc) (k : Nat) : Cyc :=
+def butterfly (n m : Nat) (read : Nat → Cyc) (k : Nat) : Cyc :=
   csum (List.finRange n) fun i =>
     twiddle (read (m*i.val + k%m)) (↑(12/n) * (i.val : Int) * ↑((k/m)%n))
 
-private def checkStages (d : Nat) (input : Nat → Cyc) : List Nat → List Nat → Bool
+def checkStages (d : Nat) (input : Nat → Cyc) : List Nat → List Nat → Bool
   | [], [w] => (List.range d).all fun r => lane w r == input r
   | n::ns, w::v::rest =>
     checkStages d input ns (v::rest) &&
@@ -301,7 +305,7 @@ private theorem pack_sum {α : Type} (n : Nat) (xs : List α) (f : α → Nat �
   | nil => exact hz n
   | cons x xs ih => simp only [csum_cons, hadd, ih]
 
-private def place (n : Nat) := Cyc.ofInt (1024 ^ n)
+def place (n : Nat) := Cyc.ofInt (1024 ^ n)
 
 private theorem pack_append (m n : Nat) (f : Nat → Cyc) :
     packCoeffs (m+n) f = packCoeffs m f + packCoeffs n (fun k => f (m+k)) * place m := by
@@ -313,7 +317,7 @@ private theorem pack_append (m n : Nat) (f : Nat → Cyc) :
 
 /-- The radix transform evaluated at 1024. A shift by one child block is
 multiplication by 1024 raised to the number of frequencies in that block. -/
-private def packBlocks (m : Nat) : Nat → (Nat → Cyc) → Cyc
+def packBlocks (m : Nat) : Nat → (Nat → Cyc) → Cyc
   | 0, _ => 0
   | q+1, f => packBlocks m q f + f q * place (m*q)
 
@@ -375,7 +379,7 @@ private theorem packedRadix_eq (fs : List Nat) (f : Nat → Cyc) :
     exact aux n (Nat.le_refl _)
 
 
-private def rowFactor (m n i : Nat) : Cyc :=
+def rowFactor (m n i : Nat) : Cyc :=
   packBlocks m n (fun q => root12 (↑(12/n) * (i : Int) * ↑q))
 
 private theorem packBlocks_sum {α : Type} (m n : Nat) (xs : List α) (f : α → Nat → Cyc) :
@@ -409,7 +413,7 @@ inductive FourierTrace where
   | node (value : Cyc) (children : Array FourierTrace)
   deriving Inhabited
 
-private def FourierTrace.value : FourierTrace → Cyc
+def FourierTrace.value : FourierTrace → Cyc
   | .leaf v | .node v _ => v
 
 def makeFourierTrace (f : Nat → Cyc) : List Nat → Nat → FourierTrace
@@ -419,7 +423,7 @@ def makeFourierTrace (f : Nat → Cyc) : List Nat → Nat → FourierTrace
     let value := csum (List.finRange n) fun i => children[i.val]!.value * rowFactor (volume ns) n i.val
     .node value children
 
-private def checkNode (f : Nat → Cyc) : List Nat → Nat → FourierTrace → Bool
+def checkNode (f : Nat → Cyc) : List Nat → Nat → FourierTrace → Bool
   | [], start, .leaf v => v == f start
   | n::ns, start, .node v children =>
     (List.finRange n).all (fun i => checkNode f ns (start + volume ns*i.val) children[i.val]!) &&
@@ -470,10 +474,10 @@ private theorem spectrum_small (d : Nat) (fs : List Nat) (p : Nat → Nat → In
   rw [spectrum, fold_sum, Cyc.zero_add]
   simpa only [List.length_range] using h (List.range d) (fun r => p b r - p a r + character fs r k)
 
-private def low (x : Int) := (x+512)%1024-512
-private def high (x : Int) := (x+512)/1024
-private def firstCoeff (x : Cyc) : Cyc := ⟨low x.a, low x.b, low x.c, low x.d⟩
-private def restCoeffs (x : Cyc) : Cyc := ⟨high x.a, high x.b, high x.c, high x.d⟩
+def low (x : Int) := (x+512)%1024-512
+def high (x : Int) := (x+512)/1024
+def firstCoeff (x : Cyc) : Cyc := ⟨low x.a, low x.b, low x.c, low x.d⟩
+def restCoeffs (x : Cyc) : Cyc := ⟨high x.a, high x.b, high x.c, high x.d⟩
 
 private theorem unpack_coeffs (x y : Cyc) (hx : Small 511 x) :
     firstCoeff (x+y*Cyc.ofInt 1024) = x ∧ restCoeffs (x+y*Cyc.ofInt 1024) = y := by

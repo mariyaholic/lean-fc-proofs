@@ -1,4 +1,8 @@
-import QhbQubitCertify.PolyCert
+module
+
+public import QhbQubitCertify.PolyCert
+
+@[expose] public section
 
 namespace QhbQubitCertify
 
@@ -22,3 +26,5 @@ theorem p3_identity (x y : Nat) :
   grind
 
 end QhbQubitCertify
+
+end

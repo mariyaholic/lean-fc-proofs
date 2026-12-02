@@ -1,0 +1,15 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "CubicAcuteSets.exact_a_8",
+    "CubicAcuteSets.hasAcuteSet_16_129",
+    "CubicAcuteSets.hasAcuteSet_26_250"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

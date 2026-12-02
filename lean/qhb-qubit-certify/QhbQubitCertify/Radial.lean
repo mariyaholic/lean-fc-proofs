@@ -1,4 +1,8 @@
-import QhbQubitCertify.Fourier
+module
+
+public import QhbQubitCertify.Fourier
+
+@[expose] public section
 
 namespace QhbQubitCertify
 namespace Fourier
@@ -182,3 +186,5 @@ theorem liXing_intersection (n t : Nat) (w : Word n) :
 
 end Fourier
 end QhbQubitCertify
+
+end

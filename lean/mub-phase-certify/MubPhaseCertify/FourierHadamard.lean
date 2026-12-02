@@ -1,4 +1,8 @@
-import MubPhaseCertify.Fourier
+module
+
+public import MubPhaseCertify.Fourier
+
+@[expose] public section
 
 namespace MubPhaseCertify
 namespace FourierHadamard

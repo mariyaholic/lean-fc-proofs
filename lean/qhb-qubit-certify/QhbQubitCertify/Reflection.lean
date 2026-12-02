@@ -1,4 +1,9 @@
-import Std
+module
+
+public import Std
+
+@[expose] public section
+
 namespace QhbQubitCertify
 
 def padd (add : α → α → α) : List α → List α → List α
@@ -79,3 +84,5 @@ theorem beval_pow (x y : Nat) (p : BPoly) (n : Nat) : beval x y (bpow p n) = bev
   | succ n ih => simp [bpow, beval_mul, ih, Nat.pow_succ, Nat.mul_comm]
 
 end QhbQubitCertify
+
+end

@@ -1,5 +1,9 @@
-import QhbQubitCertify.Certificates
-import QhbQubitCertify.ReflectCerts
+module
+
+public import QhbQubitCertify.Certificates
+public import QhbQubitCertify.ReflectCerts
+
+@[expose] public section
 
 namespace QhbQubitCertify
 namespace Load
@@ -111,3 +115,5 @@ theorem endpoint_certificate (t s r : Nat) (hs : 7 ≤ s) (hr : 3 ≤ r) (ht : s
 
 end Load
 end QhbQubitCertify
+
+end

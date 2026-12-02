@@ -1,4 +1,8 @@
-import Werner3CopyCertify.Minimizers
+module
+
+public import Werner3CopyCertify.Minimizers
+
+@[expose] public section
 
 namespace Werner3CopyCertify
 
@@ -57,3 +61,5 @@ theorem rank_two_nonneg_refuted4 (a : Rat) (ha : 1/2 < a) :
   exact (Rat.not_le.mpr hneg) hpos
 
 end Werner3CopyCertify
+
+end

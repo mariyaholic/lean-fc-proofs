@@ -1,4 +1,8 @@
-import QhbQubitCertify.ShortLength
+module
+
+public import QhbQubitCertify.ShortLength
+
+@[expose] public section
 
 namespace QhbQubitCertify
 open Lean.Grind
@@ -26,3 +30,5 @@ theorem shortLP_has_no_shadow_extension :
   omega
 
 end QhbQubitCertify
+
+end

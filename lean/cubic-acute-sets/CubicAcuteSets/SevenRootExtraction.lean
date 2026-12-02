@@ -1,5 +1,9 @@
-import CubicAcuteSets.SevenRootCompletion
-import CubicAcuteSets.SevenRootBridge
+module
+
+public import CubicAcuteSets.SevenRootCompletion
+public import CubicAcuteSets.SevenRootBridge
+
+@[expose] public section
 
 namespace CubicAcuteSets
 
@@ -333,3 +337,5 @@ theorem exists_root7_classified_completion {S : List (Point 7)}
     hChosenInPairwise, hChosenMaskAcute, hExpected, hpointPerm⟩
 
 end CubicAcuteSets
+
+end

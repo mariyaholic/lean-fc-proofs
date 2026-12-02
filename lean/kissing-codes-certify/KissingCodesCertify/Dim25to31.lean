@@ -1,6 +1,10 @@
-import KissingCodesCertify.LeechAssembly
-import KissingCodesCertify.LeechPartitionD5
-import KissingCodesCertify.LeechPartitionE7
+module
+
+public import KissingCodesCertify.LeechAssembly
+public import KissingCodesCertify.LeechPartitionD5
+public import KissingCodesCertify.LeechPartitionE7
+
+@[expose] public section
 
 namespace KissingCodesCertify
 

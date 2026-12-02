@@ -1,5 +1,9 @@
-import CubicAcuteSets.SevenWitnesses
-import CubicAcuteSets.Isomorphism
+module
+
+public import CubicAcuteSets.SevenWitnesses
+public import CubicAcuteSets.Isomorphism
+
+@[expose] public section
 
 namespace CubicAcuteSets
 
@@ -49,3 +53,5 @@ theorem sevenCoord_mask_perm_sound (π : CoordPerm 7)
   exact hp
 
 end CubicAcuteSets
+
+end

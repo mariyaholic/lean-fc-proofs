@@ -1,4 +1,8 @@
-import Werner3CopyCertify.Basic
+module
+
+public import Werner3CopyCertify.Basic
+
+@[expose] public section
 
 namespace Werner3CopyCertify
 
@@ -110,3 +114,5 @@ theorem sum_cauchy {ι : Type} (S : (ι → Rat) → Rat)
   exact discriminant_nonpos U V T pU quad
 
 end Werner3CopyCertify
+
+end

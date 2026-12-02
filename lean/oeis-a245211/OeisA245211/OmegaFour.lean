@@ -3,10 +3,13 @@ Copyright (c) 2026 Mar Allen P. Sugui. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mar Allen P. Sugui
 -/
-import OeisA245211.Basic
-import OeisA245211.Dominance
-import OeisA245211.Families
-import OeisA245211.Parity
+
+module
+
+public import OeisA245211.Basic
+public import OeisA245211.Dominance
+public import OeisA245211.Families
+public import OeisA245211.Parity
 
 /-!
 # OEIS A245211: Complete Classification of $\Omega(n) \le 4$ and Partial $\Omega(n) = 5$ Exclusions
@@ -19,6 +22,8 @@ $\Omega(n) = 5$ (all non-squarefree families `p^5`, `p^4 q`, `p^3 q^2`, `p^3 q r
 fixed point `p q r s t`).
 -/
 
+@[expose] public section
+
 namespace OeisA245211
 
 /-! ## Prime-Factor Multiplicity Function `omegaBig` ($\Omega(n)$) -/
@@ -26,9 +31,8 @@ namespace OeisA245211
 section OmegaBig
 
 /-- Smallest divisor helper searching downwards from `n - 1` to `n - k`. -/
-def leastFactorAux (n : Nat) : Nat → Nat
-  | 0 => n
-  | k + 1 =>
+def leastFactorAux (n k : Nat) : Nat :=
+  Nat.casesOn k n fun k =>
     let d := n - (k + 1)
     if 2 ≤ d ∧ d ∣ n then d else leastFactorAux n k
 
@@ -96,6 +100,18 @@ theorem minFac_le_of_dvd {n d : Nat} (hd2 : 2 ≤ d) (hdvd : d ∣ n) (hn : 2 �
     · exfalso; exact hspec.2.2 d hd2 hlt hdvd
     · omega
 
+theorem two_le_leastFactorAux (n : Nat) (hn : 2 ≤ n) (k : Nat) : 2 ≤ leastFactorAux n k :=
+  Nat.recOn k hn fun k ih =>
+    if h : 2 ≤ n - (k + 1) ∧ (n - (k + 1)) ∣ n then
+      Eq.mpr (congrArg (2 ≤ ·) (ite_eq_left h)) h.1
+    else
+      Eq.mpr (congrArg (2 ≤ ·) (ite_eq_right h)) ih
+
+theorem two_le_minFac (n : Nat) : 2 ≤ minFac (n + 2) :=
+  Eq.mpr
+    (congrArg (2 ≤ ·) (ite_eq_right (Nat.not_le_of_lt (Nat.succ_lt_succ (Nat.zero_lt_succ n)))))
+    (two_le_leastFactorAux (n + 2) (Nat.le_add_left 2 n) (n + 2 - 2))
+
 /-- Total prime factor count with multiplicity $\Omega(n)$ (OEIS A001222), defined by
     well-founded division by `minFac n`. -/
 def omegaBig : Nat → Nat
@@ -106,8 +122,7 @@ def omegaBig : Nat → Nat
     1 + omegaBig ((n + 2) / p)
 termination_by n => n
 decreasing_by
-  have hp_ge2 : 2 ≤ minFac (n + 2) := (minFac_isPrime (by omega)).1
-  exact Nat.div_lt_self (by omega) hp_ge2
+  exact Nat.div_lt_self (Nat.zero_lt_succ (n + 1)) (two_le_minFac n)
 
 @[simp]
 theorem omegaBig_zero : omegaBig 0 = 0 := by simp [omegaBig]
@@ -1511,3 +1526,5 @@ theorem omegaFive_must_be_squarefree_ge_17 {n : Nat}
 end OmegaFiveExclusions
 
 end OeisA245211
+
+end

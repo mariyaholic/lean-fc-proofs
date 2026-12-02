@@ -1,4 +1,8 @@
-import CubicAcuteSets.Isomorphism
+module
+
+public import CubicAcuteSets.Isomorphism
+
+@[expose] public section
 
 namespace CubicAcuteSets
 
@@ -52,3 +56,5 @@ theorem a384529_4_ge_5_witnesses :
     exact fourWitness_inequivalent i j hi hj hne
 
 end CubicAcuteSets
+
+end

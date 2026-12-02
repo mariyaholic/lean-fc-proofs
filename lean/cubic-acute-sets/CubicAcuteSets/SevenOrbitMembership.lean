@@ -1,4 +1,8 @@
-import CubicAcuteSets.SevenOrbitBridge
+module
+
+public import CubicAcuteSets.SevenOrbitBridge
+
+@[expose] public section
 
 namespace CubicAcuteSets
 
@@ -155,3 +159,5 @@ theorem orbitPerms_contains_coordTuple (π : CoordPerm 7) :
     ((List.finRange 7).map π.toFun) (List.nodup_finRange 7) (by rfl) htuplePerm
 
 end CubicAcuteSets
+
+end

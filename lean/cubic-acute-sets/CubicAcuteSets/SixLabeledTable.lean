@@ -1,4 +1,8 @@
-import CubicAcuteSets.SixWitnesses
+module
+
+public import CubicAcuteSets.SixWitnesses
+
+@[expose] public section
 
 namespace CubicAcuteSets
 
@@ -349,3 +353,5 @@ theorem sixLabeledChunks_checked :
     sixLabeledChunks.all (fun chunk => chunk.all sixLabeledMaskSetOK) = true := by decide
 
 end CubicAcuteSets
+
+end

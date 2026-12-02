@@ -1,5 +1,9 @@
-import Werner3CopyCertify.Dyad
-import Werner3CopyCertify.EndpointFamilies
+module
+
+public import Werner3CopyCertify.Dyad
+public import Werner3CopyCertify.EndpointFamilies
+
+@[expose] public section
 
 namespace Werner3CopyCertify
 
@@ -203,3 +207,5 @@ theorem embed_minor {n d : Nat} (hd : n ≤ d) {c : Matrix n} (h : HasRankTwoMin
   exact ⟨liftIndex hd i, liftIndex hd j, liftIndex hd k, liftIndex hd l, by simpa only [embed_at] using hm⟩
 
 end Werner3CopyCertify
+
+end

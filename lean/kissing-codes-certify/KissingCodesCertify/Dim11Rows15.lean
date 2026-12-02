@@ -1,4 +1,9 @@
-import KissingCodesCertify.Dim11Packed
+module
+
+public import KissingCodesCertify.Dim11Packed
+
+@[expose] public section
+
 namespace KissingCodesCertify.Dim11Packed
 
 theorem rows15 : ∀ i : Fin 20, checkRow ⟨300 + i.val, by omega⟩ := by

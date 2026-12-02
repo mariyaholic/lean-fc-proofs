@@ -1,5 +1,9 @@
-import CubicAcuteSets.SevenOrbitAction
-import CubicAcuteSets.SevenOrbitCompute
+module
+
+public import CubicAcuteSets.SevenOrbitAction
+public import CubicAcuteSets.SevenOrbitCompute
+
+@[expose] public section
 
 namespace CubicAcuteSets
 
@@ -129,3 +133,5 @@ theorem orbitDirectCodes7_witness0_length :
   exact orbitCodes7_witness0_length
 
 end CubicAcuteSets
+
+end
