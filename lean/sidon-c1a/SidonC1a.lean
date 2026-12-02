@@ -1,7 +1,11 @@
-import SidonC1a.Affine
-import SidonC1a.ConcretePacked
-import SidonC1a.OverlapIntegral
-import SidonC1a.Refutations
+module
+
+public import SidonC1a.Affine
+public import SidonC1a.ConcretePacked
+public import SidonC1a.OverlapIntegral
+public import SidonC1a.Refutations
+
+@[expose] public section
 
 namespace SidonC1a
 

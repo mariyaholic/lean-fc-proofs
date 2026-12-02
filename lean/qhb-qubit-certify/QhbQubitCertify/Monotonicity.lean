@@ -1,4 +1,8 @@
-import QhbQubitCertify.BallIntersection
+module
+
+public import QhbQubitCertify.BallIntersection
+
+@[expose] public section
 
 namespace QhbQubitCertify
 
@@ -444,3 +448,5 @@ theorem intersection_extend (m s t : Nat) (hs : s+(t+1) ≤ m) :
   simp only [Nat.mul_comm 3, sumBelow_mul_right]
 
 end QhbQubitCertify
+
+end

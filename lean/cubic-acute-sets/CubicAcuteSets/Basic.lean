@@ -1,3 +1,5 @@
+module
+
 /-!
 # Cubic Acute Sets: Basic Definitions and Equivalence Theorems
 
@@ -7,6 +9,8 @@ Proves equivalence between `IsAcute`, non-zero (strictly positive) inner product
 impossibility of the Boolean sandwich `P ∩ R ⊆ Q ⊆ P ∪ R`, a decidable triple checker `isAcuteB`,
 and the bitmask correspondence `ofMask` / `toMask`.
 -/
+
+@[expose] public section
 
 namespace CubicAcuteSets
 
@@ -72,9 +76,8 @@ def toIntVec {n : Nat} (p : Point n) : Fin n → Int :=
   fun i => if p i then 1 else 0
 
 /-- Sum of `f 0 + ... + f (k - 1)` in `ℤ`. -/
-def sumIntBelow (f : Nat → Int) : Nat → Int
-  | 0 => 0
-  | k + 1 => sumIntBelow f k + f k
+def sumIntBelow (f : Nat → Int) : Nat → Int :=
+  Nat.rec 0 (fun k sum => sum + f k)
 
 /-- Standard inner product on `ℤ^n`. -/
 def dotZ {n : Nat} (u v : Fin n → Int) : Int :=
@@ -86,9 +89,8 @@ def diffZ {n : Nat} (p q : Point n) : Fin n → Int :=
 
 theorem sumIntBelow_nonneg (f : Nat → Int) :
     ∀ k, (∀ i, i < k → 0 ≤ f i) → 0 ≤ sumIntBelow f k
-  | 0, _ => by simp [sumIntBelow]
+  | 0, _ => Int.le_refl 0
   | k + 1, h => by
-    simp only [sumIntBelow]
     exact Int.add_nonneg (sumIntBelow_nonneg f k (fun i hi => h i (by omega)))
       (h k (Nat.lt_succ_self k))
 
@@ -101,7 +103,7 @@ theorem sumIntBelow_eq_zero_iff (f : Nat → Int) :
     · intro _
       rfl
   | k + 1, hnonneg => by
-    simp only [sumIntBelow]
+    change sumIntBelow f k + f k = 0 ↔ _
     have hsum : 0 ≤ sumIntBelow f k :=
       sumIntBelow_nonneg f k (fun i hi => hnonneg i (by omega))
     have hk : 0 ≤ f k := hnonneg k (Nat.lt_succ_self k)
@@ -778,3 +780,5 @@ theorem not_isAcute_duplicate1 : ¬ IsAcute ([0, 0].map (ofMask 1)) := by
 end BitmaskCorrespondence
 
 end CubicAcuteSets
+
+end

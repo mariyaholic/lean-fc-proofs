@@ -1,5 +1,9 @@
-import QhbQubitCertify.Reflection
-import QhbQubitCertify.PolyCert
+module
+
+public import QhbQubitCertify.Reflection
+public import QhbQubitCertify.PolyCert
+
+@[expose] public section
 
 namespace QhbQubitCertify
 
@@ -40,3 +44,5 @@ theorem p4_identity (x y : Nat) :
   simpa only [Nat.one_mul, ← Nat.mul_assoc] using h
 
 end QhbQubitCertify
+
+end

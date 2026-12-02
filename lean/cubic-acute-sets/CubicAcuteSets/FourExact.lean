@@ -1,4 +1,8 @@
-import CubicAcuteSets.FourWitnesses
+module
+
+public import CubicAcuteSets.FourWitnesses
+
+@[expose] public section
 
 namespace CubicAcuteSets
 
@@ -229,3 +233,5 @@ theorem dimension_four_five_coordinate_classes :
   exact dimension_four_coord_classification
 
 end CubicAcuteSets
+
+end

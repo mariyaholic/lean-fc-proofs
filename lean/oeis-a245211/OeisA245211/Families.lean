@@ -3,8 +3,11 @@ Copyright (c) 2026 Mar Allen P. Sugui. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mar Allen P. Sugui
 -/
-import OeisA245211.Basic
-import OeisA245211.Dominance
+
+module
+
+public import OeisA245211.Basic
+public import OeisA245211.Dominance
 
 /-!
 # OEIS A245211 — Infinite Family Exclusions and Semiprime / Multiple-of-3 Uniqueness
@@ -31,6 +34,8 @@ $$a(n) = \sum_{d \mid n,\, d < n} d \cdot \tau(d)$$
    composite near-miss $a(725) = 724$) and $n = p q r$ (showing
    $(2p+1)(2q+1)(2r+1) \ne 9pqr$ for all primes $p < q < r$).
 -/
+
+@[expose] public section
 
 namespace OeisA245211
 
@@ -637,3 +642,5 @@ theorem three_prime_moment_ne {p q r : Nat}
       · rcases hq.2 5 h5q with h1 | rfl <;> omega
 
 end OeisA245211
+
+end

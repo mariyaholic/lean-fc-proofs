@@ -1,5 +1,9 @@
-import CwNonexistCertify.Frobenius
-import CwNonexistCertify.Multiplier
+module
+
+public import CwNonexistCertify.Frobenius
+public import CwNonexistCertify.Multiplier
+
+@[expose] public section
 
 namespace CwNonexistCertify.Cyclic
 open Lean.Grind

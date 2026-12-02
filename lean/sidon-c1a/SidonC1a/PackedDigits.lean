@@ -1,4 +1,8 @@
-import SidonC1a.PackedSquare
+module
+
+public import SidonC1a.PackedSquare
+
+@[expose] public section
 
 namespace SidonC1a
 

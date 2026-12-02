@@ -1,4 +1,8 @@
-import Werner3CopyCertify.FiniteSums
+module
+
+public import Werner3CopyCertify.FiniteSums
+
+@[expose] public section
 
 namespace Werner3CopyCertify
 
@@ -93,3 +97,5 @@ theorem balanced_cut_sos_nonneg (n1 n2 w t sX sY s1 s2 rX rY cross delta : Rat)
   grind only
 
 end Werner3CopyCertify
+
+end

@@ -1,4 +1,8 @@
-import CubicAcuteSets.FiveRootFamilies
+module
+
+public import CubicAcuteSets.FiveRootFamilies
+
+@[expose] public section
 
 namespace CubicAcuteSets
 
@@ -196,3 +200,5 @@ theorem translatedFamily_matches (j v : Nat) (hj : j < 5) (hv : v < 32) :
   exact ⟨r.target, ⟨coordKey5 r.key, by simpa [hrj, hrv] using hc⟩⟩
 
 end CubicAcuteSets
+
+end

@@ -1,6 +1,10 @@
-import CwNonexistCertify.Normalization
-import CwNonexistCertify.PrimePower
-import CwNonexistCertify.Orbits
+module
+
+public import CwNonexistCertify.Normalization
+public import CwNonexistCertify.PrimePower
+public import CwNonexistCertify.Orbits
+
+@[expose] public section
 
 namespace CwNonexistCertify
 namespace Parity858

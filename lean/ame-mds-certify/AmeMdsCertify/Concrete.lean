@@ -1,4 +1,8 @@
-import AmeMdsCertify.FieldExt
+module
+
+public import AmeMdsCertify.FieldExt
+
+@[expose] public section
 
 namespace AmeMdsCertify
 

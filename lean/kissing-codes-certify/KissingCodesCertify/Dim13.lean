@@ -1,27 +1,31 @@
-import KissingCodesCertify.Dim13Sound
-import KissingCodesCertify.Dim13Part00
-import KissingCodesCertify.Dim13Part01
-import KissingCodesCertify.Dim13Part02
-import KissingCodesCertify.Dim13Part03
-import KissingCodesCertify.Dim13Part04
-import KissingCodesCertify.Dim13Part05
-import KissingCodesCertify.Dim13Part06
-import KissingCodesCertify.Dim13Part07
-import KissingCodesCertify.Dim13Part08
-import KissingCodesCertify.Dim13Part09
-import KissingCodesCertify.Dim13Part10
-import KissingCodesCertify.Dim13Part11
-import KissingCodesCertify.Dim13Part12
-import KissingCodesCertify.Dim13Part13
-import KissingCodesCertify.Dim13Part14
-import KissingCodesCertify.Dim13Part15
-import KissingCodesCertify.Dim13Part16
-import KissingCodesCertify.Dim13Part17
-import KissingCodesCertify.Dim13Part18
-import KissingCodesCertify.Dim13Part19
-import KissingCodesCertify.Dim13Part20
-import KissingCodesCertify.Dim13Part21
-import KissingCodesCertify.Dim13Part22
+module
+
+public import KissingCodesCertify.Dim13Sound
+public import KissingCodesCertify.Dim13Part00
+public import KissingCodesCertify.Dim13Part01
+public import KissingCodesCertify.Dim13Part02
+public import KissingCodesCertify.Dim13Part03
+public import KissingCodesCertify.Dim13Part04
+public import KissingCodesCertify.Dim13Part05
+public import KissingCodesCertify.Dim13Part06
+public import KissingCodesCertify.Dim13Part07
+public import KissingCodesCertify.Dim13Part08
+public import KissingCodesCertify.Dim13Part09
+public import KissingCodesCertify.Dim13Part10
+public import KissingCodesCertify.Dim13Part11
+public import KissingCodesCertify.Dim13Part12
+public import KissingCodesCertify.Dim13Part13
+public import KissingCodesCertify.Dim13Part14
+public import KissingCodesCertify.Dim13Part15
+public import KissingCodesCertify.Dim13Part16
+public import KissingCodesCertify.Dim13Part17
+public import KissingCodesCertify.Dim13Part18
+public import KissingCodesCertify.Dim13Part19
+public import KissingCodesCertify.Dim13Part20
+public import KissingCodesCertify.Dim13Part21
+public import KissingCodesCertify.Dim13Part22
+
+@[expose] public section
 
 namespace KissingCodesCertify
 

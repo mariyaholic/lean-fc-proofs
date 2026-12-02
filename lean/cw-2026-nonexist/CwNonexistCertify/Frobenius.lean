@@ -1,6 +1,10 @@
-import CwNonexistCertify.Substitution
-import CwNonexistCertify.Binomial
-import CwNonexistCertify.Multiplier
+module
+
+public import CwNonexistCertify.Substitution
+public import CwNonexistCertify.Binomial
+public import CwNonexistCertify.Multiplier
+
+@[expose] public section
 
 namespace CwNonexistCertify.Cyclic
 open Lean.Grind

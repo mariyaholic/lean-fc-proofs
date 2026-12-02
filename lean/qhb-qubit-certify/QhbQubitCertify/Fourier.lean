@@ -1,5 +1,9 @@
-import QhbQubitCertify.Basic
-import Std
+module
+
+public import QhbQubitCertify.Basic
+public import Std
+
+@[expose] public section
 
 namespace QhbQubitCertify
 namespace Fourier
@@ -122,3 +126,5 @@ theorem ball_intersection_transform (n t : Nat) (z : Word n) :
 
 end Fourier
 end QhbQubitCertify
+
+end

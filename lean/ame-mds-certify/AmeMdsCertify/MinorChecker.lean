@@ -1,4 +1,8 @@
-import AmeMdsCertify.HermitianMDS
+module
+
+public import AmeMdsCertify.HermitianMDS
+
+@[expose] public section
 
 namespace AmeMdsCertify
 

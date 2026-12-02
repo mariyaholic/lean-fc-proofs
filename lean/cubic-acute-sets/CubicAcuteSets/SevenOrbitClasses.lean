@@ -1,4 +1,8 @@
-import CubicAcuteSets.SevenOrbitMembership
+module
+
+public import CubicAcuteSets.SevenOrbitMembership
+
+@[expose] public section
 
 namespace CubicAcuteSets
 
@@ -58,3 +62,5 @@ theorem orbitDirectCodes7_pairwise_disjoint :
   exact (sevenWitness_inequivalent i j hij) hcoord
 
 end CubicAcuteSets
+
+end

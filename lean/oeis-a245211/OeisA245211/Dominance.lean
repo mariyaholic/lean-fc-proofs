@@ -3,7 +3,10 @@ Copyright (c) 2026 Mar Allen P. Sugui. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mar Allen P. Sugui
 -/
-import OeisA245211.Basic
+
+module
+
+public import OeisA245211.Basic
 
 /-!
 # OEIS A245211: The Fundamental Dominance Inequality and Parity Exclusions
@@ -21,6 +24,8 @@ As immediate unconditional consequences:
 - Every multiple of $3$ of the form $n = 3m$ where $m$ is composite satisfies $a(3m) \ge 3m + 1 > 3m$
   (`a_three_mul_ge_of_proper_divisor`).
 -/
+
+@[expose] public section
 
 namespace OeisA245211
 
@@ -220,3 +225,5 @@ theorem not_isFixedPoint_three_mul_of_proper_divisor {d m : Nat}
 end EvenAndThreeMulExclusions
 
 end OeisA245211
+
+end

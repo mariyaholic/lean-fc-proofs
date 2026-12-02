@@ -1,5 +1,9 @@
-import CubicAcuteSets.SixRootCompletion
-import CubicAcuteSets.Isomorphism
+module
+
+public import CubicAcuteSets.SixRootCompletion
+public import CubicAcuteSets.Isomorphism
+
+@[expose] public section
 
 namespace CubicAcuteSets
 
@@ -85,3 +89,5 @@ theorem exists_root6Params_normalized
     hz', ha', hb', hc', hpred, hcompat⟩
 
 end CubicAcuteSets
+
+end

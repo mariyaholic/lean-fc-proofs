@@ -1,4 +1,8 @@
-import MubPhaseCertify.Basic
+module
+
+public import MubPhaseCertify.Basic
+
+@[expose] public section
 
 namespace MubPhaseCertify
 

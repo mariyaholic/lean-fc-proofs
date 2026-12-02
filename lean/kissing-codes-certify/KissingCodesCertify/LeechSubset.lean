@@ -1,4 +1,8 @@
-import KissingCodesCertify.PackedGram
+module
+
+public import KissingCodesCertify.PackedGram
+
+@[expose] public section
 
 namespace KissingCodesCertify
 open PackedGram

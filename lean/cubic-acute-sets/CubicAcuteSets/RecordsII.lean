@@ -1,9 +1,11 @@
-import CubicAcuteSets.Basic
-import CubicAcuteSets.FastCheck
-import CubicAcuteSets.Structure
-import CubicAcuteSets.HarangiS3
-import CubicAcuteSets.Witnesses
-import CubicAcuteSets.Records
+module
+
+public import CubicAcuteSets.Basic
+public import CubicAcuteSets.FastCheck
+public import CubicAcuteSets.Structure
+public import CubicAcuteSets.HarangiS3
+public import CubicAcuteSets.Witnesses
+public import CubicAcuteSets.Records
 
 /-!
 # Cubic Acute Sets: Extended Record Witnesses and Harangi `s = 3` Bounds (`n = 18..100`)
@@ -14,6 +16,8 @@ derives certified cascade bounds across `28 <= n <= 100` (complementing `27, 36,
 41..45` in `Witnesses.lean` and `47..50` in `Records.lean`) using monotonicity,
 Bevan compositions, Harangi `s = 2`, and Harangi `s = 3` (`HarangiS3.lean`).
 -/
+
+@[expose] public section
 
 namespace CubicAcuteSets
 
@@ -961,3 +965,5 @@ theorem hasAcuteSet_100_3285888 : HasAcuteSet 100 3285888 := by
 end ExtendedCascadeBounds
 
 end CubicAcuteSets
+
+end

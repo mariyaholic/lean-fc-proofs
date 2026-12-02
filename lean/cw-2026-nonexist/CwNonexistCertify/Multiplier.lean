@@ -1,5 +1,9 @@
-import CwNonexistCertify.GroupRing
-import CwNonexistCertify.Basic
+module
+
+public import CwNonexistCertify.GroupRing
+public import CwNonexistCertify.Basic
+
+@[expose] public section
 
 namespace CwNonexistCertify
 

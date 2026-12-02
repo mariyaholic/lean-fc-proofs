@@ -1,4 +1,8 @@
-import CubicAcuteSets.SevenOrbitSort
+module
+
+public import CubicAcuteSets.SevenOrbitSort
+
+@[expose] public section
 
 namespace CubicAcuteSets
 
@@ -20,3 +24,5 @@ theorem orbitCodes7_witness0_length :
     (orbitCodes7 (sevenMasks 0)).length = 1260 := by decide +kernel
 
 end CubicAcuteSets
+
+end

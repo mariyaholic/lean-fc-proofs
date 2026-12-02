@@ -1,4 +1,8 @@
-import CubicAcuteSets.ExactCerts
+module
+
+public import CubicAcuteSets.ExactCerts
+
+@[expose] public section
 
 namespace CubicAcuteSets
 
@@ -9,3 +13,5 @@ theorem n10root458_checked : checkRootFast 10 14 5 2 3 0 1 2 2 (allMaskTree 10 0
 #print axioms n10root458_checked
 
 end CubicAcuteSets
+
+end

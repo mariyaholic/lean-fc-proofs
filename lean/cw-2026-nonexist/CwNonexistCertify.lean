@@ -1,37 +1,41 @@
-import CwNonexistCertify.Algebra
-import CwNonexistCertify.Basic
-import CwNonexistCertify.Binomial
-import CwNonexistCertify.BitmaskDP
-import CwNonexistCertify.Cases2026
-import CwNonexistCertify.CasesBatch000
-import CwNonexistCertify.CasesBatch001
-import CwNonexistCertify.CasesBatch002
-import CwNonexistCertify.CasesBatch003
-import CwNonexistCertify.CasesBatch004
-import CwNonexistCertify.CasesBatch005
-import CwNonexistCertify.CasesBatch006
-import CwNonexistCertify.CasesBatch007
-import CwNonexistCertify.CasesBatch008
-import CwNonexistCertify.CasesBatch009
-import CwNonexistCertify.CasesBatch010
-import CwNonexistCertify.CasesBatch011
-import CwNonexistCertify.CasesBatch012
-import CwNonexistCertify.CasesBatch013
-import CwNonexistCertify.CasesBatch014
-import CwNonexistCertify.CasesBatch015
-import CwNonexistCertify.CasesBatch016
-import CwNonexistCertify.CasesBatch017
-import CwNonexistCertify.CasesBatch018
-import CwNonexistCertify.CasesBatch019
-import CwNonexistCertify.Contraction
-import CwNonexistCertify.Frobenius
-import CwNonexistCertify.GroupRing
-import CwNonexistCertify.Multiplier
-import CwNonexistCertify.Normalization
-import CwNonexistCertify.Orbits
-import CwNonexistCertify.PrimePower
-import CwNonexistCertify.Refutations
-import CwNonexistCertify.Substitution
+module
+
+public import CwNonexistCertify.Algebra
+public import CwNonexistCertify.Basic
+public import CwNonexistCertify.Binomial
+public import CwNonexistCertify.BitmaskDP
+public import CwNonexistCertify.Cases2026
+public import CwNonexistCertify.CasesBatch000
+public import CwNonexistCertify.CasesBatch001
+public import CwNonexistCertify.CasesBatch002
+public import CwNonexistCertify.CasesBatch003
+public import CwNonexistCertify.CasesBatch004
+public import CwNonexistCertify.CasesBatch005
+public import CwNonexistCertify.CasesBatch006
+public import CwNonexistCertify.CasesBatch007
+public import CwNonexistCertify.CasesBatch008
+public import CwNonexistCertify.CasesBatch009
+public import CwNonexistCertify.CasesBatch010
+public import CwNonexistCertify.CasesBatch011
+public import CwNonexistCertify.CasesBatch012
+public import CwNonexistCertify.CasesBatch013
+public import CwNonexistCertify.CasesBatch014
+public import CwNonexistCertify.CasesBatch015
+public import CwNonexistCertify.CasesBatch016
+public import CwNonexistCertify.CasesBatch017
+public import CwNonexistCertify.CasesBatch018
+public import CwNonexistCertify.CasesBatch019
+public import CwNonexistCertify.Contraction
+public import CwNonexistCertify.Frobenius
+public import CwNonexistCertify.GroupRing
+public import CwNonexistCertify.Multiplier
+public import CwNonexistCertify.Normalization
+public import CwNonexistCertify.Orbits
+public import CwNonexistCertify.PrimePower
+public import CwNonexistCertify.Refutations
+public import CwNonexistCertify.Substitution
+
+@[expose] public section
 
 namespace CwNonexistCertify
 attribute [local instance] Lean.Grind.Semiring.natCast

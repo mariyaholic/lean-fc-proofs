@@ -1,4 +1,8 @@
-import CwNonexistCertify.Basic
+module
+
+public import CwNonexistCertify.Basic
+
+@[expose] public section
 
 namespace CwNonexistCertify
 

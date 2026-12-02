@@ -1,4 +1,6 @@
-import CubicAcuteSets.ExactCerts8Defs
+module
+
+public import CubicAcuteSets.ExactCerts8Defs
 
 /-!
 # Cubic Acute Sets: Dimension 8 Certificates (ExactCerts8D)
@@ -6,6 +8,8 @@ import CubicAcuteSets.ExactCerts8Defs
 Stores cost-balanced canonical root entries (`bin8_18`..`bin8_23`)
 for dimension `n = 8`, `need = 7`, certified via kernel `decide`.
 -/
+
+@[expose] public section
 
 namespace CubicAcuteSets
 
@@ -32,7 +36,7 @@ def bin8_18 : List RootEntry :=
     ((5, 2, 3, 0, 3, 3, 0), .S)
   ]
 
-theorem verify8_18 : checkRootEntriesF 8 7 7 allPts8 bin8_18 = true := by decide
+theorem verify8_18 : checkRootEntriesF 8 7 7 allPts8 bin8_18 = true := by decide +kernel
 
 def bin8_19 : List RootEntry :=
   [
@@ -56,7 +60,7 @@ def bin8_19 : List RootEntry :=
     ((4, 2, 3, 1, 2, 3, 1), .S)
   ]
 
-theorem verify8_19 : checkRootEntriesF 8 7 7 allPts8 bin8_19 = true := by decide
+theorem verify8_19 : checkRootEntriesF 8 7 7 allPts8 bin8_19 = true := by decide +kernel
 
 def bin8_20 : List RootEntry :=
   [
@@ -77,7 +81,7 @@ def bin8_20 : List RootEntry :=
     ((4, 2, 3, 1, 1, 2, 1), (.C [3617, 274, 68, 136]))
   ]
 
-theorem verify8_20 : checkRootEntriesF 8 7 7 allPts8 bin8_20 = true := by decide
+theorem verify8_20 : checkRootEntriesF 8 7 7 allPts8 bin8_20 = true := by decide +kernel
 
 def bin8_21 : List RootEntry :=
   [
@@ -104,7 +108,7 @@ def bin8_21 : List RootEntry :=
     ((4, 2, 3, 0, 2, 3, 0), (.C [273, 2184, 546, 1092]))
   ]
 
-theorem verify8_21 : checkRootEntriesF 8 7 7 allPts8 bin8_21 = true := by decide
+theorem verify8_21 : checkRootEntriesF 8 7 7 allPts8 bin8_21 = true := by decide +kernel
 
 def bin8_22 : List RootEntry :=
   [
@@ -130,7 +134,7 @@ def bin8_22 : List RootEntry :=
     ((4, 2, 4, 0, 2, 4, 0), .S)
   ]
 
-theorem verify8_22 : checkRootEntriesF 8 7 7 allPts8 bin8_22 = true := by decide
+theorem verify8_22 : checkRootEntriesF 8 7 7 allPts8 bin8_22 = true := by decide +kernel
 
 def bin8_23 : List RootEntry :=
   [
@@ -153,8 +157,10 @@ def bin8_23 : List RootEntry :=
     ((4, 2, 3, 0, 1, 3, 1), .S)
   ]
 
-theorem verify8_23 : checkRootEntriesF 8 7 7 allPts8 bin8_23 = true := by decide
+theorem verify8_23 : checkRootEntriesF 8 7 7 allPts8 bin8_23 = true := by decide +kernel
 
 end Certificates8Group
 
 end CubicAcuteSets
+
+end

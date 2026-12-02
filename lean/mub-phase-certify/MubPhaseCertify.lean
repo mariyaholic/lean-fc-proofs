@@ -1,23 +1,27 @@
-import MubPhaseCertify.Basic
-import MubPhaseCertify.Bounds
-import MubPhaseCertify.Cyclotomic
-import MubPhaseCertify.Dim108
-import MubPhaseCertify.Dim12
-import MubPhaseCertify.Dim192
-import MubPhaseCertify.Dim36
-import MubPhaseCertify.Dim48
-import MubPhaseCertify.Dim648
-import MubPhaseCertify.Dim96
-import MubPhaseCertify.Family648
-import MubPhaseCertify.Fourier
-import MubPhaseCertify.FourierBridge
-import MubPhaseCertify.FourierFamily
-import MubPhaseCertify.FourierHadamard
-import MubPhaseCertify.PhaseTables
-import MubPhaseCertify.PhaseVectors
-import MubPhaseCertify.Refutations
-import MubPhaseCertify.TensorBound
-import MubPhaseCertify.TensorProduct
+module
+
+public import MubPhaseCertify.Basic
+public import MubPhaseCertify.Bounds
+public import MubPhaseCertify.Cyclotomic
+public import MubPhaseCertify.Dim108
+public import MubPhaseCertify.Dim12
+public import MubPhaseCertify.Dim192
+public import MubPhaseCertify.Dim36
+public import MubPhaseCertify.Dim48
+public import MubPhaseCertify.Dim648
+public import MubPhaseCertify.Dim96
+public import MubPhaseCertify.Family648
+public import MubPhaseCertify.Fourier
+public import MubPhaseCertify.FourierBridge
+public import MubPhaseCertify.FourierFamily
+public import MubPhaseCertify.FourierHadamard
+public import MubPhaseCertify.PhaseTables
+public import MubPhaseCertify.PhaseVectors
+public import MubPhaseCertify.Refutations
+public import MubPhaseCertify.TensorBound
+public import MubPhaseCertify.TensorProduct
+
+@[expose] public section
 
 namespace MubPhaseCertify
 

@@ -1,4 +1,8 @@
-import QhbQubitCertify.UniformLoads
+module
+
+public import QhbQubitCertify.UniformLoads
+
+@[expose] public section
 
 namespace QhbQubitCertify
 open Load
@@ -101,3 +105,5 @@ theorem odd_chain_bound (t s r m : Nat) (_hT : 0<t) (hs : 7≤s) (hr : 3≤r)
   exact unscale_bound _ _ _ _ _ _ nd hu pay
 
 end QhbQubitCertify
+
+end

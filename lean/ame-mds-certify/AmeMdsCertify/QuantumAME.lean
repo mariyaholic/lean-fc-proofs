@@ -1,4 +1,8 @@
-import AmeMdsCertify.CodeAlgebra
+module
+
+public import AmeMdsCertify.CodeAlgebra
+
+@[expose] public section
 
 namespace AmeMdsCertify
 namespace Pauli
@@ -354,7 +358,7 @@ structure OddTableau (p k : Nat) [NeZero p] where
   dimension : ∃ f : (Fin p × (Fin k → Elt p)) → Word p (k+k+1),
     Function.Injective f ∧ ∀ w, labels w ↔ ∃ x, f x = w
 
-private noncomputable def measureFirstAux {p k m : Nat} [NeZero p]
+noncomputable def measureFirstAux {p k m : Nat} [NeZero p]
     (hmk : k ≤ m) (hmk1 : k + 1 ≤ m)
     (labels : Word p (m + 1) → Prop)
     (hzero : labels (fun _ => 0))

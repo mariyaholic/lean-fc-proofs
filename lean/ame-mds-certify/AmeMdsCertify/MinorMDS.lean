@@ -1,5 +1,9 @@
-import AmeMdsCertify.CodeAlgebra
-import AmeMdsCertify.MinorChecker
+module
+
+public import AmeMdsCertify.CodeAlgebra
+public import AmeMdsCertify.MinorChecker
+
+@[expose] public section
 
 namespace AmeMdsCertify
 

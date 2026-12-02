@@ -1,4 +1,8 @@
-import Lean
+module
+
+public import Lean
+
+@[expose] public section
 
 namespace Werner3CopyCertify.UniformCert
 
@@ -191,3 +195,5 @@ theorem rejects_wrong_dimension : check 1 [] [] = false := by
   decide +kernel
 
 end Werner3CopyCertify.UniformCert
+
+end

@@ -1,4 +1,8 @@
-import KissingCodesCertify.Dim13Checks
+module
+
+public import KissingCodesCertify.Dim13Checks
+
+@[expose] public section
 
 namespace KissingCodesCertify
 

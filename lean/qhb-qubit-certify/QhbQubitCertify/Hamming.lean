@@ -1,19 +1,23 @@
-import QhbQubitCertify.Basic
-import QhbQubitCertify.BallIntersection
-import QhbQubitCertify.Certificates
-import QhbQubitCertify.Charging
-import QhbQubitCertify.CoordinateTypes
-import QhbQubitCertify.Fourier
-import QhbQubitCertify.LinearProgramming
-import QhbQubitCertify.LloydBounds
-import QhbQubitCertify.LowSupport
-import QhbQubitCertify.Monotonicity
-import QhbQubitCertify.PolyCert
-import QhbQubitCertify.Radial
-import QhbQubitCertify.ReflectCerts
-import QhbQubitCertify.Reflection
-import QhbQubitCertify.Refutations
-import QhbQubitCertify.SmallCases
+module
+
+public import QhbQubitCertify.Basic
+public import QhbQubitCertify.BallIntersection
+public import QhbQubitCertify.Certificates
+public import QhbQubitCertify.Charging
+public import QhbQubitCertify.CoordinateTypes
+public import QhbQubitCertify.Fourier
+public import QhbQubitCertify.LinearProgramming
+public import QhbQubitCertify.LloydBounds
+public import QhbQubitCertify.LowSupport
+public import QhbQubitCertify.Monotonicity
+public import QhbQubitCertify.PolyCert
+public import QhbQubitCertify.Radial
+public import QhbQubitCertify.ReflectCerts
+public import QhbQubitCertify.Reflection
+public import QhbQubitCertify.Refutations
+public import QhbQubitCertify.SmallCases
+
+@[expose] public section
 
 namespace QhbQubitCertify
 
@@ -160,3 +164,5 @@ theorem qubit_quantum_hamming_bound_exceptional {R : Type} [CommRing R] [LE R] [
   exact _root_.of_decide_eq_true (List.all_eq_true.mp checked i (List.mem_range.mpr (by omega)))
 
 end QhbQubitCertify
+
+end

@@ -1,4 +1,8 @@
-import CubicAcuteSets.ExactCerts
+module
+
+public import CubicAcuteSets.ExactCerts
+
+@[expose] public section
 
 namespace CubicAcuteSets
 
@@ -110,3 +114,5 @@ theorem root6_canonical_completions :
 theorem root6_all_completions_classified : root6Params.all root6CompletionsCheck = true := by decide
 
 end CubicAcuteSets
+
+end

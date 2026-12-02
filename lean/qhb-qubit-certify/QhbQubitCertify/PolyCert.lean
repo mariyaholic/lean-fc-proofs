@@ -1,4 +1,8 @@
-import QhbQubitCertify.Reflection
+module
+
+public import QhbQubitCertify.Reflection
+
+@[expose] public section
 
 namespace QhbQubitCertify
 
@@ -29,3 +33,5 @@ theorem p1_pos (x y : Nat) : 0 < p1 x y := by
   omega
 
 end QhbQubitCertify
+
+end

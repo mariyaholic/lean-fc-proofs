@@ -1,7 +1,11 @@
-import Lean.Elab.Command
-import CwCertify.Certs2026.Cw98_4_1
-import CwCertify.Certs2026.Cw990_10_1
-import CwCertify.Certs2026.Cw381_19_1
+module
+
+public import Lean.Elab.Command
+public import CwCertify.Certs2026.Cw98_4_1
+public import CwCertify.Certs2026.Cw990_10_1
+public import CwCertify.Certs2026.Cw381_19_1
+
+@[expose] public section
 
 open CwCertify Lean Elab Command
 

@@ -1,4 +1,8 @@
-import QhbQubitCertify.Monotonicity
+module
+
+public import QhbQubitCertify.Monotonicity
+
+@[expose] public section
 
 namespace QhbQubitCertify
 
@@ -71,3 +75,5 @@ theorem imbalance_volume_bounds (N k a g : Nat) (hk : k ≤ N)
   grind only
 
 end QhbQubitCertify
+
+end

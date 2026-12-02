@@ -1,4 +1,8 @@
-import Werner3CopyCertify.Minimizers
+module
+
+public import Werner3CopyCertify.Minimizers
+
+@[expose] public section
 
 namespace Werner3CopyCertify
 
@@ -72,3 +76,5 @@ theorem familyTwo_endpoint (u v : Fin 2 → Rat) (x y : Fin 2 → Fin 2 → Rat)
   <;> grind only
 
 end Werner3CopyCertify
+
+end

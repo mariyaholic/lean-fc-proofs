@@ -1,20 +1,24 @@
-import AmeMdsCertify.SmallDet
-import AmeMdsCertify.OrbitRows
+module
+
+public import AmeMdsCertify.SmallDet
+public import AmeMdsCertify.OrbitRows
+
+@[expose] public section
 
 namespace AmeMdsCertify
 
 def coords {p : Nat} (x : Elt p) : Nat × Nat := (x.1.val, x.2.val)
 
-private def rawAdd (p : Nat) (x y : Nat × Nat) : Nat × Nat :=
+def rawAdd (p : Nat) (x y : Nat × Nat) : Nat × Nat :=
   ((x.1 + y.1) % p, (x.2 + y.2) % p)
 
-private def rawSub (p : Nat) (x y : Nat × Nat) : Nat × Nat :=
+def rawSub (p : Nat) (x y : Nat × Nat) : Nat × Nat :=
   (((p - y.1) + x.1) % p, ((p - y.2) + x.2) % p)
 
-private def rawMul (p d : Nat) (x y : Nat × Nat) : Nat × Nat :=
+def rawMul (p d : Nat) (x y : Nat × Nat) : Nat × Nat :=
   ((x.1*y.1 + d*x.2*y.2) % p, (x.1*y.2 + x.2*y.1) % p)
 
-private def rawBlock (p d : Nat) (a b c e : Nat × Nat) : Nat × Nat :=
+def rawBlock (p d : Nat) (a b c e : Nat × Nat) : Nat × Nat :=
   rawSub p (rawMul p d a e) (rawMul p d b c)
 
 /-- Fetch each entry once and expand the determinant along the first two rows. -/

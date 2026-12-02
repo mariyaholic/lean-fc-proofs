@@ -1,4 +1,8 @@
-import KissingCodesCertify.Basic
+module
+
+public import KissingCodesCertify.Basic
+
+@[expose] public section
 
 namespace KissingCodesCertify
 

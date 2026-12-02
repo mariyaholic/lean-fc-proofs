@@ -1,4 +1,8 @@
-import CwNonexistCertify.Substitution
+module
+
+public import CwNonexistCertify.Substitution
+
+@[expose] public section
 
 namespace CwNonexistCertify
 attribute [local instance] Lean.Grind.Semiring.natCast Lean.Grind.Ring.intCast

@@ -1,4 +1,8 @@
-import CubicAcuteSets.FiveWitnesses
+module
+
+public import CubicAcuteSets.FiveWitnesses
+
+@[expose] public section
 
 namespace CubicAcuteSets
 
@@ -288,3 +292,5 @@ theorem dimension_five_rooted_labeled_classification (S : List (Point 5))
   exact ⟨sorted, hm, hp'.symm⟩
 
 end CubicAcuteSets
+
+end

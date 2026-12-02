@@ -1,7 +1,11 @@
-import CubicAcuteSets.SevenOrbitCertificates
-import CubicAcuteSets.SevenRootExtraction
-import CubicAcuteSets.SevenActionSoundness
-import CubicAcuteSets.SevenWitnesses
+module
+
+public import CubicAcuteSets.SevenOrbitCertificates
+public import CubicAcuteSets.SevenRootExtraction
+public import CubicAcuteSets.SevenActionSoundness
+public import CubicAcuteSets.SevenWitnesses
+
+@[expose] public section
 
 namespace CubicAcuteSets
 
@@ -195,3 +199,5 @@ theorem a384529_7_exact_classification :
     fun S hS hlen => acute_nine_coord_witness S hS hlen, hupper⟩
 
 end CubicAcuteSets
+
+end

@@ -1,4 +1,8 @@
-import Werner3CopyCertify.OneSite
+module
+
+public import Werner3CopyCertify.OneSite
+
+@[expose] public section
 
 namespace Werner3CopyCertify
 
@@ -100,3 +104,5 @@ theorem q_combine_of_det {d} (a s t : Rat) (A B : Matrix d)
   grind only
 
 end Werner3CopyCertify
+
+end

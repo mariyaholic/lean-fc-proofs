@@ -1,4 +1,8 @@
-import MubPhaseCertify.PhaseVectors
+module
+
+public import MubPhaseCertify.PhaseVectors
+
+@[expose] public section
 
 namespace MubPhaseCertify.PhaseVectors
 

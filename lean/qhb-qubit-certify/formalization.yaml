@@ -1,0 +1,123 @@
+version: "v0.4"
+project:
+  name: The binary quantum Hamming bound from weight enumerators in Lean
+  authors: ["Mar Allen P. Sugui"]
+  responsible_maintainers: ["Mar Allen P. Sugui"]
+  license: "Apache-2.0"
+  description: >-
+    Lean proves the quaternary two-ball overlap inequality whenever the length
+    n and radius t satisfy 6t ≤ n + 1. It derives the binary quantum Hamming
+    bound from normalized weight enumerators for K > 1 and 2t < d. The
+    all-radius theorem explicitly assumes the Rains length bound. For t ≤ 4,
+    the separate dimension theorem uses just the enumerator, dimension and
+    distance hypotheses, at every length.
+classification:
+  arxiv: [quant-ph, cs.IT]
+  msc2020: [94B65, 81P45]
+sources:
+  - type: paper
+    title: Degeneracy cannot violate the quantum Hamming bound
+    authors: ["Yu-Xuan Zhang", "Jing-Ling Chen"]
+    year: 2026
+    id: https://arxiv.org/abs/2606.15558v1
+    location: Theorem 1, equation (4), and Sections S1–S7 of the supplemental material
+    relationship: adapts
+    note: >-
+      Lean proves the overlap estimate and the implication from abstract weight
+      enumerators and the Rains length hypothesis to the binary dimension bound.
+      The small-radius theorem also handles lengths below the Rains cutoff.
+  - type: paper
+    title: The Quantum Hamming Bound in Arbitrary Local Dimension
+    authors: ["Yu-Xuan Zhang", "Jing-Ling Chen"]
+    year: 2026
+    id: https://arxiv.org/abs/2606.22538v2
+    relationship: background
+    note: Treats nonbinary quantum codes of local dimension q ≥ 3.
+  - type: paper
+    title: Quantum shadow enumerators
+    authors: ["Eric M. Rains"]
+    year: 1999
+    id: https://arxiv.org/abs/quant-ph/9611001v2
+    location: Theorem 15
+    relationship: background
+    note: Supplies the length hypothesis for nontrivial binary codes.
+  - type: paper
+    title: Progress on Problem about Quantum Hamming Bound for Impure Quantum Codes
+    authors: ["Zhuo Li", "Lijuan Xing"]
+    year: 2009
+    id: https://arxiv.org/abs/0907.3802v1
+    relationship: background
+    note: Supplies the linear-programming reduction used by Zhang and Chen.
+related_formalizations:
+  - id: https://github.com/google-deepmind/formal-conjectures/pull/8751
+    relationship: other
+    note: >-
+      Related Formal Conjectures contribution on the binary Hamming bound,
+      reviewed by bocowgill.
+      https://github.com/google-deepmind/formal-conjectures/pull/8751#pullrequestreview-6122340219
+status:
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [] # Additional axioms only. Standard Lean dependencies are listed per theorem.
+  scope: >-
+    Both dimension bounds assume normalized enumerators over a linearly ordered
+    commutative ring, K > 1, and 2t < d. The all-radius dimension theorem assumes
+    RainsLengthBound n K d at every radius, including t ≥ 5. The separate t ≤ 4
+    theorem uses short-length certificates to cover all lengths with the
+    enumerator hypotheses alone. The overlap theorem only assumes 6t ≤ n + 1.
+  main_results:
+    - declaration: QhbQubitCertify.all_t_overlap
+      comparator_config: comparator.json
+      axioms: [propext, Classical.choice, Quot.sound]
+    - declaration: QhbQubitCertify.qubit_quantum_hamming_bound
+      comparator_config: comparator.json
+      axioms: [propext, Classical.choice, Quot.sound]
+      literature_dependencies:
+        - statement: The Rains length bound for nontrivial binary quantum codes.
+          source: Quantum shadow enumerators, Theorem 15
+    - declaration: QhbQubitCertify.qubit_quantum_hamming_bound_t_le_4
+      comparator_config: comparator.json
+      axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+    - method: manual
+      notes: Sugui designed and directed the formalization, Python verification, and manuscript.
+    - method: agent
+      models: [Gemini, GPT-6.2, GPT-6.1]
+      notes: >-
+        Gemini, GPT-6.2, and GPT-6.1 assisted with code, auditing, and writing.
+        OpenAI Codex assisted with the module port, comparison setup, and editorial pre-audit.
+fidelity:
+  divergences: >-
+    Zhang and Chen start with quantum subspace codes and invoke Rains' shadow
+    bound. Lean starts with abstract weight enumerators and leaves the
+    code-to-enumerator bridge and the derivation of the Rains hypothesis outside
+    the formalization. The overlap estimate is stated as an integer product
+    inequality for every natural separation, with zero overlap at impossible
+    separations. The proof of the short-length cases through radius four shows
+    which enumerator constraints suffice there, a question in quantum coding theory.
+review:
+  status: "self-assessed"
+  notes: >-
+    The companion paper describes kernel verification of the proof and exact
+    arithmetic replay of the supplementary coefficient tables. The related
+    Formal Conjectures pull request concerns a separate contribution. Novelty
+    of the short-length enumerator result is unknown.
+alignment:
+  namespace: QhbQubitCertify
+  statements:
+    - source: Zhang and Chen, arXiv 2606.15558v1, equation (4)
+      lean: QhbQubitCertify.all_t_overlap
+      module: Challenge
+      status: proved
+      note: Integer product inequality for all separations at lengths satisfying 6t ≤ n + 1.
+    - source: Zhang and Chen, arXiv 2606.15558v1, Theorem 1
+      lean: QhbQubitCertify.qubit_quantum_hamming_bound
+      module: Challenge
+      status: proved
+      note: Dimension inequality for abstract enumerators with the explicit Rains length hypothesis.
+    - source: Zhang and Chen, arXiv 2606.15558v1, Theorem 1
+      lean: QhbQubitCertify.qubit_quantum_hamming_bound_t_le_4
+      module: Challenge
+      status: proved
+      note: The dimension inequality at all lengths through radius four follows from the enumerator, dimension and distance hypotheses alone.

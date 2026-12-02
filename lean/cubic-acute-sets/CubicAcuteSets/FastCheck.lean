@@ -1,4 +1,6 @@
-import CubicAcuteSets.Basic
+module
+
+public import CubicAcuteSets.Basic
 
 /-!
 # Fast Kernel Checker for Cubic Acute Sets
@@ -8,6 +10,8 @@ operating over balanced binary trees (`BTree Nat`) so that Lean 4's kernel reduc
 can certify sets of size `>= 128` in `n <= 31` within seconds and default recursion limits.
 Proves soundness `checkAcuteMatrix_sound` returning `IsAcute (xs.map (ofMask n))`.
 -/
+
+@[expose] public section
 
 namespace CubicAcuteSets
 
@@ -1141,3 +1145,5 @@ theorem checkAcuteMatrix_sound {n : Nat} {xs : List Nat}
 end FastMatrixChecker
 
 end CubicAcuteSets
+
+end

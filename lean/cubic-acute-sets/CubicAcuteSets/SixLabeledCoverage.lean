@@ -1,6 +1,10 @@
-import CubicAcuteSets.SixWitnesses
-import CubicAcuteSets.SixLabeledTable
-import CubicAcuteSets.SixClassification
+module
+
+public import CubicAcuteSets.SixWitnesses
+public import CubicAcuteSets.SixLabeledTable
+public import CubicAcuteSets.SixClassification
+
+@[expose] public section
 
 namespace CubicAcuteSets
 
@@ -206,3 +210,5 @@ theorem sixLabeled_240_exact :
     sixLabeledMaskTable_member_ok, fun S hS hlen => sixLabeled_maximum_coverage hS hlen⟩
 
 end CubicAcuteSets
+
+end

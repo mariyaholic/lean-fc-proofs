@@ -1,0 +1,16 @@
+{
+  "challenge_module": "Palomar.CirculantWeighingChallenge",
+  "solution_module": "Palomar.CirculantWeighingSolution",
+  "theorem_names": [
+    "FcBridges.CirculantWeighingBridge.prime_power_multiplier_fixed_translate",
+    "FcBridges.CirculantWeighingBridge.cw_2026_existence_36",
+    "FcBridges.CirculantWeighingBridge.no_cw_858_361",
+    "FcBridges.CirculantWeighingBridge.cw_2026_nonexistence_119"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

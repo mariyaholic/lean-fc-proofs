@@ -1,4 +1,8 @@
-import CubicAcuteSets.Isomorphism
+module
+
+public import CubicAcuteSets.Isomorphism
+
+@[expose] public section
 
 namespace CubicAcuteSets
 
@@ -89,3 +93,5 @@ theorem no_acute_triples_in_dimension_two (S : List (Point 2))
   omega
 
 end CubicAcuteSets
+
+end

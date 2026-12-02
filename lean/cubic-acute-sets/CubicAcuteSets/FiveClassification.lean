@@ -1,4 +1,8 @@
-import CubicAcuteSets.FiveTranslatedFamilies
+module
+
+public import CubicAcuteSets.FiveTranslatedFamilies
+
+@[expose] public section
 
 namespace CubicAcuteSets
 
@@ -57,3 +61,5 @@ theorem dimension_five_eighteen_coordinate_classes :
     a384529_5_ge_18_witnesses.2.1, dimension_five_coord_classification⟩
 
 end CubicAcuteSets
+
+end

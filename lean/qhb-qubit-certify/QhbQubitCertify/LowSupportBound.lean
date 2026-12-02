@@ -1,5 +1,9 @@
-import QhbQubitCertify.Monotonicity
-import QhbQubitCertify.LloydBounds
+module
+
+public import QhbQubitCertify.Monotonicity
+public import QhbQubitCertify.LloydBounds
+
+@[expose] public section
 
 namespace QhbQubitCertify
 
@@ -261,3 +265,5 @@ theorem overlap_low_or_disjoint (n s t : Nat) (hlen : 6*t ≤ n+1)
   · exact overlap_disjoint n s t hs
 
 end QhbQubitCertify
+
+end

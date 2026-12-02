@@ -1,5 +1,9 @@
-import QhbQubitCertify.ChargingBound
-import QhbQubitCertify.Monotonicity
+module
+
+public import QhbQubitCertify.ChargingBound
+public import QhbQubitCertify.Monotonicity
+
+@[expose] public section
 
 namespace QhbQubitCertify
 
@@ -365,3 +369,5 @@ theorem edge_weight_algebra (c a N q S T U P R W V K Kl Kr : Nat)
     _ = _ := by ac_rfl
 
 end QhbQubitCertify
+
+end

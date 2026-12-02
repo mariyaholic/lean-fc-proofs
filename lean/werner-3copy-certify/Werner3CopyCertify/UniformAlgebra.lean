@@ -1,5 +1,9 @@
-import Werner3CopyCertify.UniformCoefficients
-import Std
+module
+
+public import Werner3CopyCertify.UniformCoefficients
+public import Std
+
+@[expose] public section
 
 namespace Werner3CopyCertify.Coefficients
 
@@ -116,3 +120,5 @@ theorem sorted_coefficient_identity {i j k : Nat} (hij : i ≤ j) (hjk : j ≤ k
   exact eqn
 
 end Werner3CopyCertify.Coefficients
+
+end

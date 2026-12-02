@@ -1,5 +1,9 @@
-import Werner3CopyCertify.FiniteSums
-import Werner3CopyCertify.Minimizers
+module
+
+public import Werner3CopyCertify.FiniteSums
+public import Werner3CopyCertify.Minimizers
+
+@[expose] public section
 
 namespace Werner3CopyCertify
 
@@ -87,3 +91,5 @@ theorem curve_of_rank_two {d : Nat} (c : Matrix d) (hr : RankAtMostTwo c)
   curve_lower_bound a c ha hb he (oneSite_of_rank_two c hr) hcuts
 
 end Werner3CopyCertify
+
+end

@@ -1,4 +1,8 @@
-import Werner3CopyCertify.OneSite
+module
+
+public import Werner3CopyCertify.OneSite
+
+@[expose] public section
 
 namespace Werner3CopyCertify.Descent
 
@@ -302,3 +306,5 @@ theorem interval_of_nonnegAt {d : Nat} (hd : 2 ≤ d) {a b : Rat}
   exact descend3 lo hi hn a a b a hb ha hab h2 M hr
 
 end Werner3CopyCertify.Descent
+
+end

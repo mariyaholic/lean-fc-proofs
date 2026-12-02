@@ -1,13 +1,15 @@
-import CubicAcuteSets.Basic
-import CubicAcuteSets.FastCheck
-import CubicAcuteSets.Structure
-import CubicAcuteSets.Witnesses
-import CubicAcuteSets.ExactCerts
-import CubicAcuteSets.ExactCerts8Defs
-import CubicAcuteSets.ExactCerts8A
-import CubicAcuteSets.ExactCerts8B
-import CubicAcuteSets.ExactCerts8C
-import CubicAcuteSets.ExactCerts8D
+module
+
+public import CubicAcuteSets.Basic
+public import CubicAcuteSets.FastCheck
+public import CubicAcuteSets.Structure
+public import CubicAcuteSets.Witnesses
+public import CubicAcuteSets.ExactCerts
+public import CubicAcuteSets.ExactCerts8Defs
+public import CubicAcuteSets.ExactCerts8A
+public import CubicAcuteSets.ExactCerts8B
+public import CubicAcuteSets.ExactCerts8C
+public import CubicAcuteSets.ExactCerts8D
 
 /-!
 # Cubic Acute Sets: Exact Optimality Proofs (`n = 0..8`)
@@ -21,6 +23,8 @@ Proves exact upper bounds `AcuteUpperBound n a(n)` and exactness pairs
 - `n = 8` follows from canonical root reduction, soundness of `checkRootEntriesF`,
   `enumRoots` completeness, and certificates `verify8_0` through `verify8_23`.
 -/
+
+@[expose] public section
 
 namespace CubicAcuteSets
 
@@ -4153,3 +4157,5 @@ theorem not_hasAcuteSet_8_11 : ¬ HasAcuteSet 8 11 :=
 end Exact8
 
 end CubicAcuteSets
+
+end

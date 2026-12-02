@@ -1,4 +1,6 @@
-import CubicAcuteSets.ExactCerts
+module
+
+public import CubicAcuteSets.ExactCerts
 
 /-!
 # Cubic Acute Sets: Binary-Split Certificate Checker (`n = 8`)
@@ -7,6 +9,8 @@ Defines the binary-split bitmask verifier `checkRootF` / `checkRootEntriesF`
 and the canonical root enumerator `enumRoots` used to certify `a(8) = 10`
 without modifying `ExactCerts.lean` (`n = 4..7`).
 -/
+
+@[expose] public section
 
 namespace CubicAcuteSets
 
@@ -205,3 +209,5 @@ def allPts8 : BTree Nat := allMaskTree 8 0
 end ExactVerifierSplit
 
 end CubicAcuteSets
+
+end

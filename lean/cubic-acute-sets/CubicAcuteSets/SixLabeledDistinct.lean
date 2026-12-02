@@ -1,4 +1,8 @@
-import CubicAcuteSets.SixLabeledCoverage
+module
+
+public import CubicAcuteSets.SixLabeledCoverage
+
+@[expose] public section
 
 namespace CubicAcuteSets
 
@@ -61,3 +65,5 @@ theorem sixLabeled_240_distinct_sets_exact :
     fun S hS hlen => sixLabeled_maximum_coverage hS hlen⟩
 
 end CubicAcuteSets
+
+end

@@ -1,6 +1,8 @@
-import CubicAcuteSets.Basic
-import CubicAcuteSets.FastCheck
-import CubicAcuteSets.Structure
+module
+
+public import CubicAcuteSets.Basic
+public import CubicAcuteSets.FastCheck
+public import CubicAcuteSets.Structure
 
 /-!
 # Cubic Acute Sets: Certified Baseline Witnesses and Lifted Bounds
@@ -9,6 +11,8 @@ Encodes explicit acute witnesses for dimensions `0` through `15`, verifies each 
 `checkAcuteMatrix_sound` using kernel `decide`, and derives lifted lower bounds for
 higher dimensions from the general composition theorems in `Structure.lean`.
 -/
+
+@[expose] public section
 
 namespace CubicAcuteSets
 
@@ -322,3 +326,5 @@ theorem hasAcuteSet_90_2097152 : HasAcuteSet 90 2097152 := by
 end DerivedLiftedBounds
 
 end CubicAcuteSets
+
+end

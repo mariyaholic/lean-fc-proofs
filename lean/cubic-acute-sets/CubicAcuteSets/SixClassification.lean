@@ -1,5 +1,9 @@
-import CubicAcuteSets.SixTranslatedCertificates
-import CubicAcuteSets.SixFullExtraction
+module
+
+public import CubicAcuteSets.SixTranslatedCertificates
+public import CubicAcuteSets.SixFullExtraction
+
+@[expose] public section
 
 namespace CubicAcuteSets
 
@@ -69,3 +73,5 @@ theorem a384529_6_exact_classification :
     hDistinct, hBound⟩
 
 end CubicAcuteSets
+
+end

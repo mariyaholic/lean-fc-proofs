@@ -1,4 +1,8 @@
-import SidonC1a.Definitions
+module
+
+public import SidonC1a.Definitions
+
+@[expose] public section
 
 namespace SidonC1a
 

@@ -1,5 +1,9 @@
-import QhbQubitCertify.Classification
-import QhbQubitCertify.LoadCertificates
+module
+
+public import QhbQubitCertify.Classification
+public import QhbQubitCertify.LoadCertificates
+
+@[expose] public section
 
 namespace QhbQubitCertify
 
@@ -114,3 +118,5 @@ theorem ordinary_edge_geometry (t s r c : Nat) (ht : 0 < t) (hs : s+r=2*t)
     simp [hzero]
 
 end QhbQubitCertify
+
+end

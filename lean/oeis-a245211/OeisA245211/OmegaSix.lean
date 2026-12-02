@@ -3,7 +3,10 @@ Copyright (c) 2026 Mar Allen P. Sugui. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mar Allen P. Sugui
 -/
-import OeisA245211.OmegaFive
+
+module
+
+public import OeisA245211.OmegaFive
 
 /-!
 # OEIS A245211: Complete Classification of $\Omega(n) \le 6$ Fixed Points
@@ -25,6 +28,8 @@ This module proves the unconditional exclusion of every positive integer `n` wit
 4. Top-level classification: every fixed point `n` with `omegaBig n ≤ 6` equals `21`, and every
    fixed point `n ≠ 21` satisfies `7 ≤ omegaBig n`.
 -/
+
+public section
 
 namespace OeisA245211
 
@@ -87,15 +92,38 @@ theorem p5q_growth_bound (p q : Nat) (hp : 79 ≤ p) (hq : 7 ≤ q) :
     grind
   grind
 
+-- Test only proper divisors below the trial bound.
+private def hasTrialDivisor (n bound : Nat) : Bool :=
+  (List.range' 2 (min n bound - 2)).any (fun d => dividesB d n)
+
+private def checkPrimeInterval (start width bound : Nat) (primes : List Nat) : Bool :=
+  (List.range' start width).all (fun n => primes.contains n || hasTrialDivisor n bound)
+
+private theorem prime_mem_of_interval_check {start width bound n : Nat} {primes : List Nat}
+    (check : checkPrimeInterval start width bound primes = true)
+    (hlo : start ≤ n) (hhi : n < start + width) (hp : IsPrime n) : n ∈ primes := by
+  have hn := List.all_eq_true.mp check n (List.mem_range'_1.mpr ⟨hlo, hhi⟩)
+  rcases Bool.or_eq_true_iff.mp hn with hmem | hdiv
+  · exact List.contains_iff_mem.mp hmem
+  · obtain ⟨d, hd, hdvd⟩ := List.any_eq_true.mp hdiv
+    obtain ⟨hdlo, hdhi⟩ := List.mem_range'_1.mp hd
+    have hdlt : d < n := by omega
+    exact False.elim (not_proper_dvd_of_isPrime hp (by omega) hdlt
+      ((dividesB_eq_true d n).mp hdvd).2)
+
+private theorem prime_ge_of_interval_check {start width bound n : Nat}
+    (check : checkPrimeInterval start width bound [] = true)
+    (hlo : start ≤ n) (hp : IsPrime n) : start + width ≤ n := by
+  apply Nat.le_of_not_gt
+  intro hhi
+  simpa using prime_mem_of_interval_check check hlo hhi hp
+
 private theorem prime_11_to_73 {p : Nat} (hp : IsPrime p) (hlo : 11 ≤ p) (hhi : p < 79) :
     p = 11 ∨ p = 13 ∨ p = 17 ∨ p = 19 ∨ p = 23 ∨ p = 29 ∨ p = 31 ∨ p = 37 ∨
       p = 41 ∨ p = 43 ∨ p = 47 ∨ p = 53 ∨ p = 59 ∨ p = 61 ∨ p = 67 ∨ p = 71 ∨ p = 73 := by
-  have hdec : ∀ x : Fin 79, 11 ≤ x.1 → IsPrime x.1 →
-      x.1 = 11 ∨ x.1 = 13 ∨ x.1 = 17 ∨ x.1 = 19 ∨ x.1 = 23 ∨ x.1 = 29 ∨ x.1 = 31 ∨ x.1 = 37 ∨
-        x.1 = 41 ∨ x.1 = 43 ∨ x.1 = 47 ∨ x.1 = 53 ∨ x.1 = 59 ∨ x.1 = 61 ∨ x.1 = 67 ∨ x.1 = 71 ∨ x.1 = 73 := by
-    decide
-  have hx := hdec ⟨p, hhi⟩ hlo hp
-  simpa using hx
+  have hmem := prime_mem_of_interval_check (start := 11) (width := 68) (bound := 9)
+    (primes := [11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73]) (by decide) hlo hhi hp
+  simpa only [List.mem_cons, List.not_mem_nil, or_false] using hmem
 
 /-- **Family `(5, 1)`: `p ^ 5 * q` exclusion**:
     For primes `p ≠ q` with `5 ≤ p` and `5 ≤ q`, `¬ IsFixedPoint (p ^ 5 * q)`. -/
@@ -393,7 +421,7 @@ theorem p4qr_growth_bound (p q r : Nat) (hp : 53 ≤ p) (hq : 29 ≤ q) (hr : 31
   have hrhs : 148889813499 * (p ^ 4 * q * r) < 7093542419 * (21 * p ^ 4 * q * r) := by
     have hC : 7093542419 * (21 * p ^ 4 * q * r) = 148964390799 * (p ^ 4 * q * r) := by grind
     rw [hC]
-    exact Nat.mul_lt_mul_of_pos_right (by decide) hpqr_pos
+    exact Nat.mul_lt_mul_of_pos_right (by omega) hpqr_pos
   exact Nat.lt_of_mul_lt_mul_left (Nat.lt_of_le_of_lt h123 hrhs)
 
 private theorem prime_dvd_21p4qr_impossible {f p q r : Nat}
@@ -427,7 +455,7 @@ private theorem prime_dvd_21p4qr_mem_qr {f p q r : Nat}
     rw [this]; exact h3.mul_right h7
   have hcp : Nat.Coprime f (p ^ 4) := (coprime_primes_ne hf hp hfp).pow_right 4
   have hdvd1 : f ∣ q * r := by
-    have hassoc : 21 * p ^ 4 * q * r = (21 * p ^ 4) * (q * r) := by grind
+    have hassoc : 21 * p ^ 4 * q * r = (21 * p ^ 4) * (q * r) := Nat.mul_assoc ..
     rw [hassoc] at hdvd
     exact (h21.mul_right hcp).dvd_of_dvd_mul_left hdvd
   by_cases hfq : f = q
@@ -440,34 +468,30 @@ private theorem prime_dvd_21p4qr_mem_qr {f p q r : Nat}
 
 private theorem prime_17_to_47 {p : Nat} (hp : IsPrime p) (hlo : 17 ≤ p) (hhi : p < 53) :
     p = 17 ∨ p = 19 ∨ p = 23 ∨ p = 29 ∨ p = 31 ∨ p = 37 ∨ p = 41 ∨ p = 43 ∨ p = 47 := by
-  have hdec : ∀ x : Fin 53, 17 ≤ x.1 → IsPrime x.1 →
-      x.1 = 17 ∨ x.1 = 19 ∨ x.1 = 23 ∨ x.1 = 29 ∨ x.1 = 31 ∨ x.1 = 37 ∨ x.1 = 41 ∨ x.1 = 43 ∨ x.1 = 47 := by
-    decide
-  have hx := hdec ⟨p, hhi⟩ hlo hp
-  simpa using hx
+  have hmem := prime_mem_of_interval_check (start := 17) (width := 36) (bound := 8)
+    (primes := [17, 19, 23, 29, 31, 37, 41, 43, 47]) (by decide) hlo hhi hp
+  simpa only [List.mem_cons, List.not_mem_nil, or_false] using hmem
 
 private theorem prime_11_to_23 {q : Nat} (hq : IsPrime q) (hlo : 11 ≤ q) (hhi : q < 29) :
     q = 11 ∨ q = 13 ∨ q = 17 ∨ q = 19 ∨ q = 23 := by
-  have hdec : ∀ x : Fin 29, 11 ≤ x.1 → IsPrime x.1 →
-      x.1 = 11 ∨ x.1 = 13 ∨ x.1 = 17 ∨ x.1 = 19 ∨ x.1 = 23 := by
-    decide
-  have hx := hdec ⟨q, hhi⟩ hlo hq
-  simpa using hx
+  have hmem := prime_mem_of_interval_check (start := 11) (width := 18) (bound := 6)
+    (primes := [11, 13, 17, 19, 23]) (by decide) hlo hhi hq
+  simpa only [List.mem_cons, List.not_mem_nil, or_false] using hmem
 
 private theorem prime_11_to_29 {q : Nat} (hq : IsPrime q) (hlo : 11 ≤ q) (hhi : q < 31) :
     q = 11 ∨ q = 13 ∨ q = 17 ∨ q = 19 ∨ q = 23 ∨ q = 29 := by
-  have hdec : ∀ x : Fin 31, 11 ≤ x.1 → IsPrime x.1 →
-      x.1 = 11 ∨ x.1 = 13 ∨ x.1 = 17 ∨ x.1 = 19 ∨ x.1 = 23 ∨ x.1 = 29 := by
-    decide
-  have hx := hdec ⟨q, hhi⟩ hlo hq
-  simpa using hx
+  have hmem := prime_mem_of_interval_check (start := 11) (width := 20) (bound := 6)
+    (primes := [11, 13, 17, 19, 23, 29]) (by decide) hlo hhi hq
+  simpa only [List.mem_cons, List.not_mem_nil, or_false] using hmem
 
 private theorem not_nine_dvd_21p4qr {p q r : Nat}
     (hp : IsPrime p) (hq : IsPrime q) (hr : IsPrime r)
     (hp5 : 5 ≤ p) (hq5 : 5 ≤ q) (hr5 : 5 ≤ r)
     (hdvd : 9 ∣ 21 * p ^ 4 * q * r) : False := by
-  obtain ⟨k, hk⟩ := hdvd
-  have h3dvd : 3 ∣ p ^ 4 * q * r := ⟨7 * k, by grind⟩
+  have h3dvd : 3 ∣ 7 * (p ^ 4 * q * r) := by
+    apply (Nat.mul_dvd_mul_iff_left (a := 3) (by decide)).mp
+    simpa only [← Nat.mul_assoc] using hdvd
+  have h3dvd := (show Nat.Coprime 3 7 by decide).dvd_of_dvd_mul_left h3dvd
   have h3p : Nat.Coprime 3 p := coprime_primes_ne isPrime_3 hp (by omega)
   have h3q : Nat.Coprime 3 q := coprime_primes_ne isPrime_3 hq (by omega)
   have h3r : Nat.Coprime 3 r := coprime_primes_ne isPrime_3 hr (by omega)
@@ -476,6 +500,59 @@ private theorem not_nine_dvd_21p4qr {p q r : Nat}
   have hgcd : 3 ∣ Nat.gcd 3 (p ^ 4 * q * r) := Nat.dvd_gcd (Nat.dvd_refl 3) h3dvd
   rw [hcop] at hgcd
   omega
+
+-- Any proper factorization has a factor below the given square bound.
+private theorem isPrime_of_trial_division (n bound : Nat)
+    (check : (decide (2 ≤ n) && decide (n < bound * bound) && !hasTrialDivisor n bound) = true) :
+    IsPrime n := by
+  simp only [Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq] at check
+  obtain ⟨⟨hn, hbound⟩, hdiv⟩ := check
+  have not_dvd {d : Nat} (hd2 : 2 ≤ d) (hdn : d < n) (hdb : d < bound) : ¬ d ∣ n := by
+    intro hdvd
+    have hmem : d ∈ List.range' 2 (min n bound - 2) :=
+      List.mem_range'_1.mpr ⟨hd2, by omega⟩
+    exact List.any_eq_false.mp hdiv d hmem
+      ((dividesB_eq_true d n).mpr ⟨by omega, hdvd⟩)
+  refine ⟨hn, ?_⟩
+  intro d hd
+  by_cases h1 : d = 1
+  · exact Or.inl h1
+  by_cases heq : d = n
+  · exact Or.inr heq
+  exfalso
+  have hd2 : 2 ≤ d := by
+    have hdpos := Nat.pos_of_dvd_of_pos hd (by omega)
+    omega
+  have hdlt := Nat.lt_of_le_of_ne (Nat.le_of_dvd (by omega) hd) heq
+  obtain ⟨e, he⟩ := hd
+  have he2 : 2 ≤ e := by
+    by_cases he0 : e = 0
+    · simp [he0] at he
+      omega
+    by_cases he1 : e = 1
+    · simp [he1] at he
+      omega
+    omega
+  by_cases hsmall : d < bound
+  · exact not_dvd hd2 hdlt hsmall ⟨e, he⟩
+  have hesmall : e < bound := by
+    apply Nat.lt_of_not_ge
+    intro h
+    apply Nat.not_le_of_lt hbound
+    rw [he]
+    exact Nat.mul_le_mul (Nat.le_of_not_gt hsmall) h
+  have hen : e < n := by
+    rw [he]
+    simpa only [Nat.one_mul] using
+      (Nat.mul_lt_mul_of_pos_right (show 1 < d by omega) (show 0 < e by omega))
+  exact not_dvd he2 hen hesmall ⟨d, he.trans (Nat.mul_comm d e)⟩
+
+private theorem dvd_mul_three {d a b c : Nat}
+    (h : d ∣ a ∨ d ∣ b ∨ d ∣ c) : d ∣ a * b * c := by
+  rcases h with ha | hb | hc
+  · exact Nat.dvd_mul_right_of_dvd (Nat.dvd_mul_right_of_dvd ha b) c
+  · exact Nat.dvd_mul_right_of_dvd (Nat.dvd_mul_left_of_dvd hb a) c
+  · exact Nat.dvd_mul_left_of_dvd hc (a * b)
 
 /-- **Family `(4, 1, 1)`: `p ^ 4 * q * r` exclusion**:
     For primes `5 ≤ p, q, r` with `p ≠ q`, `p ≠ r`, `q < r`, `¬ IsFixedPoint (p ^ 4 * q * r)`. -/
@@ -505,16 +582,14 @@ theorem not_isFixedPoint_prime_four_mul_two_primes {p q r : Nat}
     have := Nat.mul_le_mul this hr5
     omega
   have hdom_q : 1 * tau (p ^ 4 * r) < q :=
-    sharpened_dominance_bound hq (by decide) hp4r_gt1 (by rw [Nat.pow_one]; grind) hcop_q_p4r hfp
+    sharpened_dominance_bound hq (by decide) hp4r_gt1 (by rw [Nat.pow_one]; ac_rfl) hcop_q_p4r hfp
   rw [tau_mul_of_coprime (hcop_pr.pow_left 4) (Nat.pow_pos hp_pos) hr_pos,
     tau_prime_pow hp 4, tau_of_isPrime hr] at hdom_q
   have hq11 : 11 ≤ q := by omega
-  have hr13 : 13 ≤ r := by
-    by_cases h12 : r = 12
-    · exfalso; exact (by decide : ¬ IsPrime 12) (h12 ▸ hr)
-    · omega
+  have hr13 : 13 ≤ r :=
+    prime_ge_of_interval_check (start := 12) (width := 1) (bound := 3) (by decide) (by omega) hr
   have hS_eq := ((isFixedPoint_iff_fullMoment _).mp hfp).2
-  have hmul_assoc : p ^ 4 * q * r = p ^ 4 * (q * r) := by grind
+  have hmul_assoc : p ^ 4 * q * r = p ^ 4 * (q * r) := Nat.mul_assoc ..
   rw [hmul_assoc, fullMoment_mul_of_coprime hcop_p4_qr, fullMoment_mul_of_coprime hcop_qr,
     fullMoment_prime_pow_four hp, fullMoment_prime hq, fullMoment_prime hr,
     tau_mul_of_coprime hcop_p4_qr (Nat.pow_pos hp_pos) (Nat.mul_pos hq_pos hr_pos),
@@ -527,58 +602,65 @@ theorem not_isFixedPoint_prime_four_mul_two_primes {p q r : Nat}
       q = 11 ∨ q = 13 ∨ q = 17 ∨ q = 19 ∨ q = 23 → False := by
     intro hp5' hp47 hq_cases
     rcases hq_cases with rfl | rfl | rfl | rfl | rfl
-    · have h23_dvd : 23 ∣ 21 * p ^ 4 * 11 * r :=
-        ⟨(5 * p ^ 4 + 4 * p ^ 3 + 3 * p ^ 2 + 2 * p + 1) * (2 * r + 1), by grind⟩
-      have h23_mem := prime_dvd_21p4qr_mem_qr (by decide : IsPrime 23) hp hq hr
+    · have h23_dvd : 23 ∣ 21 * p ^ 4 * 11 * r := by
+        rw [← hS_eq]
+        exact dvd_mul_three (Or.inr (Or.inl (by decide)))
+      have h23_mem := prime_dvd_21p4qr_mem_qr (isPrime_of_trial_division 23 5 (by decide)) hp hq hr
         (by decide) (by decide) (by omega) h23_dvd
       rcases h23_mem with h11 | rfl
       · omega
-      · have h47_dvd : 47 ∣ 21 * p ^ 4 * 11 * 23 :=
-          ⟨(5 * p ^ 4 + 4 * p ^ 3 + 3 * p ^ 2 + 2 * p + 1) * (2 * 11 + 1), by grind⟩
-        exact prime_dvd_21p4qr_impossible (by decide : IsPrime 47) hp hq hr
+      · have h47_dvd : 47 ∣ 21 * p ^ 4 * 11 * 23 := by
+          rw [← hS_eq]
+          exact dvd_mul_three (Or.inr (Or.inr (by decide)))
+        exact prime_dvd_21p4qr_impossible (isPrime_of_trial_division 47 7 (by decide)) hp hq hr
           (by decide) (by decide) (by omega) (by decide) (by decide) h47_dvd
-    · have h9_dvd : 9 ∣ 21 * p ^ 4 * 13 * r :=
-        ⟨3 * (5 * p ^ 4 + 4 * p ^ 3 + 3 * p ^ 2 + 2 * p + 1) * (2 * r + 1), by grind⟩
+    · have h9_dvd : 9 ∣ 21 * p ^ 4 * 13 * r := by
+        rw [← hS_eq]
+        exact dvd_mul_three (Or.inr (Or.inl (by decide)))
       exact not_nine_dvd_21p4qr hp hq hr hp5' hq5 hr5 h9_dvd
-    · have h5_dvd : 5 ∣ 21 * p ^ 4 * 17 * r :=
-        ⟨7 * (5 * p ^ 4 + 4 * p ^ 3 + 3 * p ^ 2 + 2 * p + 1) * (2 * r + 1), by grind⟩
+    · have h5_dvd : 5 ∣ 21 * p ^ 4 * 17 * r := by
+        rw [← hS_eq]
+        exact dvd_mul_three (Or.inr (Or.inl (by decide)))
       exact prime_dvd_21p4qr_impossible isPrime_5 hp hq hr
         (by decide) (by decide) (by omega) (by decide) (by omega) h5_dvd
-    · have h13_dvd : 13 ∣ 21 * p ^ 4 * 19 * r :=
-        ⟨3 * (5 * p ^ 4 + 4 * p ^ 3 + 3 * p ^ 2 + 2 * p + 1) * (2 * r + 1), by grind⟩
-      exact prime_dvd_21p4qr_impossible (by decide : IsPrime 13) hp hq hr
+    · have h13_dvd : 13 ∣ 21 * p ^ 4 * 19 * r := by
+        rw [← hS_eq]
+        exact dvd_mul_three (Or.inr (Or.inl (by decide)))
+      exact prime_dvd_21p4qr_impossible (isPrime_of_trial_division 13 4 (by decide)) hp hq hr
         (by decide) (by decide) (by omega) (by decide) (by omega) h13_dvd
-    · have h47_dvd : 47 ∣ 21 * p ^ 4 * 23 * r :=
-        ⟨(5 * p ^ 4 + 4 * p ^ 3 + 3 * p ^ 2 + 2 * p + 1) * (2 * r + 1), by grind⟩
-      have h47_mem := prime_dvd_21p4qr_mem_qr (by decide : IsPrime 47) hp hq hr
+    · have h47_dvd : 47 ∣ 21 * p ^ 4 * 23 * r := by
+        rw [← hS_eq]
+        exact dvd_mul_three (Or.inr (Or.inl (by decide)))
+      have h47_mem := prime_dvd_21p4qr_mem_qr (isPrime_of_trial_division 47 7 (by decide)) hp hq hr
         (by decide) (by decide) (by omega) h47_dvd
       rcases h47_mem with h23 | rfl
       · omega
-      · have h5_dvd : 5 ∣ 21 * p ^ 4 * 23 * 47 :=
-          ⟨19 * (5 * p ^ 4 + 4 * p ^ 3 + 3 * p ^ 2 + 2 * p + 1) * (2 * 23 + 1), by grind⟩
+      · have h5_dvd : 5 ∣ 21 * p ^ 4 * 23 * 47 := by
+          rw [← hS_eq]
+          exact dvd_mul_three (Or.inr (Or.inr (by decide)))
         exact prime_dvd_21p4qr_impossible isPrime_5 hp hq hr
           (by decide) (by decide) (by omega) (by decide) (by decide) h5_dvd
   by_cases hp53 : 53 ≤ p
   · by_cases hq29 : 29 ≤ q
-    · have hr31 : 31 ≤ r := by
-        by_cases h30 : r = 30
-        · exfalso; exact (by decide : ¬ IsPrime 30) (h30 ▸ hr)
-        · omega
+    · have hr31 : 31 ≤ r :=
+        prime_ge_of_interval_check (start := 30) (width := 1) (bound := 3) (by decide) (by omega) hr
       have hlt := p4qr_growth_bound p q r hp53 hq29 hr31
       omega
     · exact small_q_kill hp5 (by omega) (prime_11_to_23 hq hq11 (by omega))
   · have hp_cases := prime_17_to_47 hp hp17 (by omega)
     rcases hp_cases with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     · -- `p = 17`: `S(17^4) = 438159 = 3 * 19 * 7687`, `19 ∣ S(17^4)`
-      have h19_dvd : 19 ∣ 21 * 17 ^ 4 * q * r :=
-        ⟨23061 * (2 * q + 1) * (2 * r + 1), by grind⟩
-      have h19_mem := prime_dvd_21p4qr_mem_qr (by decide : IsPrime 19) hp hq hr
+      have h19_dvd : 19 ∣ 21 * 17 ^ 4 * q * r := by
+        rw [← hS_eq]
+        exact dvd_mul_three (Or.inl (by decide))
+      have h19_mem := prime_dvd_21p4qr_mem_qr (isPrime_of_trial_division 19 5 (by decide)) hp hq hr
         (by decide) (by decide) (by decide) h19_dvd
       rcases h19_mem with rfl | rfl
       · -- `q = 19`: `2 * 19 + 1 = 39 = 3 * 13` => `13 = r < 19`, contradiction
-        have h13_dvd : 13 ∣ 21 * 17 ^ 4 * 19 * r :=
-          ⟨3 * 438159 * (2 * r + 1), by grind⟩
-        exact prime_dvd_21p4qr_impossible (by decide : IsPrime 13) hp hq hr
+        have h13_dvd : 13 ∣ 21 * 17 ^ 4 * 19 * r := by
+          rw [← hS_eq]
+          exact dvd_mul_three (Or.inr (Or.inl (by decide)))
+        exact prime_dvd_21p4qr_impossible (isPrime_of_trial_division 13 4 (by decide)) hp hq hr
           (by decide) (by decide) (by decide) (by decide) (by omega) h13_dvd
       · -- `r = 19`: `11 ≤ q < 19`, so `q ∈ {11, 13, 17}` (and `q ≠ 17`)
         have hq_cases : q = 11 ∨ q = 13 := by
@@ -589,30 +671,34 @@ theorem not_isFixedPoint_prime_four_mul_two_primes {p q r : Nat}
         · revert hS_eq; decide
         · revert hS_eq; decide
     · -- `p = 19`: `S(19^4) = 680163 = 3 * 11 * 20611`, `11 ∣ S(19^4)`, since `11 ≤ q < r`, `q = 11`!
-      have h11_dvd : 11 ∣ 21 * 19 ^ 4 * q * r :=
-        ⟨61833 * (2 * q + 1) * (2 * r + 1), by grind⟩
+      have h11_dvd : 11 ∣ 21 * 19 ^ 4 * q * r := by
+        rw [← hS_eq]
+        exact dvd_mul_three (Or.inl (by decide))
       have h11_mem := prime_dvd_21p4qr_mem_qr isPrime_11 hp hq hr
         (by decide) (by decide) (by decide) h11_dvd
       rcases h11_mem with rfl | rfl
       · -- `q = 11`: `2 * 11 + 1 = 23` => `r = 23`
-        have h23_dvd : 23 ∣ 21 * 19 ^ 4 * 11 * r :=
-          ⟨680163 * (2 * r + 1), by grind⟩
-        have h23_mem := prime_dvd_21p4qr_mem_qr (by decide : IsPrime 23) hp hq hr
+        have h23_dvd : 23 ∣ 21 * 19 ^ 4 * 11 * r := by
+          rw [← hS_eq]
+          exact dvd_mul_three (Or.inr (Or.inl (by decide)))
+        have h23_mem := prime_dvd_21p4qr_mem_qr (isPrime_of_trial_division 23 5 (by decide)) hp hq hr
           (by decide) (by decide) (by decide) h23_dvd
         rcases h23_mem with h11 | rfl
         · omega
         · revert hS_eq; decide
       · omega
     · -- `p = 23`: `S(23^4) = 1449507 = 3 * 29 * 16661`, `29 ∣ S(23^4)`
-      have h29_dvd : 29 ∣ 21 * 23 ^ 4 * q * r :=
-        ⟨49983 * (2 * q + 1) * (2 * r + 1), by grind⟩
+      have h29_dvd : 29 ∣ 21 * 23 ^ 4 * q * r := by
+        rw [← hS_eq]
+        exact dvd_mul_three (Or.inl (by decide))
       have h29_mem := prime_dvd_21p4qr_mem_qr isPrime_29 hp hq hr
         (by decide) (by decide) (by decide) h29_dvd
       rcases h29_mem with rfl | rfl
       · -- `q = 29`: `2 * 29 + 1 = 59` => `r = 59`
-        have h59_dvd : 59 ∣ 21 * 23 ^ 4 * 29 * r :=
-          ⟨1449507 * (2 * r + 1), by grind⟩
-        have h59_mem := prime_dvd_21p4qr_mem_qr (by decide : IsPrime 59) hp hq hr
+        have h59_dvd : 59 ∣ 21 * 23 ^ 4 * 29 * r := by
+          rw [← hS_eq]
+          exact dvd_mul_three (Or.inr (Or.inl (by decide)))
+        have h59_mem := prime_dvd_21p4qr_mem_qr (isPrime_of_trial_division 59 8 (by decide)) hp hq hr
           (by decide) (by decide) (by decide) h59_dvd
         rcases h59_mem with h29 | rfl
         · omega
@@ -626,15 +712,17 @@ theorem not_isFixedPoint_prime_four_mul_two_primes {p q r : Nat}
         · revert hS_eq; decide
         · exact absurd rfl hpq
     · -- `p = 29`: `S(29^4) = 3636543 = 3 * 19 * 63799`, `19 ∣ S(29^4)`
-      have h19_dvd : 19 ∣ 21 * 29 ^ 4 * q * r :=
-        ⟨191397 * (2 * q + 1) * (2 * r + 1), by grind⟩
-      have h19_mem := prime_dvd_21p4qr_mem_qr (by decide : IsPrime 19) hp hq hr
+      have h19_dvd : 19 ∣ 21 * 29 ^ 4 * q * r := by
+        rw [← hS_eq]
+        exact dvd_mul_three (Or.inl (by decide))
+      have h19_mem := prime_dvd_21p4qr_mem_qr (isPrime_of_trial_division 19 5 (by decide)) hp hq hr
         (by decide) (by decide) (by decide) h19_dvd
       rcases h19_mem with rfl | rfl
       · -- `q = 19`: `2 * 19 + 1 = 39` => `13 ∣ RHS`, `13 ∉ {3, 7, 29, 19}` and `13 < 19 < r`
-        have h13_dvd : 13 ∣ 21 * 29 ^ 4 * 19 * r :=
-          ⟨3 * 3636543 * (2 * r + 1), by grind⟩
-        exact prime_dvd_21p4qr_impossible (by decide : IsPrime 13) hp hq hr
+        have h13_dvd : 13 ∣ 21 * 29 ^ 4 * 19 * r := by
+          rw [← hS_eq]
+          exact dvd_mul_three (Or.inr (Or.inl (by decide)))
+        exact prime_dvd_21p4qr_impossible (isPrime_of_trial_division 13 4 (by decide)) hp hq hr
           (by decide) (by decide) (by decide) (by decide) (by omega) h13_dvd
       · -- `r = 19`: `11 ≤ q < 19`, so `q ∈ {11, 13, 17}`
         have hq_cases : q = 11 ∨ q = 13 ∨ q = 17 := by
@@ -645,40 +733,42 @@ theorem not_isFixedPoint_prime_four_mul_two_primes {p q r : Nat}
         · revert hS_eq; decide
         · revert hS_eq; decide
     · -- `p = 31`: `S(31^4) = 4739715`, `5 ∣ S(31^4)`
-      have h5_dvd : 5 ∣ 21 * 31 ^ 4 * q * r :=
-        ⟨947943 * (2 * q + 1) * (2 * r + 1), by grind⟩
+      have h5_dvd : 5 ∣ 21 * 31 ^ 4 * q * r := by
+        rw [← hS_eq]
+        exact dvd_mul_three (Or.inl (by decide))
       exact prime_dvd_21p4qr_impossible isPrime_5 hp hq hr
         (by decide) (by decide) (by decide) (by omega) (by omega) h5_dvd
     · -- `p = 37`: `S(37^4) = 9577599 = 3 * 367 * 8699`, `367 ∣ S(37^4)` and `8699 ∣ S(37^4)`
-      have h367_dvd : 367 ∣ 21 * 37 ^ 4 * q * r :=
-        ⟨26097 * (2 * q + 1) * (2 * r + 1), by grind⟩
-      have h367_mem := prime_dvd_21p4qr_mem_qr (by decide : IsPrime 367) hp hq hr
+      have h367_dvd : 367 ∣ 21 * 37 ^ 4 * q * r := by
+        rw [← hS_eq]
+        exact dvd_mul_three (Or.inl (by decide))
+      have h367 : IsPrime 367 :=
+        isPrime_of_trial_division 367 20 (by decide)
+      have h367_mem := prime_dvd_21p4qr_mem_qr h367 hp hq hr
         (by decide) (by decide) (by decide) h367_dvd
       rcases h367_mem with rfl | rfl
       · -- `q = 367`: `2 * 367 + 1 = 735 = 3 * 5 * 7^2`, so `5 ∣ LHS`!
-        have h5_dvd : 5 ∣ 21 * 37 ^ 4 * 367 * r :=
-          ⟨147 * 9577599 * (2 * r + 1), by grind⟩
+        have h5_dvd : 5 ∣ 21 * 37 ^ 4 * 367 * r := by
+          rw [← hS_eq]
+          exact dvd_mul_three (Or.inr (Or.inl (by decide)))
         exact prime_dvd_21p4qr_impossible isPrime_5 hp hq hr
           (by decide) (by decide) (by decide) (by decide) (by omega) h5_dvd
       · -- `r = 367`: `2 * 367 + 1 = 735 = 3 * 5 * 7^2`, so `5 ∣ LHS`!
-        have h5_dvd : 5 ∣ 21 * 37 ^ 4 * q * 367 :=
-          ⟨147 * 9577599 * (2 * q + 1), by grind⟩
+        have h5_dvd : 5 ∣ 21 * 37 ^ 4 * q * 367 := by
+          rw [← hS_eq]
+          exact dvd_mul_three (Or.inr (Or.inr (by decide)))
         exact prime_dvd_21p4qr_impossible isPrime_5 hp hq hr
           (by decide) (by decide) (by decide) (by omega) (by decide) h5_dvd
     · -- `p = 41`: `S(41^4) = 14409615`, `5 ∣ S(41^4)`
-      have h5_dvd : 5 ∣ 21 * 41 ^ 4 * q * r :=
-        ⟨2881923 * (2 * q + 1) * (2 * r + 1), by grind⟩
+      have h5_dvd : 5 ∣ 21 * 41 ^ 4 * q * r := by
+        rw [← hS_eq]
+        exact dvd_mul_three (Or.inl (by decide))
       exact prime_dvd_21p4qr_impossible isPrime_5 hp hq hr
         (by decide) (by decide) (by decide) (by omega) (by omega) h5_dvd
     · -- `p = 43`: `S(43^4) = 17417667`
       by_cases hq31 : 31 ≤ q
-      · have hr37 : 37 ≤ r := by
-          by_cases h32 : r = 32; · exfalso; exact (by decide : ¬ IsPrime 32) (h32 ▸ hr)
-          by_cases h33 : r = 33; · exfalso; exact (by decide : ¬ IsPrime 33) (h33 ▸ hr)
-          by_cases h34 : r = 34; · exfalso; exact (by decide : ¬ IsPrime 34) (h34 ▸ hr)
-          by_cases h35 : r = 35; · exfalso; exact (by decide : ¬ IsPrime 35) (h35 ▸ hr)
-          by_cases h36 : r = 36; · exfalso; exact (by decide : ¬ IsPrime 36) (h36 ▸ hr)
-          omega
+      · have hr37 : 37 ≤ r :=
+          prime_ge_of_interval_check (start := 32) (width := 5) (bound := 6) (by decide) (by omega) hr
         have h1 : 31 * (2 * q + 1) ≤ 63 * q := by omega
         have h2 : 37 * (2 * r + 1) ≤ 75 * r := by omega
         have h12 := Nat.mul_le_mul h1 h2
@@ -691,63 +781,72 @@ theorem not_isFixedPoint_prime_four_mul_two_primes {p q r : Nat}
           have hC : 1147 * (21 * 43 ^ 4 * q * r) = 82301500767 * (q * r) := by grind
           have hD : 17417667 * 4725 * (q * r) = 82298476575 * (q * r) := by grind
           rw [hC, hD]
-          exact Nat.mul_lt_mul_of_pos_right (by decide) (Nat.mul_pos hq_pos hr_pos)
+          have hcoeff : 82298476575 < 82301500767 := by omega
+          exact Nat.mul_lt_mul_of_pos_right hcoeff (Nat.mul_pos hq_pos hr_pos)
         have hlt := Nat.lt_of_mul_lt_mul_left (Nat.lt_of_le_of_lt hmul hrhs)
-        have hS43 : 5 * 43 ^ 4 + 4 * 43 ^ 3 + 3 * 43 ^ 2 + 2 * 43 + 1 = 17417667 := by decide
-        rw [hS43] at hS_eq
-        omega
+        change 17417667 * (2 * q + 1) * (2 * r + 1) = 21 * 43 ^ 4 * q * r at hS_eq
+        exact (Nat.ne_of_lt hlt) hS_eq
       · have hq_cases := prime_11_to_29 hq hq11 (by omega)
         rcases hq_cases with rfl | rfl | rfl | rfl | rfl | rfl
         · -- `q = 11`: `23 ∣ 23`, and `23 ∉ {3, 7, 43}`, so `r = 23`
-          have h23_dvd : 23 ∣ 21 * 43 ^ 4 * 11 * r :=
-            ⟨(5 * 43 ^ 4 + 4 * 43 ^ 3 + 3 * 43 ^ 2 + 2 * 43 + 1) * (2 * r + 1), by grind⟩
-          have h23_mem := prime_dvd_21p4qr_mem_qr (by decide : IsPrime 23) hp hq hr
+          have h23_dvd : 23 ∣ 21 * 43 ^ 4 * 11 * r := by
+            rw [← hS_eq]
+            exact dvd_mul_three (Or.inr (Or.inl (by decide)))
+          have h23_mem := prime_dvd_21p4qr_mem_qr (isPrime_of_trial_division 23 5 (by decide)) hp hq hr
             (by decide) (by decide) (by decide) h23_dvd
           rcases h23_mem with h11 | rfl
           · omega
           · revert hS_eq; decide
         · -- `q = 13`: `9 ∣ 27`
-          have h9_dvd : 9 ∣ 21 * 43 ^ 4 * 13 * r :=
-            ⟨3 * (5 * 43 ^ 4 + 4 * 43 ^ 3 + 3 * 43 ^ 2 + 2 * 43 + 1) * (2 * r + 1), by grind⟩
+          have h9_dvd : 9 ∣ 21 * 43 ^ 4 * 13 * r := by
+            rw [← hS_eq]
+            exact dvd_mul_three (Or.inr (Or.inl (by decide)))
           exact not_nine_dvd_21p4qr hp hq hr hp5 hq5 hr5 h9_dvd
         · -- `q = 17`: `5 ∣ 35`
-          have h5_dvd : 5 ∣ 21 * 43 ^ 4 * 17 * r :=
-            ⟨7 * (5 * 43 ^ 4 + 4 * 43 ^ 3 + 3 * 43 ^ 2 + 2 * 43 + 1) * (2 * r + 1), by grind⟩
+          have h5_dvd : 5 ∣ 21 * 43 ^ 4 * 17 * r := by
+            rw [← hS_eq]
+            exact dvd_mul_three (Or.inr (Or.inl (by decide)))
           exact prime_dvd_21p4qr_impossible isPrime_5 hp hq hr
             (by decide) (by decide) (by decide) (by decide) (by omega) h5_dvd
         · -- `q = 19`: `13 ∣ 39`
-          have h13_dvd : 13 ∣ 21 * 43 ^ 4 * 19 * r :=
-            ⟨3 * (5 * 43 ^ 4 + 4 * 43 ^ 3 + 3 * 43 ^ 2 + 2 * 43 + 1) * (2 * r + 1), by grind⟩
-          exact prime_dvd_21p4qr_impossible (by decide : IsPrime 13) hp hq hr
+          have h13_dvd : 13 ∣ 21 * 43 ^ 4 * 19 * r := by
+            rw [← hS_eq]
+            exact dvd_mul_three (Or.inr (Or.inl (by decide)))
+          exact prime_dvd_21p4qr_impossible (isPrime_of_trial_division 13 4 (by decide)) hp hq hr
             (by decide) (by decide) (by decide) (by decide) (by omega) h13_dvd
         · -- `q = 23`: `47 ∣ 47`, `47 ≠ 43`, so `r = 47`, then `5 ∣ 95`
-          have h47_dvd : 47 ∣ 21 * 43 ^ 4 * 23 * r :=
-            ⟨(5 * 43 ^ 4 + 4 * 43 ^ 3 + 3 * 43 ^ 2 + 2 * 43 + 1) * (2 * r + 1), by grind⟩
-          have h47_mem := prime_dvd_21p4qr_mem_qr (by decide : IsPrime 47) hp hq hr
+          have h47_dvd : 47 ∣ 21 * 43 ^ 4 * 23 * r := by
+            rw [← hS_eq]
+            exact dvd_mul_three (Or.inr (Or.inl (by decide)))
+          have h47_mem := prime_dvd_21p4qr_mem_qr (isPrime_of_trial_division 47 7 (by decide)) hp hq hr
             (by decide) (by decide) (by decide) h47_dvd
           rcases h47_mem with h23 | rfl
           · omega
-          · have h5_dvd : 5 ∣ 21 * 43 ^ 4 * 23 * 47 :=
-              ⟨19 * (5 * 43 ^ 4 + 4 * 43 ^ 3 + 3 * 43 ^ 2 + 2 * 43 + 1) * (2 * 23 + 1), by grind⟩
+          · have h5_dvd : 5 ∣ 21 * 43 ^ 4 * 23 * 47 := by
+              rw [← hS_eq]
+              exact dvd_mul_three (Or.inr (Or.inr (by decide)))
             exact prime_dvd_21p4qr_impossible isPrime_5 hp hq hr
               (by decide) (by decide) (by decide) (by decide) (by decide) h5_dvd
         · -- `q = 29`: `59 ∣ 59`, `59 ≠ 43`, so `r = 59`
-          have h59_dvd : 59 ∣ 21 * 43 ^ 4 * 29 * r :=
-            ⟨(5 * 43 ^ 4 + 4 * 43 ^ 3 + 3 * 43 ^ 2 + 2 * 43 + 1) * (2 * r + 1), by grind⟩
-          have h59_mem := prime_dvd_21p4qr_mem_qr (by decide : IsPrime 59) hp hq hr
+          have h59_dvd : 59 ∣ 21 * 43 ^ 4 * 29 * r := by
+            rw [← hS_eq]
+            exact dvd_mul_three (Or.inr (Or.inl (by decide)))
+          have h59_mem := prime_dvd_21p4qr_mem_qr (isPrime_of_trial_division 59 8 (by decide)) hp hq hr
             (by decide) (by decide) (by decide) h59_dvd
           rcases h59_mem with h29 | rfl
           · omega
           · revert hS_eq; decide
     · -- `p = 47`: `S(47^4) = 24820419 = 3 * 13 * 636421`, `13 ∣ S(47^4)` and `13 < 47`, since `11 ≤ q < r`:
       -- either `q = 13` (`9 ∣ LHS`, impossible) or `q = 11` and `r = 13` (`decide`)
-      have h13_dvd : 13 ∣ 21 * 47 ^ 4 * q * r :=
-        ⟨1909263 * (2 * q + 1) * (2 * r + 1), by grind⟩
-      have h13_mem := prime_dvd_21p4qr_mem_qr (by decide : IsPrime 13) hp hq hr
+      have h13_dvd : 13 ∣ 21 * 47 ^ 4 * q * r := by
+        rw [← hS_eq]
+        exact dvd_mul_three (Or.inl (by decide))
+      have h13_mem := prime_dvd_21p4qr_mem_qr (isPrime_of_trial_division 13 4 (by decide)) hp hq hr
         (by decide) (by decide) (by decide) h13_dvd
       rcases h13_mem with rfl | rfl
-      · have h9_dvd : 9 ∣ 21 * 47 ^ 4 * 13 * r :=
-          ⟨3 * (5 * 47 ^ 4 + 4 * 47 ^ 3 + 3 * 47 ^ 2 + 2 * 47 + 1) * (2 * r + 1), by grind⟩
+      · have h9_dvd : 9 ∣ 21 * 47 ^ 4 * 13 * r := by
+          rw [← hS_eq]
+          exact dvd_mul_three (Or.inr (Or.inl (by decide)))
         exact not_nine_dvd_21p4qr hp hq hr hp5 hq5 hr5 h9_dvd
       · have hq11' : q = 11 := by
           have := prime_11_to_23 hq hq11 (by omega)
@@ -796,12 +895,13 @@ theorem omegaSix_must_be_squarefree_ge_37 {n : Nat}
     (List.pairwise_cons.mp (List.pairwise_cons.mp (List.pairwise_cons.mp
       (List.pairwise_cons.mp (List.pairwise_cons.mp hsorted).2).2).2).2).1 u (by simp)
   have hp5 : 5 ≤ p :=
-    five_le_prime_of_dvd_coprime_six hgcd hp (by rw [hn_eq]; exact ⟨q * r * s * t * u, by grind⟩)
+    five_le_prime_of_dvd_coprime_six hgcd hp (by rw [hn_eq]; exact ⟨q * r * s * t * u, by ac_rfl⟩)
   have hq5 : 5 ≤ q := by omega
   have hr5 : 5 ≤ r := by omega
   have hs5 : 5 ≤ s := by omega
   have ht5 : 5 ≤ t := by omega
   have hu5 : 5 ≤ u := by omega
+  clear hlen hprime hsorted h21 hgcd ho6
   -- Helper lemmas for parity exclusion of exponent 2 or 3 when tau(m) is even (or arbitrary m for e=3):
   have ex_parity2 : ∀ a m : Nat, IsPrime a → 0 < m → Nat.Coprime (a ^ 2) m →
       tau m % 2 = 0 → ¬ IsFixedPoint (a ^ 2 * m) := by
@@ -860,25 +960,31 @@ theorem omegaSix_must_be_squarefree_ge_37 {n : Nat}
             by_cases hpu : p = u
             · subst hpu
               rw [hn_eq] at hfp
-              have hpow : p * p * p * p * p * p = p ^ 6 := by grind
+              have hpow : p * p * p * p * p * p = p ^ 6 := by
+                simp only [Nat.pow_succ, Nat.pow_zero, Nat.one_mul] <;> ac_rfl
               rw [hpow] at hfp
               exact not_isFixedPoint_prime_pow hp (by decide) hfp
             · rw [hn_eq] at hfp
-              have hpow : p * p * p * p * p * u = p ^ 5 * u := by grind
+              have hpow : p * p * p * p * p * u = p ^ 5 * u := by
+                simp only [Nat.pow_succ, Nat.pow_zero, Nat.one_mul] <;> ac_rfl
               rw [hpow] at hfp
               exact not_isFixedPoint_prime_five_mul_prime hp hu hp5 hu5 hpu hfp
           · by_cases htu' : t = u
             · subst htu'
               rw [hn_eq] at hfp
-              have hpow : p * p * p * p * t * t = p ^ 4 * t ^ 2 := by grind
+              have hpow : p * p * p * p * t * t = p ^ 4 * t ^ 2 := by
+                simp only [Nat.pow_succ, Nat.pow_zero, Nat.one_mul] <;> ac_rfl
               rw [hpow] at hfp
               exact not_isFixedPoint_prime_four_mul_prime_sq hp ht hp5 ht5 hpt hfp
             · rw [hn_eq] at hfp
-              have hpow : p * p * p * p * t * u = p ^ 4 * t * u := by grind
+              have hpow : p * p * p * p * t * u = p ^ 4 * t * u := by
+                simp only [Nat.pow_succ, Nat.pow_zero, Nat.one_mul] <;> ac_rfl
               rw [hpow] at hfp
-              exact not_isFixedPoint_prime_four_mul_two_primes hp ht hu hp5 ht5 hu5 hpt (by omega) htu' hfp
+              exact not_isFixedPoint_prime_four_mul_two_primes hp ht hu hp5 ht5 hu5 hpt (by omega)
+                (Nat.lt_of_le_of_ne htu htu') hfp
         · rw [hn_eq] at hfp
-          have hpow : p * p * p * s * t * u = p ^ 3 * (s * t * u) := by grind
+          have hpow : p * p * p * s * t * u = p ^ 3 * (s * t * u) := by
+            simp only [Nat.pow_succ, Nat.pow_zero, Nat.one_mul] <;> ac_rfl
           rw [hpow] at hfp
           have hcop_ps : Nat.Coprime p s := coprime_primes_ne hp hs hps
           have hcop_pt : Nat.Coprime p t := coprime_primes_ne hp ht (by omega)
@@ -889,21 +995,31 @@ theorem omegaSix_must_be_squarefree_ge_37 {n : Nat}
         · subst hrs'
           by_cases hrt : r = t
           · subst hrt
-            rw [hn_eq] at hfp
-            have hpow : p * p * r * r * r * u = r ^ 3 * (p * p * u) := by grind
-            rw [hpow] at hfp
-            have hcop_rp : Nat.Coprime r p := coprime_primes_ne hr hp (Ne.symm hpr)
-            have hcop_ru : Nat.Coprime r u := coprime_primes_ne hr hu (by omega)
-            exact ex_parity3 r (p * p * u) hr (Nat.mul_pos (Nat.mul_pos (by omega) (by omega)) (by omega))
-              (((hcop_rp.mul_right hcop_rp).mul_right hcop_ru).pow_left 3) hfp
+            by_cases hru : r = u
+            · subst hru
+              rw [hn_eq] at hfp
+              have hpow : p * p * r * r * r * r = r ^ 4 * p ^ 2 := by
+                simp only [Nat.pow_succ, Nat.pow_zero, Nat.one_mul] <;> ac_rfl
+              rw [hpow] at hfp
+              exact not_isFixedPoint_prime_four_mul_prime_sq hr hp hr5 hp5 (Ne.symm hpr) hfp
+            · rw [hn_eq] at hfp
+              have hpow : p * p * r * r * r * u = r ^ 3 * (p * p * u) := by
+                simp only [Nat.pow_succ, Nat.pow_zero, Nat.one_mul] <;> ac_rfl
+              rw [hpow] at hfp
+              have hcop_rp : Nat.Coprime r p := coprime_primes_ne hr hp (Ne.symm hpr)
+              have hcop_ru : Nat.Coprime r u := coprime_primes_ne hr hu hru
+              exact ex_parity3 r (p * p * u) hr (Nat.mul_pos (Nat.mul_pos (by omega) (by omega)) (by omega))
+                (((hcop_rp.mul_right hcop_rp).mul_right hcop_ru).pow_left 3) hfp
           · by_cases htu' : t = u
             · subst htu'
               rw [hn_eq] at hfp
-              have hpow : p * p * r * r * t * t = p ^ 2 * r ^ 2 * t ^ 2 := by grind
+              have hpow : p * p * r * r * t * t = p ^ 2 * r ^ 2 * t ^ 2 := by
+                simp only [Nat.pow_succ, Nat.pow_zero, Nat.one_mul] <;> ac_rfl
               rw [hpow] at hfp
               exact not_isFixedPoint_three_prime_sq hp hr ht hp5 hr5 ht5 hpr (by omega) hrt hfp
             · rw [hn_eq] at hfp
-              have hpow : p * p * r * r * t * u = p ^ 2 * (r ^ 2 * t * u) := by grind
+              have hpow : p * p * r * r * t * u = p ^ 2 * (r ^ 2 * t * u) := by
+                simp only [Nat.pow_succ, Nat.pow_zero, Nat.one_mul] <;> ac_rfl
               rw [hpow] at hfp
               have hcop_pr : Nat.Coprime p r := coprime_primes_ne hp hr hpr
               have hcop_pt : Nat.Coprime p t := coprime_primes_ne hp ht (by omega)
@@ -925,14 +1041,16 @@ theorem omegaSix_must_be_squarefree_ge_37 {n : Nat}
             by_cases hsu : s = u
             · subst hsu
               rw [hn_eq] at hfp
-              have hpow : p * p * r * s * s * s = s ^ 3 * (p * p * r) := by grind
+              have hpow : p * p * r * s * s * s = s ^ 3 * (p * p * r) := by
+                simp only [Nat.pow_succ, Nat.pow_zero, Nat.one_mul] <;> ac_rfl
               rw [hpow] at hfp
               have hcop_sp : Nat.Coprime s p := coprime_primes_ne hs hp (by omega)
               have hcop_sr : Nat.Coprime s r := coprime_primes_ne hs hr (Ne.symm hrs')
               exact ex_parity3 s (p * p * r) hs (Nat.mul_pos (Nat.mul_pos (by omega) (by omega)) (by omega))
                 (((hcop_sp.mul_right hcop_sp).mul_right hcop_sr).pow_left 3) hfp
             · rw [hn_eq] at hfp
-              have hpow : p * p * r * s * s * u = p ^ 2 * (r * s ^ 2 * u) := by grind
+              have hpow : p * p * r * s * s * u = p ^ 2 * (r * s ^ 2 * u) := by
+                simp only [Nat.pow_succ, Nat.pow_zero, Nat.one_mul] <;> ac_rfl
               rw [hpow] at hfp
               have hcop_pr : Nat.Coprime p r := coprime_primes_ne hp hr hpr
               have hcop_ps : Nat.Coprime p s := coprime_primes_ne hp hs (by omega)
@@ -951,7 +1069,8 @@ theorem omegaSix_must_be_squarefree_ge_37 {n : Nat}
           · by_cases htu' : t = u
             · subst htu'
               rw [hn_eq] at hfp
-              have hpow : p * p * r * s * t * t = p ^ 2 * (r * s * t ^ 2) := by grind
+              have hpow : p * p * r * s * t * t = p ^ 2 * (r * s * t ^ 2) := by
+                simp only [Nat.pow_succ, Nat.pow_zero, Nat.one_mul] <;> ac_rfl
               rw [hpow] at hfp
               have hcop_pr : Nat.Coprime p r := coprime_primes_ne hp hr hpr
               have hcop_ps : Nat.Coprime p s := coprime_primes_ne hp hs (by omega)
@@ -968,7 +1087,8 @@ theorem omegaSix_must_be_squarefree_ge_37 {n : Nat}
                 (Nat.mul_pos (Nat.mul_pos (by omega) (by omega)) (Nat.pow_pos (by omega)))
                 (((hcop_pr.mul_right hcop_ps).mul_right (hcop_pt.pow_right 2)).pow_left 2) htm hfp
             · rw [hn_eq] at hfp
-              have hpow : p * p * r * s * t * u = p ^ 2 * (r * s * t * u) := by grind
+              have hpow : p * p * r * s * t * u = p ^ 2 * (r * s * t * u) := by
+                simp only [Nat.pow_succ, Nat.pow_zero, Nat.one_mul] <;> ac_rfl
               rw [hpow] at hfp
               have hcop_pr : Nat.Coprime p r := coprime_primes_ne hp hr hpr
               have hcop_ps : Nat.Coprime p s := coprime_primes_ne hp hs (by omega)
@@ -1003,15 +1123,18 @@ theorem omegaSix_must_be_squarefree_ge_37 {n : Nat}
           by_cases hqu : q = u
           · subst hqu
             rw [hn_eq] at hfp
-            have hpow : p * q * q * q * q * q = q ^ 5 * p := by grind
+            have hpow : p * q * q * q * q * q = q ^ 5 * p := by
+              simp only [Nat.pow_succ, Nat.pow_zero, Nat.one_mul] <;> ac_rfl
             rw [hpow] at hfp
             exact not_isFixedPoint_prime_five_mul_prime hq hp hq5 hp5 (Ne.symm (by omega)) hfp
           · rw [hn_eq] at hfp
-            have hpow : p * q * q * q * q * u = q ^ 4 * p * u := by grind
+            have hpow : p * q * q * q * q * u = q ^ 4 * p * u := by
+              simp only [Nat.pow_succ, Nat.pow_zero, Nat.one_mul] <;> ac_rfl
             rw [hpow] at hfp
             exact not_isFixedPoint_prime_four_mul_two_primes hq hp hu hq5 hp5 hu5 (Ne.symm (by omega)) hqu (by omega) hfp
         · rw [hn_eq] at hfp
-          have hpow : p * q * q * q * t * u = q ^ 3 * (p * t * u) := by grind
+          have hpow : p * q * q * q * t * u = q ^ 3 * (p * t * u) := by
+            simp only [Nat.pow_succ, Nat.pow_zero, Nat.one_mul] <;> ac_rfl
           rw [hpow] at hfp
           have hcop_qp : Nat.Coprime q p := coprime_primes_ne hq hp (by omega)
           have hcop_qt : Nat.Coprime q t := coprime_primes_ne hq ht hqt
@@ -1023,14 +1146,16 @@ theorem omegaSix_must_be_squarefree_ge_37 {n : Nat}
           by_cases hsu : s = u
           · subst hsu
             rw [hn_eq] at hfp
-            have hpow : p * q * q * s * s * s = s ^ 3 * (p * q * q) := by grind
+            have hpow : p * q * q * s * s * s = s ^ 3 * (p * q * q) := by
+              simp only [Nat.pow_succ, Nat.pow_zero, Nat.one_mul] <;> ac_rfl
             rw [hpow] at hfp
             have hcop_sp : Nat.Coprime s p := coprime_primes_ne hs hp (by omega)
             have hcop_sq : Nat.Coprime s q := coprime_primes_ne hs hq (Ne.symm hqs)
             exact ex_parity3 s (p * q * q) hs (Nat.mul_pos (Nat.mul_pos (by omega) (by omega)) (by omega))
               (((hcop_sp.mul_right hcop_sq).mul_right hcop_sq).pow_left 3) hfp
           · rw [hn_eq] at hfp
-            have hpow : p * q * q * s * s * u = q ^ 2 * (p * s ^ 2 * u) := by grind
+            have hpow : p * q * q * s * s * u = q ^ 2 * (p * s ^ 2 * u) := by
+              simp only [Nat.pow_succ, Nat.pow_zero, Nat.one_mul] <;> ac_rfl
             rw [hpow] at hfp
             have hcop_qp : Nat.Coprime q p := coprime_primes_ne hq hp (by omega)
             have hcop_qs : Nat.Coprime q s := coprime_primes_ne hq hs hqs
@@ -1049,7 +1174,8 @@ theorem omegaSix_must_be_squarefree_ge_37 {n : Nat}
         · by_cases htu' : t = u
           · subst htu'
             rw [hn_eq] at hfp
-            have hpow : p * q * q * s * t * t = q ^ 2 * (p * s * t ^ 2) := by grind
+            have hpow : p * q * q * s * t * t = q ^ 2 * (p * s * t ^ 2) := by
+              simp only [Nat.pow_succ, Nat.pow_zero, Nat.one_mul] <;> ac_rfl
             rw [hpow] at hfp
             have hcop_qp : Nat.Coprime q p := coprime_primes_ne hq hp (by omega)
             have hcop_qs : Nat.Coprime q s := coprime_primes_ne hq hs hqs
@@ -1066,7 +1192,8 @@ theorem omegaSix_must_be_squarefree_ge_37 {n : Nat}
               (Nat.mul_pos (Nat.mul_pos (by omega) (by omega)) (Nat.pow_pos (by omega)))
               (((hcop_qp.mul_right hcop_qs).mul_right (hcop_qt.pow_right 2)).pow_left 2) htm hfp
           · rw [hn_eq] at hfp
-            have hpow : p * q * q * s * t * u = q ^ 2 * (p * s * t * u) := by grind
+            have hpow : p * q * q * s * t * u = q ^ 2 * (p * s * t * u) := by
+              simp only [Nat.pow_succ, Nat.pow_zero, Nat.one_mul] <;> ac_rfl
             rw [hpow] at hfp
             have hcop_qp : Nat.Coprime q p := coprime_primes_ne hq hp (by omega)
             have hcop_qs : Nat.Coprime q s := coprime_primes_ne hq hs hqs
@@ -1099,11 +1226,13 @@ theorem omegaSix_must_be_squarefree_ge_37 {n : Nat}
         by_cases hru : r = u
         · subst hru
           rw [hn_eq] at hfp
-          have hpow : p * q * r * r * r * r = r ^ 4 * p * q := by grind
+          have hpow : p * q * r * r * r * r = r ^ 4 * p * q := by
+            simp only [Nat.pow_succ, Nat.pow_zero, Nat.one_mul] <;> ac_rfl
           rw [hpow] at hfp
           exact not_isFixedPoint_prime_four_mul_two_primes hr hp hq hr5 hp5 hq5 (by omega) (by omega) hpq_lt hfp
         · rw [hn_eq] at hfp
-          have hpow : p * q * r * r * r * u = r ^ 3 * (p * q * u) := by grind
+          have hpow : p * q * r * r * r * u = r ^ 3 * (p * q * u) := by
+            simp only [Nat.pow_succ, Nat.pow_zero, Nat.one_mul] <;> ac_rfl
           rw [hpow] at hfp
           have hcop_rp : Nat.Coprime r p := coprime_primes_ne hr hp (by omega)
           have hcop_rq : Nat.Coprime r q := coprime_primes_ne hr hq (by omega)
@@ -1113,7 +1242,8 @@ theorem omegaSix_must_be_squarefree_ge_37 {n : Nat}
       · by_cases htu' : t = u
         · subst htu'
           rw [hn_eq] at hfp
-          have hpow : p * q * r * r * t * t = r ^ 2 * (p * q * t ^ 2) := by grind
+          have hpow : p * q * r * r * t * t = r ^ 2 * (p * q * t ^ 2) := by
+            simp only [Nat.pow_succ, Nat.pow_zero, Nat.one_mul] <;> ac_rfl
           rw [hpow] at hfp
           have hcop_rp : Nat.Coprime r p := coprime_primes_ne hr hp (by omega)
           have hcop_rq : Nat.Coprime r q := coprime_primes_ne hr hq (by omega)
@@ -1130,7 +1260,8 @@ theorem omegaSix_must_be_squarefree_ge_37 {n : Nat}
             (Nat.mul_pos (Nat.mul_pos (by omega) (by omega)) (Nat.pow_pos (by omega)))
             (((hcop_rp.mul_right hcop_rq).mul_right (hcop_rt.pow_right 2)).pow_left 2) htm hfp
         · rw [hn_eq] at hfp
-          have hpow : p * q * r * r * t * u = r ^ 2 * (p * q * t * u) := by grind
+          have hpow : p * q * r * r * t * u = r ^ 2 * (p * q * t * u) := by
+            simp only [Nat.pow_succ, Nat.pow_zero, Nat.one_mul] <;> ac_rfl
           rw [hpow] at hfp
           have hcop_rp : Nat.Coprime r p := coprime_primes_ne hr hp (by omega)
           have hcop_rq : Nat.Coprime r q := coprime_primes_ne hr hq (by omega)
@@ -1161,7 +1292,8 @@ theorem omegaSix_must_be_squarefree_ge_37 {n : Nat}
       by_cases hsu : s = u
       · subst hsu
         rw [hn_eq] at hfp
-        have hpow : p * q * r * s * s * s = s ^ 3 * (p * q * r) := by grind
+        have hpow : p * q * r * s * s * s = s ^ 3 * (p * q * r) := by
+          simp only [Nat.pow_succ, Nat.pow_zero, Nat.one_mul] <;> ac_rfl
         rw [hpow] at hfp
         have hcop_sp : Nat.Coprime s p := coprime_primes_ne hs hp (by omega)
         have hcop_sq : Nat.Coprime s q := coprime_primes_ne hs hq (by omega)
@@ -1169,7 +1301,8 @@ theorem omegaSix_must_be_squarefree_ge_37 {n : Nat}
         exact ex_parity3 s (p * q * r) hs (Nat.mul_pos (Nat.mul_pos (by omega) (by omega)) (by omega))
           (((hcop_sp.mul_right hcop_sq).mul_right hcop_sr).pow_left 3) hfp
       · rw [hn_eq] at hfp
-        have hpow : p * q * r * s * s * u = s ^ 2 * (p * q * r * u) := by grind
+        have hpow : p * q * r * s * s * u = s ^ 2 * (p * q * r * u) := by
+          simp only [Nat.pow_succ, Nat.pow_zero, Nat.one_mul] <;> ac_rfl
         rw [hpow] at hfp
         have hcop_sp : Nat.Coprime s p := coprime_primes_ne hs hp (by omega)
         have hcop_sq : Nat.Coprime s q := coprime_primes_ne hs hq (by omega)
@@ -1198,7 +1331,8 @@ theorem omegaSix_must_be_squarefree_ge_37 {n : Nat}
       have heq : t = u := by omega
       subst heq
       rw [hn_eq] at hfp
-      have hpow : p * q * r * s * t * t = t ^ 2 * (p * q * r * s) := by grind
+      have hpow : p * q * r * s * t * t = t ^ 2 * (p * q * r * s) := by
+        simp only [Nat.pow_succ, Nat.pow_zero, Nat.one_mul] <;> ac_rfl
       rw [hpow] at hfp
       have hcop_tp : Nat.Coprime t p := coprime_primes_ne ht hp (by omega)
       have hcop_tq : Nat.Coprime t q := coprime_primes_ne ht hq (by omega)
@@ -1246,7 +1380,7 @@ theorem omegaSix_must_be_squarefree_ge_37 {n : Nat}
     have hqrstu_ge : 625 * 5 ≤ q * r * s * t * u := Nat.mul_le_mul hqrst_ge hu5
     omega
   have hdom := sharpened_dominance_bound hp (by decide) hqrstu_gt1
-    (by rw [Nat.pow_one, hn_eq]; grind) hcop_p_qrstu hfp
+    (by rw [Nat.pow_one, hn_eq]; ac_rfl) hcop_p_qrstu hfp
   have htau_qrstu : tau (q * r * s * t * u) = 32 := by
     have hcop_qrst_u : Nat.Coprime (q * r * s * t) u :=
       ((hcop_qu.mul_left hcop_ru).mul_left hcop_su).mul_left hcop_tu
@@ -1261,12 +1395,9 @@ theorem omegaSix_must_be_squarefree_ge_37 {n : Nat}
       tau_mul_of_coprime hcop_qr (by omega) (by omega),
       tau_of_isPrime hq, tau_of_isPrime hr, tau_of_isPrime hs, tau_of_isPrime ht, tau_of_isPrime hu]
   rw [htau_qrstu, Nat.one_mul] at hdom
-  have hp37 : 37 ≤ p := by
-    by_cases h33 : p = 33; · exfalso; exact (by decide : ¬ IsPrime 33) (h33 ▸ hp)
-    by_cases h34 : p = 34; · exfalso; exact (by decide : ¬ IsPrime 34) (h34 ▸ hp)
-    by_cases h35 : p = 35; · exfalso; exact (by decide : ¬ IsPrime 35) (h35 ▸ hp)
-    by_cases h36 : p = 36; · exfalso; exact (by decide : ¬ IsPrime 36) (h36 ▸ hp)
-    omega
+  have hp37 : 37 ≤ p :=
+    prime_ge_of_interval_check (start := 33) (width := 4) (bound := 6) (by decide)
+      (Nat.succ_le_of_lt hdom) hp
   exact ⟨p, q, r, s, t, u, hp, hq, hr, hs, ht, hu, hp37, hpq_lt, hqr_lt, hrs_lt, hst_lt, htu_lt, hn_eq⟩
 
 end OmegaSixReduction
@@ -1313,7 +1444,7 @@ theorem six_prime_growth_bound (p q r s t u : Nat)
     have hC : 55191348958099 * (65 * p * q * r * s * t * u) =
         3587437682276435 * (p * q * r * s * t * u) := by grind
     rw [hC]
-    exact Nat.mul_lt_mul_of_pos_right (by decide) hpqrstu_pos
+    exact Nat.mul_lt_mul_of_pos_right (by omega) hpqrstu_pos
   exact Nat.lt_of_mul_lt_mul_left (Nat.lt_of_le_of_lt h123456 hrhs)
 
 /-- Helper: if a prime `f` divides `65 * p * q * r * s * t * u` with `p < q < r < s < t < u` primes,
@@ -1324,7 +1455,7 @@ theorem prime_dvd_65pqrstu_impossible {f p q r s t u : Nat}
     (hfp : f < p) (hpq : p < q) (hqr : q < r) (hrs : r < s) (hst : s < t) (htu : t < u)
     (hf5 : f ≠ 5) (hf13 : f ≠ 13) (hdvd : f ∣ 65 * p * q * r * s * t * u) : False := by
   have h5 : Nat.Coprime f 5 := coprime_primes_ne hf isPrime_5 hf5
-  have h13 : Nat.Coprime f 13 := coprime_primes_ne hf (by decide : IsPrime 13) hf13
+  have h13 : Nat.Coprime f 13 := coprime_primes_ne hf (isPrime_of_trial_division 13 4 (by decide)) hf13
   have h65 : Nat.Coprime f 65 := by
     have : (65 : Nat) = 5 * 13 := rfl
     rw [this]; exact h5.mul_right h13
@@ -1349,12 +1480,12 @@ theorem prime_dvd_65pqrstu_mem {f p q r s t u : Nat}
     (hdvd : f ∣ 65 * p * q * r * s * t * u) :
     f = q ∨ f = r ∨ f = s ∨ f = t ∨ f = u := by
   have h5 : Nat.Coprime f 5 := coprime_primes_ne hf isPrime_5 hf5
-  have h13 : Nat.Coprime f 13 := coprime_primes_ne hf (by decide : IsPrime 13) hf13
+  have h13 : Nat.Coprime f 13 := coprime_primes_ne hf (isPrime_of_trial_division 13 4 (by decide)) hf13
   have h65 : Nat.Coprime f 65 := by
     have : (65 : Nat) = 5 * 13 := rfl
     rw [this]; exact h5.mul_right h13
   have hdvd1 : f ∣ p * (q * r * s * t * u) := by
-    have hassoc : 65 * p * q * r * s * t * u = 65 * (p * (q * r * s * t * u)) := by grind
+    have hassoc : 65 * p * q * r * s * t * u = 65 * (p * (q * r * s * t * u)) := by ac_rfl
     rw [hassoc] at hdvd
     exact h65.dvd_of_dvd_mul_left hdvd
   have hcp : Nat.Coprime f p := by
@@ -1394,38 +1525,41 @@ private theorem next_primes_from_181 {p q r s t u : Nat}
     (hq : IsPrime q) (hr : IsPrime r) (hs : IsPrime s) (ht : IsPrime t) (hu : IsPrime u)
     (hp : 181 ≤ p) (hpq : p < q) (hqr : q < r) (hrs : r < s) (hst : s < t) (htu : t < u) :
     191 ≤ q ∧ 193 ≤ r ∧ 197 ≤ s ∧ 199 ≤ t ∧ 211 ≤ u := by
-  have hdec : ∀ x : Fin 211, 182 ≤ x.1 → IsPrime x.1 →
-      x.1 = 191 ∨ x.1 = 193 ∨ x.1 = 197 ∨ x.1 = 199 := by decide
+  have prime_cases (x : Nat) (hlo : 182 ≤ x) (hhi : x < 211) (hprime : IsPrime x) :
+      x = 191 ∨ x = 193 ∨ x = 197 ∨ x = 199 := by
+    have hmem := prime_mem_of_interval_check (start := 182) (width := 29) (bound := 15)
+      (primes := [191, 193, 197, 199]) (by decide) hlo hhi hprime
+    simpa only [List.mem_cons, List.not_mem_nil, or_false] using hmem
   have hq191 : 191 ≤ q := by
     by_cases hle : 191 ≤ q
     · exact hle
     · exfalso
-      have hx := hdec ⟨q, by omega⟩ (by simp; omega) hq
-      simp at hx; omega
+      have hx := prime_cases q (by omega) (by omega) hq
+      omega
   have hr193 : 193 ≤ r := by
     by_cases hle : 193 ≤ r
     · exact hle
     · exfalso
-      have hx := hdec ⟨r, by omega⟩ (by simp; omega) hr
-      simp at hx; omega
+      have hx := prime_cases r (by omega) (by omega) hr
+      omega
   have hs197 : 197 ≤ s := by
     by_cases hle : 197 ≤ s
     · exact hle
     · exfalso
-      have hx := hdec ⟨s, by omega⟩ (by simp; omega) hs
-      simp at hx; omega
+      have hx := prime_cases s (by omega) (by omega) hs
+      omega
   have ht199 : 199 ≤ t := by
     by_cases hle : 199 ≤ t
     · exact hle
     · exfalso
-      have hx := hdec ⟨t, by omega⟩ (by simp; omega) ht
-      simp at hx; omega
+      have hx := prime_cases t (by omega) (by omega) ht
+      omega
   have hu211 : 211 ≤ u := by
     by_cases hle : 211 ≤ u
     · exact hle
     · exfalso
-      have hx := hdec ⟨u, by omega⟩ (by simp; omega) hu
-      simp at hx; omega
+      have hx := prime_cases u (by omega) (by omega) hu
+      omega
   exact ⟨hq191, hr193, hs197, ht199, hu211⟩
 
 private theorem prime_37_to_179 {p : Nat} (hp : IsPrime p) (hlo : 37 ≤ p) (hhi : p < 181) :
@@ -1433,24 +1567,20 @@ private theorem prime_37_to_179 {p : Nat} (hp : IsPrime p) (hlo : 37 ≤ p) (hhi
       p = 71 ∨ p = 73 ∨ p = 79 ∨ p = 83 ∨ p = 89 ∨ p = 97 ∨ p = 101 ∨ p = 103 ∨
       p = 107 ∨ p = 109 ∨ p = 113 ∨ p = 127 ∨ p = 131 ∨ p = 137 ∨ p = 139 ∨ p = 149 ∨
       p = 151 ∨ p = 157 ∨ p = 163 ∨ p = 167 ∨ p = 173 ∨ p = 179 := by
-  have hdec : ∀ x : Fin 181, 37 ≤ x.1 → IsPrime x.1 →
-      x.1 = 37 ∨ x.1 = 41 ∨ x.1 = 43 ∨ x.1 = 47 ∨ x.1 = 53 ∨ x.1 = 59 ∨ x.1 = 61 ∨ x.1 = 67 ∨
-        x.1 = 71 ∨ x.1 = 73 ∨ x.1 = 79 ∨ x.1 = 83 ∨ x.1 = 89 ∨ x.1 = 97 ∨ x.1 = 101 ∨ x.1 = 103 ∨
-        x.1 = 107 ∨ x.1 = 109 ∨ x.1 = 113 ∨ x.1 = 127 ∨ x.1 = 131 ∨ x.1 = 137 ∨ x.1 = 139 ∨ x.1 = 149 ∨
-        x.1 = 151 ∨ x.1 = 157 ∨ x.1 = 163 ∨ x.1 = 167 ∨ x.1 = 173 ∨ x.1 = 179 := by
-    decide
-  have hx := hdec ⟨p, hhi⟩ hlo hp
-  simpa using hx
+  have hmem := prime_mem_of_interval_check (start := 37) (width := 144) (bound := 14)
+    (primes := [37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101,
+    103, 107, 109, 113, 127, 131, 137, 139, 149, 151, 157, 163, 167, 173, 179]) (by decide) hlo hhi hp
+  simpa only [List.mem_cons, List.not_mem_nil, or_false] using hmem
 
 private theorem two_mul_add_one_dvd_prod6 {x p q r s t u : Nat}
     (hx : x = q ∨ x = r ∨ x = s ∨ x = t ∨ x = u) :
     2 * x + 1 ∣ (2 * p + 1) * (2 * q + 1) * (2 * r + 1) * (2 * s + 1) * (2 * t + 1) * (2 * u + 1) := by
   rcases hx with rfl | rfl | rfl | rfl | rfl
-  · exact ⟨(2 * p + 1) * (2 * r + 1) * (2 * s + 1) * (2 * t + 1) * (2 * u + 1), by grind⟩
-  · exact ⟨(2 * p + 1) * (2 * q + 1) * (2 * s + 1) * (2 * t + 1) * (2 * u + 1), by grind⟩
-  · exact ⟨(2 * p + 1) * (2 * q + 1) * (2 * r + 1) * (2 * t + 1) * (2 * u + 1), by grind⟩
-  · exact ⟨(2 * p + 1) * (2 * q + 1) * (2 * r + 1) * (2 * s + 1) * (2 * u + 1), by grind⟩
-  · exact ⟨(2 * p + 1) * (2 * q + 1) * (2 * r + 1) * (2 * s + 1) * (2 * t + 1), by grind⟩
+  · exact ⟨(2 * p + 1) * (2 * r + 1) * (2 * s + 1) * (2 * t + 1) * (2 * u + 1), by ac_rfl⟩
+  · exact ⟨(2 * p + 1) * (2 * q + 1) * (2 * s + 1) * (2 * t + 1) * (2 * u + 1), by ac_rfl⟩
+  · exact ⟨(2 * p + 1) * (2 * q + 1) * (2 * r + 1) * (2 * t + 1) * (2 * u + 1), by ac_rfl⟩
+  · exact ⟨(2 * p + 1) * (2 * q + 1) * (2 * r + 1) * (2 * s + 1) * (2 * u + 1), by ac_rfl⟩
+  · exact ⟨(2 * p + 1) * (2 * q + 1) * (2 * r + 1) * (2 * s + 1) * (2 * t + 1), by ac_rfl⟩
 
 /-- Shared Cunningham forced-closure chain starting from `179`:
     if `179 ∈ {q, r, s, t, u}` (or `p = 179`) with `p ≤ 179`, then following
@@ -1462,29 +1592,29 @@ private theorem cunningham_179_forces_71 {p q r s t u : Nat}
       65 * p * q * r * s * t * u)
     (h359_dvd : 359 ∣ 65 * p * q * r * s * t * u) :
     71 ∣ 65 * p * q * r * s * t * u := by
-  have h359_mem := prime_dvd_65pqrstu_mem (by decide : IsPrime 359) hq hr hs ht hu
-    hp_pos (by omega) (by decide) (by decide) h359_dvd
+  have h359_mem := prime_dvd_65pqrstu_mem (isPrime_of_trial_division 359 19 (by decide)) hq hr hs ht hu
+    hp_pos hp_lt (by decide) (by decide) h359_dvd
   have h719_dvd : 719 ∣ 65 * p * q * r * s * t * u := by
     rw [← heq]; exact two_mul_add_one_dvd_prod6 h359_mem
-  have h719_mem := prime_dvd_65pqrstu_mem (by decide : IsPrime 719) hq hr hs ht hu
-    hp_pos (by omega) (by decide) (by decide) h719_dvd
+  have h719_mem := prime_dvd_65pqrstu_mem (isPrime_of_trial_division 719 27 (by decide)) hq hr hs ht hu
+    hp_pos (Nat.lt_trans hp_lt (by decide)) (by decide) (by decide) h719_dvd
   have h1439_dvd : 1439 ∣ 65 * p * q * r * s * t * u := by
     rw [← heq]; exact two_mul_add_one_dvd_prod6 h719_mem
-  have h1439_mem := prime_dvd_65pqrstu_mem (by decide : IsPrime 1439) hq hr hs ht hu
-    hp_pos (by omega) (by decide) (by decide) h1439_dvd
+  have h1439_mem := prime_dvd_65pqrstu_mem (isPrime_of_trial_division 1439 38 (by decide)) hq hr hs ht hu
+    hp_pos (Nat.lt_trans hp_lt (by decide)) (by decide) (by decide) h1439_dvd
   have h2879_dvd : 2879 ∣ 65 * p * q * r * s * t * u := by
     rw [← heq]; exact two_mul_add_one_dvd_prod6 h1439_mem
-  have h2879_mem := prime_dvd_65pqrstu_mem (by decide : IsPrime 2879) hq hr hs ht hu
-    hp_pos (by omega) (by decide) (by decide) h2879_dvd
+  have h2879_mem := prime_dvd_65pqrstu_mem (isPrime_of_trial_division 2879 54 (by decide)) hq hr hs ht hu
+    hp_pos (Nat.lt_trans hp_lt (by decide)) (by decide) (by decide) h2879_dvd
   have h5759_dvd : 5759 ∣ 65 * p * q * r * s * t * u := by
     rw [← heq]; exact two_mul_add_one_dvd_prod6 h2879_mem
   have h443_dvd : 443 ∣ 65 * p * q * r * s * t * u := Nat.dvd_trans ⟨13, by decide⟩ h5759_dvd
-  have h443_mem := prime_dvd_65pqrstu_mem (by decide : IsPrime 443) hq hr hs ht hu
-    hp_pos (by omega) (by decide) (by decide) h443_dvd
+  have h443_mem := prime_dvd_65pqrstu_mem (isPrime_of_trial_division 443 22 (by decide)) hq hr hs ht hu
+    hp_pos (Nat.lt_trans hp_lt (by decide)) (by decide) (by decide) h443_dvd
   have h887_dvd : 887 ∣ 65 * p * q * r * s * t * u := by
     rw [← heq]; exact two_mul_add_one_dvd_prod6 h443_mem
-  have h887_mem := prime_dvd_65pqrstu_mem (by decide : IsPrime 887) hq hr hs ht hu
-    hp_pos (by omega) (by decide) (by decide) h887_dvd
+  have h887_mem := prime_dvd_65pqrstu_mem (isPrime_of_trial_division 887 30 (by decide)) hq hr hs ht hu
+    hp_pos (Nat.lt_trans hp_lt (by decide)) (by decide) (by decide) h887_dvd
   have h1775_dvd : 1775 ∣ 65 * p * q * r * s * t * u := by
     rw [← heq]; exact two_mul_add_one_dvd_prod6 h887_mem
   exact Nat.dvd_trans ⟨25, by decide⟩ h1775_dvd
@@ -1518,19 +1648,19 @@ theorem six_prime_moment_ne {p q r s t u : Nat}
         rfl | rfl | rfl | rfl | rfl | rfl
     · -- `p = 37`: `2 * 37 + 1 = 75 = 3 * 25`
       exact prime_dvd_65pqrstu_impossible isPrime_3 hp hq hr hs ht hu (by omega) hpq hqr hrs hst htu
-        (by decide) (by decide) (factor_dvd_rhs6 rfl heq)
+        (by decide) (by decide) (factor_dvd_rhs6 (c := 25) rfl heq)
     · -- `p = 41`: `41 -> 83 -> 167 -> 67 -> 3 < 41`
       have h83_dvd : 83 ∣ 65 * 41 * q * r * s * t * u := factor_dvd_rhs6 (c := 1) rfl heq
-      have h83_mem := prime_dvd_65pqrstu_mem (by decide : IsPrime 83) hq hr hs ht hu
+      have h83_mem := prime_dvd_65pqrstu_mem (isPrime_of_trial_division 83 10 (by decide)) hq hr hs ht hu
         (by decide) (by omega) (by decide) (by decide) h83_dvd
       have h167_dvd : 167 ∣ 65 * 41 * q * r * s * t * u := by
         rw [← heq]; exact two_mul_add_one_dvd_prod6 h83_mem
-      have h167_mem := prime_dvd_65pqrstu_mem (by decide : IsPrime 167) hq hr hs ht hu
+      have h167_mem := prime_dvd_65pqrstu_mem (isPrime_of_trial_division 167 13 (by decide)) hq hr hs ht hu
         (by decide) (by omega) (by decide) (by decide) h167_dvd
       have h335_dvd : 335 ∣ 65 * 41 * q * r * s * t * u := by
         rw [← heq]; exact two_mul_add_one_dvd_prod6 h167_mem
       have h67_dvd : 67 ∣ 65 * 41 * q * r * s * t * u := Nat.dvd_trans ⟨5, by decide⟩ h335_dvd
-      have h67_mem := prime_dvd_65pqrstu_mem (by decide : IsPrime 67) hq hr hs ht hu
+      have h67_mem := prime_dvd_65pqrstu_mem (isPrime_of_trial_division 67 9 (by decide)) hq hr hs ht hu
         (by decide) (by omega) (by decide) (by decide) h67_dvd
       have h135_dvd : 135 ∣ 65 * 41 * q * r * s * t * u := by
         rw [← heq]; exact two_mul_add_one_dvd_prod6 h67_mem
@@ -1538,71 +1668,71 @@ theorem six_prime_moment_ne {p q r s t u : Nat}
         (by decide) (by decide) (Nat.dvd_trans ⟨45, by decide⟩ h135_dvd)
     · -- `p = 43`: `2 * 43 + 1 = 87 = 3 * 29`
       exact prime_dvd_65pqrstu_impossible isPrime_3 hp hq hr hs ht hu (by omega) hpq hqr hrs hst htu
-        (by decide) (by decide) (factor_dvd_rhs6 rfl heq)
+        (by decide) (by decide) (factor_dvd_rhs6 (c := 29) rfl heq)
     · -- `p = 47`: `2 * 47 + 1 = 95 = 19 * 5`
-      exact prime_dvd_65pqrstu_impossible (by decide : IsPrime 19) hp hq hr hs ht hu (by omega) hpq hqr hrs hst htu
-        (by decide) (by decide) (factor_dvd_rhs6 rfl heq)
+      exact prime_dvd_65pqrstu_impossible (isPrime_of_trial_division 19 5 (by decide)) hp hq hr hs ht hu (by omega) hpq hqr hrs hst htu
+        (by decide) (by decide) (factor_dvd_rhs6 (c := 5) rfl heq)
     · -- `p = 53`: `53 -> 107 -> 43 < 53`
       have h107_dvd : 107 ∣ 65 * 53 * q * r * s * t * u := factor_dvd_rhs6 (c := 1) rfl heq
-      have h107_mem := prime_dvd_65pqrstu_mem (by decide : IsPrime 107) hq hr hs ht hu
+      have h107_mem := prime_dvd_65pqrstu_mem (isPrime_of_trial_division 107 11 (by decide)) hq hr hs ht hu
         (by decide) (by omega) (by decide) (by decide) h107_dvd
       have h215_dvd : 215 ∣ 65 * 53 * q * r * s * t * u := by
         rw [← heq]; exact two_mul_add_one_dvd_prod6 h107_mem
-      exact prime_dvd_65pqrstu_impossible (by decide : IsPrime 43) hp hq hr hs ht hu (by omega) hpq hqr hrs hst htu
+      exact prime_dvd_65pqrstu_impossible (isPrime_of_trial_division 43 7 (by decide)) hp hq hr hs ht hu (by omega) hpq hqr hrs hst htu
         (by decide) (by decide) (Nat.dvd_trans ⟨5, by decide⟩ h215_dvd)
     · -- `p = 59`: `2 * 59 + 1 = 119 = 17 * 7`
-      exact prime_dvd_65pqrstu_impossible (by decide : IsPrime 17) hp hq hr hs ht hu (by omega) hpq hqr hrs hst htu
-        (by decide) (by decide) (factor_dvd_rhs6 rfl heq)
+      exact prime_dvd_65pqrstu_impossible (isPrime_of_trial_division 17 5 (by decide)) hp hq hr hs ht hu (by omega) hpq hqr hrs hst htu
+        (by decide) (by decide) (factor_dvd_rhs6 (c := 7) rfl heq)
     · -- `p = 61`: `2 * 61 + 1 = 123 = 41 * 3`
-      exact prime_dvd_65pqrstu_impossible (by decide : IsPrime 41) hp hq hr hs ht hu (by omega) hpq hqr hrs hst htu
-        (by decide) (by decide) (factor_dvd_rhs6 rfl heq)
+      exact prime_dvd_65pqrstu_impossible (isPrime_of_trial_division 41 7 (by decide)) hp hq hr hs ht hu (by omega) hpq hqr hrs hst htu
+        (by decide) (by decide) (factor_dvd_rhs6 (c := 3) rfl heq)
     · -- `p = 67`: `2 * 67 + 1 = 135 = 3 * 45`
       exact prime_dvd_65pqrstu_impossible isPrime_3 hp hq hr hs ht hu (by omega) hpq hqr hrs hst htu
-        (by decide) (by decide) (factor_dvd_rhs6 rfl heq)
+        (by decide) (by decide) (factor_dvd_rhs6 (c := 45) rfl heq)
     · -- `p = 71`: `2 * 71 + 1 = 143 = 11 * 13`
       exact prime_dvd_65pqrstu_impossible isPrime_11 hp hq hr hs ht hu (by omega) hpq hqr hrs hst htu
-        (by decide) (by decide) (factor_dvd_rhs6 rfl heq)
+        (by decide) (by decide) (factor_dvd_rhs6 (c := 13) rfl heq)
     · -- `p = 73`: `2 * 73 + 1 = 147 = 3 * 49`
       exact prime_dvd_65pqrstu_impossible isPrime_3 hp hq hr hs ht hu (by omega) hpq hqr hrs hst htu
-        (by decide) (by decide) (factor_dvd_rhs6 rfl heq)
+        (by decide) (by decide) (factor_dvd_rhs6 (c := 49) rfl heq)
     · -- `p = 79`: `2 * 79 + 1 = 159 = 3 * 53`
       exact prime_dvd_65pqrstu_impossible isPrime_3 hp hq hr hs ht hu (by omega) hpq hqr hrs hst htu
-        (by decide) (by decide) (factor_dvd_rhs6 rfl heq)
+        (by decide) (by decide) (factor_dvd_rhs6 (c := 53) rfl heq)
     · -- `p = 83`: `83 -> 167 -> 67 < 83`
       have h167_dvd : 167 ∣ 65 * 83 * q * r * s * t * u := factor_dvd_rhs6 (c := 1) rfl heq
-      have h167_mem := prime_dvd_65pqrstu_mem (by decide : IsPrime 167) hq hr hs ht hu
+      have h167_mem := prime_dvd_65pqrstu_mem (isPrime_of_trial_division 167 13 (by decide)) hq hr hs ht hu
         (by decide) (by omega) (by decide) (by decide) h167_dvd
       have h335_dvd : 335 ∣ 65 * 83 * q * r * s * t * u := by
         rw [← heq]; exact two_mul_add_one_dvd_prod6 h167_mem
-      exact prime_dvd_65pqrstu_impossible (by decide : IsPrime 67) hp hq hr hs ht hu (by omega) hpq hqr hrs hst htu
+      exact prime_dvd_65pqrstu_impossible (isPrime_of_trial_division 67 9 (by decide)) hp hq hr hs ht hu (by omega) hpq hqr hrs hst htu
         (by decide) (by decide) (Nat.dvd_trans ⟨5, by decide⟩ h335_dvd)
     · -- `p = 89`: `89 -> 179 -> 359 -> 719 -> 1439 -> 2879 -> 443 -> 887 -> 71 < 89`
       have h179_dvd : 179 ∣ 65 * 89 * q * r * s * t * u := factor_dvd_rhs6 (c := 1) rfl heq
-      have h179_mem := prime_dvd_65pqrstu_mem (by decide : IsPrime 179) hq hr hs ht hu
+      have h179_mem := prime_dvd_65pqrstu_mem (isPrime_of_trial_division 179 14 (by decide)) hq hr hs ht hu
         (by decide) (by omega) (by decide) (by decide) h179_dvd
       have h359_dvd : 359 ∣ 65 * 89 * q * r * s * t * u := by
         rw [← heq]; exact two_mul_add_one_dvd_prod6 h179_mem
       have h71_dvd := cunningham_179_forces_71 hq hr hs ht hu (by decide) (by omega) heq h359_dvd
-      exact prime_dvd_65pqrstu_impossible (by decide : IsPrime 71) hp hq hr hs ht hu (by omega) hpq hqr hrs hst htu
+      exact prime_dvd_65pqrstu_impossible (isPrime_of_trial_division 71 9 (by decide)) hp hq hr hs ht hu (by omega) hpq hqr hrs hst htu
         (by decide) (by decide) h71_dvd
     · -- `p = 97`: `2 * 97 + 1 = 195 = 3 * 65`
       exact prime_dvd_65pqrstu_impossible isPrime_3 hp hq hr hs ht hu (by omega) hpq hqr hrs hst htu
-        (by decide) (by decide) (factor_dvd_rhs6 rfl heq)
+        (by decide) (by decide) (factor_dvd_rhs6 (c := 65) rfl heq)
     · -- `p = 101`: `2 * 101 + 1 = 203 = 29 * 7`
       exact prime_dvd_65pqrstu_impossible isPrime_29 hp hq hr hs ht hu (by omega) hpq hqr hrs hst htu
-        (by decide) (by decide) (factor_dvd_rhs6 rfl heq)
+        (by decide) (by decide) (factor_dvd_rhs6 (c := 7) rfl heq)
     · -- `p = 103`: `2 * 103 + 1 = 207 = 3 * 69`
       exact prime_dvd_65pqrstu_impossible isPrime_3 hp hq hr hs ht hu (by omega) hpq hqr hrs hst htu
-        (by decide) (by decide) (factor_dvd_rhs6 rfl heq)
+        (by decide) (by decide) (factor_dvd_rhs6 (c := 69) rfl heq)
     · -- `p = 107`: `2 * 107 + 1 = 215 = 43 * 5`
-      exact prime_dvd_65pqrstu_impossible (by decide : IsPrime 43) hp hq hr hs ht hu (by omega) hpq hqr hrs hst htu
-        (by decide) (by decide) (factor_dvd_rhs6 rfl heq)
+      exact prime_dvd_65pqrstu_impossible (isPrime_of_trial_division 43 7 (by decide)) hp hq hr hs ht hu (by omega) hpq hqr hrs hst htu
+        (by decide) (by decide) (factor_dvd_rhs6 (c := 5) rfl heq)
     · -- `p = 109`: `2 * 109 + 1 = 219 = 3 * 73`
       exact prime_dvd_65pqrstu_impossible isPrime_3 hp hq hr hs ht hu (by omega) hpq hqr hrs hst htu
-        (by decide) (by decide) (factor_dvd_rhs6 rfl heq)
+        (by decide) (by decide) (factor_dvd_rhs6 (c := 73) rfl heq)
     · -- `p = 113`: `113 -> 227 -> 7 < 113`
       have h227_dvd : 227 ∣ 65 * 113 * q * r * s * t * u := factor_dvd_rhs6 (c := 1) rfl heq
-      have h227_mem := prime_dvd_65pqrstu_mem (by decide : IsPrime 227) hq hr hs ht hu
+      have h227_mem := prime_dvd_65pqrstu_mem (isPrime_of_trial_division 227 16 (by decide)) hq hr hs ht hu
         (by decide) (by omega) (by decide) (by decide) h227_dvd
       have h455_dvd : 455 ∣ 65 * 113 * q * r * s * t * u := by
         rw [← heq]; exact two_mul_add_one_dvd_prod6 h227_mem
@@ -1610,48 +1740,48 @@ theorem six_prime_moment_ne {p q r s t u : Nat}
         (by decide) (by decide) (Nat.dvd_trans ⟨65, by decide⟩ h455_dvd)
     · -- `p = 127`: `2 * 127 + 1 = 255 = 3 * 85`
       exact prime_dvd_65pqrstu_impossible isPrime_3 hp hq hr hs ht hu (by omega) hpq hqr hrs hst htu
-        (by decide) (by decide) (factor_dvd_rhs6 rfl heq)
+        (by decide) (by decide) (factor_dvd_rhs6 (c := 85) rfl heq)
     · -- `p = 131`: `131 -> 263 -> 17 < 131`
       have h263_dvd : 263 ∣ 65 * 131 * q * r * s * t * u := factor_dvd_rhs6 (c := 1) rfl heq
-      have h263_mem := prime_dvd_65pqrstu_mem (by decide : IsPrime 263) hq hr hs ht hu
+      have h263_mem := prime_dvd_65pqrstu_mem (isPrime_of_trial_division 263 17 (by decide)) hq hr hs ht hu
         (by decide) (by omega) (by decide) (by decide) h263_dvd
       have h527_dvd : 527 ∣ 65 * 131 * q * r * s * t * u := by
         rw [← heq]; exact two_mul_add_one_dvd_prod6 h263_mem
-      exact prime_dvd_65pqrstu_impossible (by decide : IsPrime 17) hp hq hr hs ht hu (by omega) hpq hqr hrs hst htu
+      exact prime_dvd_65pqrstu_impossible (isPrime_of_trial_division 17 5 (by decide)) hp hq hr hs ht hu (by omega) hpq hqr hrs hst htu
         (by decide) (by decide) (Nat.dvd_trans ⟨31, by decide⟩ h527_dvd)
     · -- `p = 137`: `2 * 137 + 1 = 275 = 11 * 25`
       exact prime_dvd_65pqrstu_impossible isPrime_11 hp hq hr hs ht hu (by omega) hpq hqr hrs hst htu
-        (by decide) (by decide) (factor_dvd_rhs6 rfl heq)
+        (by decide) (by decide) (factor_dvd_rhs6 (c := 25) rfl heq)
     · -- `p = 139`: `2 * 139 + 1 = 279 = 3 * 93`
       exact prime_dvd_65pqrstu_impossible isPrime_3 hp hq hr hs ht hu (by omega) hpq hqr hrs hst htu
-        (by decide) (by decide) (factor_dvd_rhs6 rfl heq)
+        (by decide) (by decide) (factor_dvd_rhs6 (c := 93) rfl heq)
     · -- `p = 149`: `2 * 149 + 1 = 299 = 23 * 13`
-      exact prime_dvd_65pqrstu_impossible (by decide : IsPrime 23) hp hq hr hs ht hu (by omega) hpq hqr hrs hst htu
-        (by decide) (by decide) (factor_dvd_rhs6 rfl heq)
+      exact prime_dvd_65pqrstu_impossible (isPrime_of_trial_division 23 5 (by decide)) hp hq hr hs ht hu (by omega) hpq hqr hrs hst htu
+        (by decide) (by decide) (factor_dvd_rhs6 (c := 13) rfl heq)
     · -- `p = 151`: `2 * 151 + 1 = 303 = 3 * 101`
       exact prime_dvd_65pqrstu_impossible isPrime_3 hp hq hr hs ht hu (by omega) hpq hqr hrs hst htu
-        (by decide) (by decide) (factor_dvd_rhs6 rfl heq)
+        (by decide) (by decide) (factor_dvd_rhs6 (c := 101) rfl heq)
     · -- `p = 157`: `2 * 157 + 1 = 315 = 3 * 105`
       exact prime_dvd_65pqrstu_impossible isPrime_3 hp hq hr hs ht hu (by omega) hpq hqr hrs hst htu
-        (by decide) (by decide) (factor_dvd_rhs6 rfl heq)
+        (by decide) (by decide) (factor_dvd_rhs6 (c := 105) rfl heq)
     · -- `p = 163`: `2 * 163 + 1 = 327 = 3 * 109`
       exact prime_dvd_65pqrstu_impossible isPrime_3 hp hq hr hs ht hu (by omega) hpq hqr hrs hst htu
-        (by decide) (by decide) (factor_dvd_rhs6 rfl heq)
+        (by decide) (by decide) (factor_dvd_rhs6 (c := 109) rfl heq)
     · -- `p = 167`: `2 * 167 + 1 = 335 = 67 * 5`
-      exact prime_dvd_65pqrstu_impossible (by decide : IsPrime 67) hp hq hr hs ht hu (by omega) hpq hqr hrs hst htu
-        (by decide) (by decide) (factor_dvd_rhs6 rfl heq)
+      exact prime_dvd_65pqrstu_impossible (isPrime_of_trial_division 67 9 (by decide)) hp hq hr hs ht hu (by omega) hpq hqr hrs hst htu
+        (by decide) (by decide) (factor_dvd_rhs6 (c := 5) rfl heq)
     · -- `p = 173`: `173 -> 347 -> 139 < 173`
       have h347_dvd : 347 ∣ 65 * 173 * q * r * s * t * u := factor_dvd_rhs6 (c := 1) rfl heq
-      have h347_mem := prime_dvd_65pqrstu_mem (by decide : IsPrime 347) hq hr hs ht hu
+      have h347_mem := prime_dvd_65pqrstu_mem (isPrime_of_trial_division 347 19 (by decide)) hq hr hs ht hu
         (by decide) (by omega) (by decide) (by decide) h347_dvd
       have h695_dvd : 695 ∣ 65 * 173 * q * r * s * t * u := by
         rw [← heq]; exact two_mul_add_one_dvd_prod6 h347_mem
-      exact prime_dvd_65pqrstu_impossible (by decide : IsPrime 139) hp hq hr hs ht hu (by omega) hpq hqr hrs hst htu
+      exact prime_dvd_65pqrstu_impossible (isPrime_of_trial_division 139 12 (by decide)) hp hq hr hs ht hu (by omega) hpq hqr hrs hst htu
         (by decide) (by decide) (Nat.dvd_trans ⟨5, by decide⟩ h695_dvd)
     · -- `p = 179`: `179 -> 359 -> 719 -> 1439 -> 2879 -> 443 -> 887 -> 71 < 179`
       have h359_dvd : 359 ∣ 65 * 179 * q * r * s * t * u := factor_dvd_rhs6 (c := 1) rfl heq
       have h71_dvd := cunningham_179_forces_71 hq hr hs ht hu (by decide) (by omega) heq h359_dvd
-      exact prime_dvd_65pqrstu_impossible (by decide : IsPrime 71) hp hq hr hs ht hu (by omega) hpq hqr hrs hst htu
+      exact prime_dvd_65pqrstu_impossible (isPrime_of_trial_division 71 9 (by decide)) hp hq hr hs ht hu (by omega) hpq hqr hrs hst htu
         (by decide) (by decide) h71_dvd
 
 /-- Unconditional exclusion of `p * q * r * s * t * u` for all primes `37 ≤ p < q < r < s < t < u`. -/
@@ -1737,3 +1867,5 @@ theorem omegaBig_ge_seven_of_isFixedPoint_ne_21 {n : Nat}
 end OmegaSixClosure
 
 end OeisA245211
+
+end

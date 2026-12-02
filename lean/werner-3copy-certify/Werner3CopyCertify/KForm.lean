@@ -1,4 +1,8 @@
-import Std
+module
+
+public import Std
+
+@[expose] public section
 
 namespace Werner3CopyCertify
 
@@ -18,3 +22,5 @@ theorem handMinus_self (h00 h01 h10 h11 : Int) :
   omega
 
 end Werner3CopyCertify
+
+end

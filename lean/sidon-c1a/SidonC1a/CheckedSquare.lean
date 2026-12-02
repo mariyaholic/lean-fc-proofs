@@ -1,5 +1,9 @@
-import SidonC1a.PackedConvolution
-import SidonC1a.BulkBound
+module
+
+public import SidonC1a.PackedConvolution
+public import SidonC1a.BulkBound
+
+@[expose] public section
 
 namespace SidonC1a
 

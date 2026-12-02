@@ -1,0 +1,19 @@
+{
+  "challenge_module": "Palomar.MubPhaseChallenge",
+  "solution_module": "Palomar.MubPhaseSolution",
+  "theorem_names": [
+    "FcBridges.MubPhaseBridge.mub_dim12",
+    "FcBridges.MubPhaseBridge.mub_dim36",
+    "FcBridges.MubPhaseBridge.mub_dim48",
+    "FcBridges.MubPhaseBridge.mub_dim96",
+    "FcBridges.MubPhaseBridge.mub_dim108",
+    "FcBridges.MubPhaseBridge.mub_dim192",
+    "FcBridges.MubPhaseBridge.mub_dim648"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

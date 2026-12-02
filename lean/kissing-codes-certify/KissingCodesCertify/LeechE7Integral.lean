@@ -1,4 +1,8 @@
-import KissingCodesCertify.LeechPartitionE7
+module
+
+public import KissingCodesCertify.LeechPartitionE7
+
+@[expose] public section
 
 namespace KissingCodesCertify
 

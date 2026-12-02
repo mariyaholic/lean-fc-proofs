@@ -1,4 +1,8 @@
-import CubicAcuteSets.SixWitnesses
+module
+
+public import CubicAcuteSets.SixWitnesses
+
+@[expose] public section
 
 namespace CubicAcuteSets
 
@@ -105,3 +109,5 @@ theorem translatedSixFamily_matchesScratch (v : Nat) (hv : v < 64) :
   exact ⟨r.target, ⟨coordKey6Scratch r.key, hc⟩⟩
 
 end CubicAcuteSets
+
+end

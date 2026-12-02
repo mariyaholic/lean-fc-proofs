@@ -1,5 +1,9 @@
-import CwNonexistCertify.BitmaskDP
-import CwNonexistCertify.Basic
+module
+
+public import CwNonexistCertify.BitmaskDP
+public import CwNonexistCertify.Basic
+
+@[expose] public section
 
 namespace CwNonexistCertify
 

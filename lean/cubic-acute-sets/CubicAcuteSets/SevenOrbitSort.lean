@@ -1,4 +1,8 @@
-import CubicAcuteSets.SevenClassification
+module
+
+public import CubicAcuteSets.SevenClassification
+
+@[expose] public section
 
 namespace CubicAcuteSets
 
@@ -230,3 +234,5 @@ noncomputable def coordPermOfTuple (p : List (Fin 7))
       List.getElem_idxOf hidx]
 
 end CubicAcuteSets
+
+end

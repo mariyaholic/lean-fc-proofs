@@ -1,52 +1,53 @@
-import CubicAcuteSets.Basic
-import CubicAcuteSets.FastCheck
-import CubicAcuteSets.Structure
-import CubicAcuteSets.HarangiS3
-import CubicAcuteSets.Witnesses
-import CubicAcuteSets.ExactCerts
-import CubicAcuteSets.ExactCerts8Defs
-import CubicAcuteSets.ExactCerts8A
-import CubicAcuteSets.ExactCerts8B
-import CubicAcuteSets.ExactCerts8C
-import CubicAcuteSets.ExactCerts8D
-import CubicAcuteSets.ExactBounds
-import CubicAcuteSets.Records
-import CubicAcuteSets.RecordsII
-import CubicAcuteSets.Isomorphism
-import CubicAcuteSets.FourWitnesses
-import CubicAcuteSets.FiveWitnesses
-import CubicAcuteSets.SixWitnesses
-import CubicAcuteSets.SevenWitnesses
-import CubicAcuteSets.ThreeExact
-import CubicAcuteSets.FourExact
-import CubicAcuteSets.FourLabeled
-import CubicAcuteSets.FiveRooted
-import CubicAcuteSets.FiveRootFamilies
-import CubicAcuteSets.FiveTranslatedFamilies
-import CubicAcuteSets.FiveClassification
-import CubicAcuteSets.FiveLabeledChunks
-import CubicAcuteSets.FiveLabeledDistinct
-import CubicAcuteSets.FiveLabeledCoverage
-import CubicAcuteSets.FiveLabeledExact
-import CubicAcuteSets.SixRootCompletion
-import CubicAcuteSets.SixTranslatedCertificates
-import CubicAcuteSets.SixRootBridge
-import CubicAcuteSets.SixRootExtraction
-import CubicAcuteSets.SixFullExtraction
-import CubicAcuteSets.SixClassification
-import CubicAcuteSets.SixLabeledTable
-import CubicAcuteSets.SixLabeledCoverage
-import CubicAcuteSets.SixLabeledDistinct
-import CubicAcuteSets.SevenRootCompletion
-import CubicAcuteSets.SevenRootBridge
-import CubicAcuteSets.SevenClassification
-import CubicAcuteSets.SevenOrbitSort
-import CubicAcuteSets.SevenOrbitCompute
-import CubicAcuteSets.SevenOrbitBridge
-import CubicAcuteSets.SevenOrbitMembership
-import CubicAcuteSets.SevenOrbitClasses
-import CubicAcuteSets.SevenOrbitNodup
+module
 
-import CubicAcuteSets.TenRoot445
-import CubicAcuteSets.TenRoot458
-import CubicAcuteSets.TenRoot480
+public import CubicAcuteSets.Basic
+public import CubicAcuteSets.FastCheck
+public import CubicAcuteSets.Structure
+public import CubicAcuteSets.HarangiS3
+public import CubicAcuteSets.Witnesses
+public import CubicAcuteSets.ExactCerts
+public import CubicAcuteSets.ExactCerts8Defs
+public import CubicAcuteSets.ExactCerts8A
+public import CubicAcuteSets.ExactCerts8B
+public import CubicAcuteSets.ExactCerts8C
+public import CubicAcuteSets.ExactCerts8D
+public import CubicAcuteSets.ExactBounds
+public import CubicAcuteSets.Records
+public import CubicAcuteSets.RecordsII
+public import CubicAcuteSets.Isomorphism
+public import CubicAcuteSets.FourWitnesses
+public import CubicAcuteSets.FiveWitnesses
+public import CubicAcuteSets.SixWitnesses
+public import CubicAcuteSets.SevenWitnesses
+public import CubicAcuteSets.ThreeExact
+public import CubicAcuteSets.FourExact
+public import CubicAcuteSets.FourLabeled
+public import CubicAcuteSets.FiveRooted
+public import CubicAcuteSets.FiveRootFamilies
+public import CubicAcuteSets.FiveTranslatedFamilies
+public import CubicAcuteSets.FiveClassification
+public import CubicAcuteSets.FiveLabeledChunks
+public import CubicAcuteSets.FiveLabeledDistinct
+public import CubicAcuteSets.FiveLabeledCoverage
+public import CubicAcuteSets.FiveLabeledExact
+public import CubicAcuteSets.SixRootCompletion
+public import CubicAcuteSets.SixTranslatedCertificates
+public import CubicAcuteSets.SixRootBridge
+public import CubicAcuteSets.SixRootExtraction
+public import CubicAcuteSets.SixFullExtraction
+public import CubicAcuteSets.SixClassification
+public import CubicAcuteSets.SixLabeledTable
+public import CubicAcuteSets.SixLabeledCoverage
+public import CubicAcuteSets.SixLabeledDistinct
+public import CubicAcuteSets.SevenRootCompletion
+public import CubicAcuteSets.SevenRootBridge
+public import CubicAcuteSets.SevenClassification
+public import CubicAcuteSets.SevenOrbitSort
+public import CubicAcuteSets.SevenOrbitCompute
+public import CubicAcuteSets.SevenOrbitBridge
+public import CubicAcuteSets.SevenOrbitMembership
+public import CubicAcuteSets.SevenOrbitClasses
+public import CubicAcuteSets.SevenOrbitNodup
+public import CubicAcuteSets.TenRoot445
+public import CubicAcuteSets.TenRoot458
+public import CubicAcuteSets.TenRoot480

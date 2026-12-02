@@ -1,0 +1,78 @@
+version: "v0.4"
+project:
+  name: Fixed points of the proper-divisor moment in Lean
+  authors: ["Mar Allen P. Sugui"]
+  responsible_maintainers: ["Mar Allen P. Sugui"]
+  license: "Apache-2.0"
+  description: >-
+    For OEIS A245211, Lean verifies uniqueness of the fixed point 21 up to 150,
+    among multiples of three, and among integers with at most six prime factors
+    counted with multiplicity. It also excludes prime powers and proves a
+    congruence restriction on prime exponents at fixed points with even divisor count.
+classification:
+  arxiv: [math.NT]
+  msc2020: [11A25, 11A51]
+sources:
+  - type: paper
+    title: Formal Verification of Parity Obstructions and Fixed-Point Exclusions for Proper-Divisor Moments (OEIS A245211) in Lean 4
+    authors: ["Mar Allen P. Sugui"]
+    year: 2026
+    doi: 10.5281/zenodo.24437886
+    url: https://zenodo.org/records/24437886
+    relationship: formalizes
+    note: >-
+      Version 1.1.0 is the companion account of this Lean development,
+      including the repeated-prime exclusions and the six-distinct-prime argument.
+      The manuscript source is also available at docs/oeis-a245211/oeis-a245211.tex.
+  - type: other
+    title: OEIS A245211, sum of d times the divisor count of d over proper divisors d
+    authors: ["Jaroslav Krizek"]
+    year: 2014
+    url: https://oeis.org/A245211
+    relationship: background
+    note: Introduces the sequence and records Krizek's fixed-point conjecture.
+related_formalizations:
+  - id: https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/OEIS/245211.lean
+    relationship: other
+    note: >-
+      States the unrestricted conjecture using Mathlib's proper divisors and
+      checks the first five sequence values. This package develops proofs of
+      restricted cases with standalone arithmetic definitions.
+  - id: https://github.com/google-deepmind/formal-conjectures/pull/8119
+    relationship: other
+    note: Records a related contribution with proofs of variants and links to this development.
+status:
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+  scope: >-
+    The seven compared theorems cover positive integers through 150,
+    multiples of three, prime powers of positive exponent, the exact-exponent
+    restriction when the divisor count is even, and the bounds of four, five,
+    and six prime factors counted with multiplicity. Zero is excluded by the
+    fixed-point predicate. The comparator permits propext, Quot.sound, and
+    Classical.choice. The larger Python search is supplementary evidence.
+    Unrestricted uniqueness remains open, and priority is undetermined.
+research_context: >-
+  The factor-count bound addresses Krizek's fixed-point conjecture independently
+  of the size of n. The six-factor result covers all eleven exponent partitions
+  of six. For six distinct primes, growth bounds reduce the possible least primes
+  to 30, and forced divisibility along factors of 2p + 1 excludes them. The result
+  is relevant to researchers studying divisor sums, multiplicative functions,
+  and Diophantine equations involving those functions.
+automation:
+  methods:
+    - method: manual
+      notes: Sugui directed the development and designed the formalization and verification.
+    - method: agent
+      notes: >-
+        Gemini 4 Argon and Gemini 4 Hydrogen assisted with Lean and Python.
+        GPT-6.2 Astra and GPT-6.1 Terra assisted with the companion manuscript.
+        OpenAI Codex assisted with the module port and comparison setup.
+review:
+  status: "self-assessed"
+  notes: >-
+    The package documents its Lean kernel checks and Python verification.
+    bocowgill checked the statement translations and manuscript references in
+    the related Formal Conjectures contribution in PR #8119.
+    https://github.com/google-deepmind/formal-conjectures/pull/8119#pullrequestreview-6043191636

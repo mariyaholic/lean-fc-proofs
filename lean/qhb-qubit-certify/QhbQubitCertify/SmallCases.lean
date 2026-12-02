@@ -1,5 +1,9 @@
-import QhbQubitCertify.BallIntersection
-import QhbQubitCertify.LinearProgramming
+module
+
+public import QhbQubitCertify.BallIntersection
+public import QhbQubitCertify.LinearProgramming
+
+@[expose] public section
 
 namespace QhbQubitCertify
 
@@ -46,3 +50,5 @@ theorem hamming_of_lpTest {R : Type} [CommRing R] [LE R] [LT R] [IsLinearOrder R
     simpa [show ¬ i ≤ 2*t by omega] using h
 
 end QhbQubitCertify
+
+end

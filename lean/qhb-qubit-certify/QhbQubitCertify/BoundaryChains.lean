@@ -1,5 +1,9 @@
-import QhbQubitCertify.ChainBounds
-import QhbQubitCertify.EdgeWeights
+module
+
+public import QhbQubitCertify.ChainBounds
+public import QhbQubitCertify.EdgeWeights
+
+@[expose] public section
 
 namespace QhbQubitCertify
 open Load
@@ -83,3 +87,5 @@ theorem boundary_charge_interior (t s r : Nat) (htr : s+r=2*t)
   exact ordinary_edge_geometry t s r c ht htr hc hcs hp
 
 end QhbQubitCertify
+
+end

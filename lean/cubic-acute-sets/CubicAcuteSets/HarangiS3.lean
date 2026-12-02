@@ -1,5 +1,7 @@
-import CubicAcuteSets.Basic
-import CubicAcuteSets.Structure
+module
+
+public import CubicAcuteSets.Basic
+public import CubicAcuteSets.Structure
 
 /-!
 # Cubic Acute Sets: Harangi's Theorem 3.14 (`s = 3`, 5-Block MDS Construction)
@@ -12,6 +14,8 @@ differ in at least `3` blocks, so every three distinct tuples share an acute
 coordinate block and form an acute set of size at least `ceil(a1 * a2 * a3 * a4 * a5 / p^2)`
 in dimension `k1 + k2 + k3 + k4 + k5`.
 -/
+
+@[expose] public section
 
 namespace CubicAcuteSets
 
@@ -148,7 +152,7 @@ section Block5AndQuints
 
 abbrev Quint := Nat × Nat × Nat × Nat × Nat
 
-private def block5Point {k1 k2 k3 k4 k5 : Nat}
+def block5Point {k1 k2 k3 k4 k5 : Nat}
     (A1 : List (Point k1)) (A2 : List (Point k2)) (A3 : List (Point k3))
     (A4 : List (Point k4)) (A5 : List (Point k5))
     (q : Quint) : Point (k1 + k2 + k3 + k4 + k5) :=
@@ -266,7 +270,7 @@ private theorem nodup_map_of_inj_here {α β : Type} (f : α → β)
     subst hya
     exact hnd.1 hy
 
-private def allPairs5 : Nat → Nat → List (Nat × Nat)
+def allPairs5 : Nat → Nat → List (Nat × Nat)
   | 0, _ => []
   | u + 1, v => allPairs5 u v ++ (List.range v).map (fun y => (u, y))
 
@@ -304,7 +308,7 @@ private theorem allPairs5_nodup : ∀ u v : Nat, (allPairs5 u v).Nodup
     cases heq
     omega
 
-private def extendRight {α : Type} : List α → Nat → List (α × Nat)
+def extendRight {α : Type} : List α → Nat → List (α × Nat)
   | [], _ => []
   | a :: as, w => (List.range w).map (fun y => (a, y)) ++ extendRight as w
 
@@ -345,7 +349,7 @@ private theorem extendRight_nodup {α : Type} :
     rw [mem_extendRight] at hin
     exact hnd.1 hin.1
 
-private def allQuints (a1 a2 a3 a4 a5 : Nat) : List Quint :=
+def allQuints (a1 a2 a3 a4 a5 : Nat) : List Quint :=
   (extendRight (extendRight (extendRight (allPairs5 a1 a2) a3) a4) a5).map
     (fun ((((x1, x2), x3), x4), x5) => (x1, x2, x3, x4, x5))
 
@@ -1015,3 +1019,5 @@ theorem not_vandermonde_2x5_prime3 :
 end HarangiS3Construction
 
 end CubicAcuteSets
+
+end

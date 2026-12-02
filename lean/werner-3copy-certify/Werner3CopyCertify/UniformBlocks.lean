@@ -1,9 +1,11 @@
-import Werner3CopyCertify.UniformBlock005
-import Werner3CopyCertify.UniformSmallBlock00
-import Werner3CopyCertify.UniformSmallBlock01
-import Werner3CopyCertify.UniformMediumBlock00
-import Werner3CopyCertify.UniformMediumBlock01
-import Werner3CopyCertify.UniformMediumBlock02
-import Werner3CopyCertify.UniformMediumBlock03
-import Werner3CopyCertify.UniformEightBlock00
-import Werner3CopyCertify.UniformEightBlock01
+module
+
+public import Werner3CopyCertify.UniformBlock005
+public import Werner3CopyCertify.UniformSmallBlock00
+public import Werner3CopyCertify.UniformSmallBlock01
+public import Werner3CopyCertify.UniformMediumBlock00
+public import Werner3CopyCertify.UniformMediumBlock01
+public import Werner3CopyCertify.UniformMediumBlock02
+public import Werner3CopyCertify.UniformMediumBlock03
+public import Werner3CopyCertify.UniformEightBlock00
+public import Werner3CopyCertify.UniformEightBlock01

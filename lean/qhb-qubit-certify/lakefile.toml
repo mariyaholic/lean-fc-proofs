@@ -4,3 +4,11 @@ defaultTargets = ["QhbQubitCertify"]
 
 [[lean_lib]]
 name = "QhbQubitCertify"
+
+[[lean_lib]]
+name = "Challenge"
+roots = ["Challenge"]
+
+[[lean_lib]]
+name = "Solution"
+roots = ["Solution"]

@@ -1,5 +1,9 @@
-import CwCertify.Packed
-import CwCertify.SupportChecker
+module
+
+public import CwCertify.Packed
+public import CwCertify.SupportChecker
+
+@[expose] public section
 
 namespace CwCertify
 

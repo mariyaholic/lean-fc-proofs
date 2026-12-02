@@ -1,5 +1,12 @@
-import MubPhaseCertify.TraceTable
-import MubPhaseCertify.PhaseTables
+module
+
+public import MubPhaseCertify.TraceTable
+public import MubPhaseCertify.PhaseTables
+meta import MubPhaseCertify.TraceTable
+meta import MubPhaseCertify.PhaseTables
+
+@[expose] public section
+
 namespace MubPhaseCertify
 
 private noncomputable def traces : Array (Array FourierTrace) := by_elab

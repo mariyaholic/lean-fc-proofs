@@ -3,9 +3,12 @@ Copyright (c) 2026 Mar Allen P. Sugui. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mar Allen P. Sugui
 -/
-import OeisA245211.Basic
-import OeisA245211.Dominance
-import OeisA245211.Families
+
+module
+
+public import OeisA245211.Basic
+public import OeisA245211.Dominance
+public import OeisA245211.Families
 
 /-!
 # OEIS A245211 — Certified OEIS Table Values and Bounded Uniqueness
@@ -24,6 +27,8 @@ This module proves:
 3. Certified bounded uniqueness of the fixed point $n = 21$ across $1 \le n \le 150$:
    `fixedPoint_iff_eq_21_upto_150 : 1 ≤ n → n ≤ 150 → (IsFixedPoint n ↔ n = 21)`.
 -/
+
+@[expose] public section
 
 namespace OeisA245211
 
@@ -139,3 +144,5 @@ theorem a_725_eq : a 725 = 724 := by decide
 theorem not_isFixedPoint_725 : ¬ IsFixedPoint 725 := by decide
 
 end OeisA245211
+
+end

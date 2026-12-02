@@ -1,6 +1,10 @@
-import CubicAcuteSets.SixRootCompletion
-import CubicAcuteSets.Isomorphism
-import CubicAcuteSets.SixRootBridge
+module
+
+public import CubicAcuteSets.SixRootCompletion
+public import CubicAcuteSets.Isomorphism
+public import CubicAcuteSets.SixRootBridge
+
+@[expose] public section
 
 namespace CubicAcuteSets
 
@@ -151,3 +155,5 @@ theorem exists_root6_four_nonanchor_masks {S : List (Point 6)}
     · simpa [r] using hroot
 
 end CubicAcuteSets
+
+end

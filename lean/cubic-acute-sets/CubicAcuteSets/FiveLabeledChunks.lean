@@ -1,4 +1,8 @@
-import CubicAcuteSets.FiveRooted
+module
+
+public import CubicAcuteSets.FiveRooted
+
+@[expose] public section
 
 namespace CubicAcuteSets
 
@@ -508,3 +512,5 @@ theorem fiveLabeled_valid_check :
   simp only [fiveLabeled, List.all_append, Bool.and_eq_true, fiveGroup0_valid, fiveGroup1_valid, fiveGroup2_valid, fiveGroup3_valid, fiveGroup4_valid, fiveGroup5_valid, fiveGroup6_valid, fiveGroup7_valid, true_and]
 
 end CubicAcuteSets
+
+end

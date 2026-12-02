@@ -1,5 +1,9 @@
-import QhbQubitCertify.RowBounds
-import QhbQubitCertify.LoadCertificates
+module
+
+public import QhbQubitCertify.RowBounds
+public import QhbQubitCertify.LoadCertificates
+
+@[expose] public section
 
 namespace QhbQubitCertify
 open Load
@@ -83,3 +87,5 @@ theorem special_row_load (t s r : Nat) (ht : 0<t) (hr : s+r=2*t)
   simpa only [hd, hb, endNum, Nat.reduceEqDiff, ite_false] using h
 
 end QhbQubitCertify
+
+end

@@ -1,4 +1,8 @@
-import CubicAcuteSets.FiveLabeledChunks
+module
+
+public import CubicAcuteSets.FiveLabeledChunks
+
+@[expose] public section
 
 namespace CubicAcuteSets
 
@@ -48,3 +52,5 @@ theorem fiveLabeled_points_nonperm :
 
 
 end CubicAcuteSets
+
+end

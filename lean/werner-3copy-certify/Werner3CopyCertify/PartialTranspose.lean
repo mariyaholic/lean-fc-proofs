@@ -1,4 +1,8 @@
-import Werner3CopyCertify.FiniteSums
+module
+
+public import Werner3CopyCertify.FiniteSums
+
+@[expose] public section
 
 namespace Werner3CopyCertify
 
@@ -91,3 +95,5 @@ theorem uniformWindow_npt {d : Nat} (hd : 3 ≤ d) {a : Rat} (ha : 1/(d : Rat) <
     ¬ IsPPT d a := fun h => (Rat.not_le.mpr ha) ((ppt_iff (by omega) a).mp h)
 
 end Werner3CopyCertify
+
+end

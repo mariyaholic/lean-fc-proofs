@@ -1,0 +1,15 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "QhbQubitCertify.all_t_overlap",
+    "QhbQubitCertify.qubit_quantum_hamming_bound",
+    "QhbQubitCertify.qubit_quantum_hamming_bound_t_le_4"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

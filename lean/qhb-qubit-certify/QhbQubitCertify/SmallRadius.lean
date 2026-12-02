@@ -1,6 +1,10 @@
-import QhbQubitCertify.Hamming
-import QhbQubitCertify.ShortLength
-import QhbQubitCertify.LengthInduction
+module
+
+public import QhbQubitCertify.Hamming
+public import QhbQubitCertify.ShortLength
+public import QhbQubitCertify.LengthInduction
+
+@[expose] public section
 
 namespace QhbQubitCertify
 open Lean.Grind Std
@@ -48,3 +52,5 @@ theorem qubit_quantum_hamming_bound_t_le_4 {R : Type} [CommRing R] [LE R] [LT R]
         (small_radius_boundary 4 s (by omega) hs hst)
 
 end QhbQubitCertify
+
+end

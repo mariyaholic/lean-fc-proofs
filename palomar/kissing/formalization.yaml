@@ -1,0 +1,65 @@
+version: "v0.4"
+project:
+  name: Spherical kissing configurations in dimensions 11 and 13
+  authors: ["Mar Allen P. Sugui"]
+  responsible_maintainers: ["Mar Allen P. Sugui"]
+  license: "Apache-2.0"
+  description: >-
+    Lean constructs 604 unit vectors in dimension 11 and 1,146 unit vectors in
+    dimension 13 and proves that each distinct pair within either configuration
+    has inner product at most one half. These are lower bounds for the
+    unrestricted spherical kissing numbers in OEIS A257479. The
+    dimension-13 construction has a rational normalized Gram matrix.
+classification:
+  arxiv: [math.MG, math.CO]
+  msc2020: [52C17, 94B75]
+sources:
+  - type: paper
+    title: Harnessing the Collective Intelligence of AI Agents in the Wild for New Discoveries
+    authors: ["Federico Bianchi", "Yongchan Kwon", "Aneesh Pappu", "James Zou"]
+    year: 2026
+    url: https://arxiv.org/abs/2606.10402v2
+    relationship: formalizes
+    note: The dimension-11 witness uses scaled exact coordinates from the 604-point construction in Appendix B.
+  - type: paper
+    title: Finding Kissing Numbers with Game-theoretic Reinforcement Learning
+    authors: ["Chengdong Ma", "Théo Tao Zhaowei", "Pengyu Li", "Minghao Liu", "Haojun Chen", "Zihao Mao", "Yuan Cheng", "Yuan Qi", "Yaodong Yang"]
+    year: 2026
+    url: https://arxiv.org/abs/2511.13391v5
+    relationship: formalizes
+    note: The dimension-13 witness realizes the 1,146-point PackingStar rational Gram matrix exactly via a weighted integer form.
+  - type: other
+    title: PackingStar configuration data
+    url: https://github.com/CDM1619/PackingStar/tree/2f3453b79268d55ff7cac3e2f3a3b9d14ef590c6
+    relationship: formalizes
+  - type: other
+    title: OEIS A257479, maximal kissing number in n dimensions
+    url: https://oeis.org/A257479
+    relationship: background
+  - type: other
+    title: Table of kissing number bounds
+    authors: ["Henry Cohn"]
+    url: https://cohn.mit.edu/kissing-numbers/
+    relationship: background
+    note: The table gives 867 as an upper bound in dimension 11 and 1,154 as a lower bound in dimension 13.
+status:
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+  scope: >-
+    kissing_11_config certifies the 604-point configuration with coordinates
+    from exact arithmetic in ℤ[√2]. kissing_13_config certifies existence of
+    the 1,146-point real configuration. Its witness has rational pairwise
+    inner products, and the compared statement is the real configuration
+    existence statement. The unrestricted lower bound in dimension 13 is
+    1,154, and Cohn's table gives the dimension-11 upper bound of 867.
+    Comparator permits propext, Quot.sound, and Classical.choice.
+automation:
+  methods:
+    - method: manual
+      notes: Sugui designed and directed the formalization and exact coordinate verification.
+    - method: agent
+      notes: Gemini, GPT-6.2, and GPT-6.1 assisted with coding and auditing. Codex assisted with the module port and Comparator setup.
+review:
+  status: self-assessed
+  notes: The companion manuscript documents the independent replay of both constructions from the source data.

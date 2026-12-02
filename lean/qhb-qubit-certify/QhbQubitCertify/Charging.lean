@@ -1,4 +1,8 @@
-import QhbQubitCertify.BallIntersection
+module
+
+public import QhbQubitCertify.BallIntersection
+
+@[expose] public section
 
 namespace QhbQubitCertify
 
@@ -66,3 +70,5 @@ theorem chain_node_edge_charge (n A B : Nat) (D N E : Nat → Nat)
   omega
 
 end QhbQubitCertify
+
+end

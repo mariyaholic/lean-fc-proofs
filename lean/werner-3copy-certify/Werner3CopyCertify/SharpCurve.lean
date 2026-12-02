@@ -1,4 +1,8 @@
-import Werner3CopyCertify.Basic
+module
+
+public import Werner3CopyCertify.Basic
+
+@[expose] public section
 
 namespace Werner3CopyCertify
 
@@ -65,3 +69,5 @@ theorem curve_equality_iff {d : Nat} (a : Rat) (c : Matrix d)
     simp [Rat.add_zero]
 
 end Werner3CopyCertify
+
+end

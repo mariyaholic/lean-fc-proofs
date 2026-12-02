@@ -1,0 +1,86 @@
+version: "v0.4"
+project:
+  name: Existence and nonexistence certificates for circulant weighing matrices
+  authors: ["Mar Allen P. Sugui"]
+  responsible_maintainers: ["Mar Allen P. Sugui"]
+  license: "Apache-2.0"
+  description: >-
+    Lean verifies proper circulant weighing matrices for 36 order–weight
+    pairs and excludes circulant weighing matrices for 119 other pairs. It
+    proves that when p is prime, coprime to the order, and the weight is
+    p^(2r), some translate of the first row is fixed by multiplication by p.
+    The exclusions use multiplier-orbit counts for 118 pairs and multiplier
+    19 with contraction to the two parity classes (C₂) for CW(858, 361).
+classification:
+  arxiv: [math.CO]
+  msc2020: [05B20, 05B10]
+sources:
+  - type: other
+    title: La Jolla Circulant Weighing Matrices Repository v2.0
+    authors: ["Daniel M. Gordon"]
+    year: 2026
+    url: https://github.com/dmgordo/circulant-weighing-matrices/blob/a0b0e52c720bf9719941e4ab129728f067107cf8/cwm.json
+    relationship: formalizes
+    note: >-
+      The pinned v2.0 data supplies the explicit matrices and the reported
+      cases. Its CW(858, 361) entry describes a C₆ contraction. The Lean
+      exclusion uses the two parity classes, with multiplier 19.
+  - type: paper
+    title: On circulant weighing matrices
+    authors: ["K. T. Arasu", "Jennifer Seberry"]
+    year: 1998
+    url: https://corescholar.libraries.wright.edu/math/569/
+    relationship: formalizes
+    note: The fixed-translate result covers the circulant prime-power setting of Corollary 2 and Remark 3.
+  - type: paper
+    title: New nonexistence results on circulant weighing matrices
+    authors: ["K. T. Arasu", "Daniel M. Gordon", "Yiran Zhang"]
+    year: 2021
+    url: https://doi.org/10.1007/s12095-021-00492-0
+    relationship: formalizes
+    note: Theorem 2.4 states both the multiplier and fixed-translate conclusions. The Lean result also allows unit weight under the same coprimality assumption.
+  - type: paper
+    title: Cyclic relative difference sets and circulant weighing matrices
+    authors: ["Daniel M. Gordon"]
+    year: 2026
+    url: https://arxiv.org/abs/2501.14924v2
+    relationship: background
+    note: Discusses constructions and open parameter pairs in the La Jolla tables.
+  - type: paper
+    title: Group Invariant Weighing Matrices
+    authors: ["Ming Ming Tan"]
+    year: 2018
+    url: https://arxiv.org/abs/1610.01914v4
+    relationship: background
+    note: Gives earlier existence tables and multiplier and contraction methods for group-invariant weighing matrices.
+  - type: other
+    title: Formal Certification of 2026 Circulant Weighing Matrix Existence and Nonexistence Claims in Lean 4
+    authors: ["Mar Allen P. Sugui"]
+    year: 2026
+    url: https://github.com/mariyaholic/lean-fc-proofs/tree/main/docs/cw-2026
+    relationship: other
+    note: The companion manuscript explains the Lean certificates and the separate Python checks of both quotient calculations.
+status:
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+  scope: >-
+    In prime_power_multiplier_fixed_translate the order is positive, the
+    prime p is coprime to the order, and r is a natural number, including
+    r = 0. The fixed-translate conclusion is invariance at every position
+    of the translated row. In cw_2026_existence_36, each of the 36 specified
+    pairs has a proper matrix, meaning its support lies in no coset of a
+    proper subgroup. In cw_2026_nonexistence_119, no circulant weighing
+    matrix of order n and weight s² exists for each listed triple (n, s, p).
+    This includes the separately compared no_cw_858_361, so there are 119
+    exclusions in total. Comparator permits propext, Quot.sound, and
+    Classical.choice.
+automation:
+  methods:
+    - method: manual
+      notes: Sugui designed and directed the formalization and independent certificate replay.
+    - method: agent
+      notes: Gemini, GPT-6.2, and GPT-6.1 assisted with coding and auditing. Codex assisted with the module port and Comparator setup.
+review:
+  status: self-assessed
+  notes: The companion manuscript documents replay of the stored supports, orbit calculations, and contractions.

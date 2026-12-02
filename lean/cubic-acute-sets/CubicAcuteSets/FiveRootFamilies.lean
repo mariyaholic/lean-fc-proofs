@@ -1,4 +1,8 @@
-import CubicAcuteSets.FiveRooted
+module
+
+public import CubicAcuteSets.FiveRooted
+
+@[expose] public section
 
 namespace CubicAcuteSets
 
@@ -106,3 +110,5 @@ theorem rootedLabel_matches_family (xs : List Nat) (hx : xs ∈ rootedLabels5) :
   exact ⟨r.family, hc.1, ⟨coordKey5 r.key, hc.2⟩⟩
 
 end CubicAcuteSets
+
+end

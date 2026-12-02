@@ -1,4 +1,8 @@
-import CubicAcuteSets.ExactCerts
+module
+
+public import CubicAcuteSets.ExactCerts
+
+@[expose] public section
 
 namespace CubicAcuteSets
 
@@ -206,3 +210,5 @@ end CubicAcuteSets
 
 #print axioms CubicAcuteSets.root7PairwiseTails_complete
 #print axioms CubicAcuteSets.root7_completion_list_exact
+
+end

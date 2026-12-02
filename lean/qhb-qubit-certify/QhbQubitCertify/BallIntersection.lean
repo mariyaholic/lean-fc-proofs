@@ -1,4 +1,8 @@
-import QhbQubitCertify.Basic
+module
+
+public import QhbQubitCertify.Basic
+
+@[expose] public section
 
 namespace QhbQubitCertify
 
@@ -101,3 +105,5 @@ theorem intersection_disjoint (n s t : Nat) (h : 2 * t < s) :
   · rfl
 
 end QhbQubitCertify
+
+end

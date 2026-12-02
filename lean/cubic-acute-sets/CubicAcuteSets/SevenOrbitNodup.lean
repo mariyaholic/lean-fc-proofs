@@ -1,4 +1,8 @@
-import CubicAcuteSets.SevenOrbitMembership
+module
+
+public import CubicAcuteSets.SevenOrbitMembership
+
+@[expose] public section
 
 namespace CubicAcuteSets
 
@@ -195,3 +199,5 @@ theorem orbitDirectCodes7_nodup (xs : List Nat) : (orbitDirectCodes7 xs).Nodup :
   exact orbitCodes7_nodup xs
 
 end CubicAcuteSets
+
+end
